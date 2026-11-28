@@ -679,12 +679,11 @@ void app_main(void)
             s.heartrate = running_hr;
             s_engine.snapshot.heartrate = running_hr;
             ble_bikepower_set_running_data(rs, (uint8_t)running_hr);
-        } else if (s_engine.bridge.source == BRIDGE_SOURCE_REAL
-                   && !bridge_runtime_uses_simulation()) {
-            s = power_engine_bridge_snapshot(&s_engine,
-                                             &bridge.session.sample);
-            ble_bikepower_set_bridge_data(&bridge.session.sample,
-                                          (uint8_t)s.heartrate);
+        } else if (s_engine.bridge.source == BRIDGE_SOURCE_REAL) {
+            bridge_snapshot_t sample = {0};
+            if (bridge_runtime_has_live_source()) sample = bridge.session.sample;
+            s = power_engine_bridge_snapshot(&s_engine, &sample);
+            ble_bikepower_set_bridge_data(&sample, (uint8_t)s.heartrate);
         } else {
             s = power_engine_snapshot(&s_engine);
             ble_bikepower_set_data((uint16_t)s.power, (uint8_t)s.heartrate, (uint16_t)s.cadence,

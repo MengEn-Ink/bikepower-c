@@ -354,15 +354,15 @@
     var runtime = o.bridge_runtime || {state:"disabled",actual_source:c.source === "bridge" ? "real":"simulation",active_slot:0,next_attempt_ms:0};
     var running = c.sport === "running", bridge = !running && c.source === "bridge";
     var active = bridge && runtime.actual_source === "real" && !b.temporary && b.valid;
-    var fallback = bridge && runtime.actual_source === "simulation";
-    var valid = !bridge || active || fallback;
+    var fallback = bridge && runtime.configured_real && runtime.actual_source === "simulation";
+    var valid = !bridge || active;
     var labels = ["未启动","连接中","读取服务","订阅中","等待功率","数据有效","数据过期","重连中","停止中","连接失败"];
-    text("liveTitle",running ? "跑步广播":fallback ? "桥接模拟降级":bridge ? "真实功率桥接":"模拟骑行输出");
+    text("liveTitle",running ? "跑步广播":fallback ? "等待功率计 · 0W":bridge ? "真实功率桥接":"模拟骑行输出");
     text("liveSubtitle","已应用配置 · App 连接 " + o.connections);
     text("heroMetricLabel",running ? "当前速度":bridge ? "校正后功率":"模拟功率");
     text("heroMetricValue",running ? (o.run_speed_x100 / 100).toFixed(2):o.power);
     text("heroMetricUnit",running ? "km/h":"W");
-    text("heroMetricMeta",running ? "累计 " + o.run_distance_m + " m · " + o.run_elapsed_sec + " 秒":bridge && !fallback ? "原始输入 " + (active ? b.raw_power:"—") + " W":"目标 " + c.simulation.power + " W");
+    text("heroMetricMeta",running ? "累计 " + o.run_distance_m + " m · " + o.run_elapsed_sec + " 秒":fallback ? "搜索中 · 功率与踏频保持 0":bridge ? "原始输入 " + (active ? b.raw_power:"—") + " W":"目标 " + c.simulation.power + " W");
     text("metricTwoLabel",running ? "步频":bridge ? "真实踏频":"模拟踏频");
     text("metricTwoValue",o.cadence);
     text("metricTwoUnit",running ? "spm":"rpm");
@@ -370,14 +370,14 @@
     text("heartLiveValue",c.heart.enabled ? o.heartrate:"—");
     text("heartLiveMeta",c.heart.enabled ? "模拟心率":"已关闭");
     document.querySelector(".signal-chain").hidden = !bridge;
-    text("chainSource",fallback ? "模拟引擎":(devices[deviceKey(b.address,b.addr_type)] || devices[c.device]).name);
-    text("chainSourceState",fallback ? "维持完整模拟输出":active ? labels[b.state]:"等待已保存功率计");
+    text("chainSource",fallback ? "等待已保存功率计":(devices[deviceKey(b.address,b.addr_type)] || devices[c.device]).name);
+    text("chainSourceState",fallback ? "持续定向搜索 · 0W / 0rpm":active ? labels[b.state]:"等待已保存功率计");
     text("chainTransform",calibrationText(c));
     $("liveStatus").className = "status-chip " + (valid ? "status-chip--ok":"status-chip--warn");
-    text("liveStatus",running ? "跑步广播中":fallback ? "模拟降级":bridge ? (active ? labels[b.state]:"上游未连接"):"模拟运行");
+    text("liveStatus",running ? "跑步广播中":fallback ? "搜索中 0W":bridge ? (active ? labels[b.state]:"上游未连接"):"模拟运行");
     $("runtimeAlert").className = "runtime-alert" + (valid ? "":" is-warn");
-    text("runtimeAlertTitle",running ? "跑步模拟正在运行":fallback ? "真实来源不可用，模拟输出继续":bridge ? (valid ? "桥接正在运行":"正在恢复真实功率计"):"模拟输出正在运行");
-    text("runtimeAlertText",running ? "速度与步频由设备本机平滑生成。":fallback ? "设备会按低频节拍自动尝试已保存功率计。":bridge ? (valid ? "功率与踏频来自同一台功率计。":"快速恢复期间等待真实数据。"):"输出由设备本机平滑生成。");
+    text("runtimeAlertTitle",running ? "跑步模拟正在运行":fallback ? "正在搜索功率计，输出 0W":bridge ? (valid ? "桥接正在运行":"正在恢复真实功率计"):"模拟输出正在运行");
+    text("runtimeAlertText",running ? "速度与步频由设备本机平滑生成。":fallback ? "按已保存设备持续定向连接，收到两份合法 CPS 样本后自动恢复真实输出。":bridge ? (valid ? "功率与踏频来自同一台功率计。":"快速恢复期间功率与踏频保持 0W / 0rpm。"):"输出由设备本机平滑生成。");
     text("packetCount",b.valid ? (b.age_ms / 1000).toFixed(1) + " 秒":"—");
     text("eventStateLabel",running ? "步频状态":"曲柄事件");
     text("crankState",running ? (o.cadence > 0 ? "步频有效":"已停止"):(b.cadence > 0 ? "踏频有效":"未提供或已停止"));
@@ -398,9 +398,9 @@
     var activeKey = runtime.active_slot >= 0 ? state.applied.devices[runtime.active_slot] : null;
     var activeDevice = activeKey ? devices[activeKey] : null;
     $("actualSource").textContent = runtime.state === "fast_recovery"
-      ? "快速恢复中"
+      ? "快速恢复中 · 0W"
       : runtime.actual_source === "simulation" && runtime.configured_real
-        ? "模拟降级"
+        ? "等待功率计 · 0W"
         : activeDevice ? "真实功率计 · " + activeDevice.name:"模拟引擎";
     var seconds = Math.ceil((runtime.next_attempt_ms || 0) / 1000);
     text("nextBridgeAttempt",seconds > 0 ? seconds + " 秒":"—");
@@ -408,8 +408,7 @@
     var fallback = runtime.actual_source === "simulation" && runtime.configured_real;
     $("fallbackSimulationSummary").hidden = !fallback;
     $("fallbackSimulationSummary").textContent = fallback
-      ? "降级输出：模拟 " + state.applied.simulation.power + " W / "
-        + state.applied.simulation.cadence + " rpm":"";
+      ? "等待功率计：输出 0 W / 0 rpm，收到有效样本后自动恢复":"";
   }
   function setActive(selector, value, key) {
     document.querySelectorAll(selector).forEach(function (button) {

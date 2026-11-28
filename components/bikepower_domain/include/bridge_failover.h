@@ -56,5 +56,7 @@ bridge_failover_action_t bridge_failover_handle(
     bridge_failover_t *runtime, const bridge_config_t *config,
     const bridge_device_t *recent, bridge_failover_event_t event,
     int session_slot, uint32_t now_ms);
-/* 禁用、暂停及降级探测阶段使用模拟输出；快速恢复阶段保持真实来源保护。 */
+/* 禁用、暂停及等待探测阶段没有真实桥接样本；调用方按持久来源决定零值输出。 */
 bool bridge_failover_uses_simulation(const bridge_failover_t *runtime);
+/* 仅两份合法 CPS 样本确认且会话保持有效时为真。 */
+bool bridge_failover_has_live_source(const bridge_failover_t *runtime);

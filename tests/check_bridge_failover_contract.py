@@ -29,7 +29,11 @@ def main():
          "冷启动初始化主备运行时"),
         ("bridge_runtime_tick(" in app_main,
          "主循环驱动运行时"),
-        ("bridge_runtime_uses_simulation()" in app_main,
+        ("bridge_runtime_has_live_source()" in app_main
+         and "bridge_snapshot_t sample = {0}" in app_main
+         and "ble_bikepower_set_bridge_data(&sample" in app_main,
+         "真实桥接来源下非 LIVE 强制 0W/0rpm"),
+        ("bridge_runtime_uses_simulation()" in runtime,
          "实际来源选择不等同于持久来源"),
         ("bridge_runtime_apply_config(" in app_main,
          "配置提交刷新运行时"),

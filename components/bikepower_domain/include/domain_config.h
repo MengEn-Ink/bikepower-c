@@ -75,7 +75,7 @@
 #define BRIDGE_WIRE_VERSION             2
 #define BRIDGE_WIRE_MAX_LEN            125
 #define BRIDGE_FAST_WINDOW_MS           60000u
-#define BRIDGE_BACKGROUND_INTERVAL_MS   60000u
+#define BRIDGE_BACKGROUND_INTERVAL_MS   5000u
 #define BRIDGE_FAST_ROUNDS              2
 
 // ===== 设备名称（BLE 广播名，可配网修改并持久化） =====

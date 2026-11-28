@@ -155,13 +155,13 @@ def main():
                 page.locator("#saveBtn").click()
                 expect(page.locator("#saveState")).to_contain_text("已应用")
                 page.request.post(url + "/api/mock/fault", data={"fault": "all_missing"})
-                expect(page.locator("#actualSource")).to_contain_text("模拟降级")
-                expect(page.locator("#nextBridgeAttempt")).to_contain_text("42 秒")
-                expect(page.locator("#fallbackSimulationSummary")).to_contain_text("315 W")
+                expect(page.locator("#actualSource")).to_contain_text("等待功率计")
+                expect(page.locator("#nextBridgeAttempt")).to_contain_text("5 秒")
+                expect(page.locator("#fallbackSimulationSummary")).to_contain_text("0 W / 0 rpm")
                 page.locator("#calibrationValue").fill("20")
                 page.locator("#saveBtn").click()
                 expect(page.locator("#saveState")).to_contain_text("已应用")
-                expect(page.locator("#heroMetricValue")).to_have_text("315")
+                expect(page.locator("#heroMetricValue")).to_have_text("0")
                 if screenshots:
                     page.screenshot(
                         path=str(screenshots / f"core-bridge-fallback-{width}.png"),
@@ -174,7 +174,7 @@ def main():
                 page.request.post(url + "/api/mock/fault", data={"fault": "zero"})
                 expect(page.locator("#heroMetricValue")).to_have_text("0")
                 page.request.post(url + "/api/mock/fault", data={"fault": "stale"})
-                expect(page.locator("#runtimeAlertTitle")).to_contain_text("模拟输出")
+                expect(page.locator("#runtimeAlertTitle")).to_contain_text("正在搜索功率计")
                 page.request.post(url + "/api/mock/fault", data={})
                 expect(page.locator("#heroMetricValue")).to_have_text("258")
                 page.locator("#heartToggle").click()

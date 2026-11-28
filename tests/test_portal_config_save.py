@@ -141,7 +141,8 @@ def exercise(base, *, fresh=True, close_wifi=True):
     fallback = request_json(base + "/api/runtime")
     assert fallback["bridge_runtime"]["state"] == "fallback_simulation"
     assert fallback["bridge_runtime"]["actual_source"] == "simulation"
-    assert fallback["power"] > 0
+    assert fallback["power"] == 0
+    assert fallback["cadence"] == 0
     request_json(base + "/api/bridge/control", {"action": "retry"})
     assert request_json(base + "/api/runtime")["bridge_runtime"]["state"] == "fast_recovery"
     request_json(base + "/api/mock/fault", {"fault": "backup_live"})
@@ -152,7 +153,7 @@ def exercise(base, *, fresh=True, close_wifi=True):
     assert request_json(base + "/api/runtime")["power"] == 0
     request_json(base + "/api/mock/fault", {"fault": "stale"})
     stale = request_json(base + "/api/runtime")
-    assert stale["power"] > 0
+    assert stale["power"] == 0
     assert stale["bridge_runtime"]["actual_source"] == "simulation"
     request_json(base + "/api/mock/fault", {})
     state = request_json(base + "/api/state")

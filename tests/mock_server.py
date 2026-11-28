@@ -159,7 +159,7 @@ def failover():
         "actual_source": "simulation" if simulated else "real",
         "active_slot": active,
         "candidate_slot": candidate,
-        "next_attempt_ms": 42000 if state_name in (
+        "next_attempt_ms": 5000 if state_name in (
             "fallback_simulation", "background_probe") else 0,
     }
 
@@ -235,8 +235,10 @@ def runtime():
     bridge_state = failover()
     active = (bridge_state["actual_source"] == "real" and b["valid"]
               and not b["temporary"])
-    power = b["power"] if active else c["power"]
-    cadence = b["cadence"] if active else c["cadence"]
+    waiting_for_meter = bool(c["cycling_source"] and c["sport_profile"] == 0
+                             and c["bridge_devices"])
+    power = b["power"] if active else 0 if waiting_for_meter else c["power"]
+    cadence = b["cadence"] if active else 0 if waiting_for_meter else c["cadence"]
     if c["sport_profile"]:
         cadence = c["run_cadence"]
     return {k: STATE[k] for k in ("revision", "transaction", "pending", "result", "restart")} | {

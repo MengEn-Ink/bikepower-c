@@ -182,26 +182,28 @@ static void automatic_failover_and_background_recovery(void)
     assert(fallback.state == BRIDGE_FAILOVER_FALLBACK_SIMULATION);
     assert(fallback.next_attempt_ms == BRIDGE_BACKGROUND_INTERVAL_MS);
 
+    assert(!bridge_runtime_has_live_source());
     int requests_before = s_request_count;
-    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 116000);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 61000);
     assert(s_request_count == requests_before + 1);
     assert(requested_slot(&config, s_request_count - 1) == 1);
     assert(bridge_runtime_uses_simulation());
-    assert(bridge_runtime_snapshot(&config, 116000).actual_simulation);
+    assert(bridge_runtime_snapshot(&config, 61000).actual_simulation);
 
     session_error();
-    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 124000);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 62000);
     assert(bridge_runtime_uses_simulation());
-    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 184000);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 67000);
     assert(requested_slot(&config, s_request_count - 1) == 2);
     assert(bridge_runtime_uses_simulation());
 
     session_valid();
-    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 185000);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 68000);
     assert(!bridge_runtime_uses_simulation());
+    assert(bridge_runtime_has_live_source());
     assert(s_recent_save_count == 1);
     assert(bridge_device_equal(&s_recent_saved, &config.devices[2]));
-    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 186000);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, 69000);
     assert(s_recent_save_count == 1);
 }
 

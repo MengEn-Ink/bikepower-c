@@ -263,7 +263,7 @@ ready/stopping/failed/profile/mask/连接句柄使用 C11 原子；释放 NimBLE
 广播包 16-bit UUID 按当前 `broadcast_mask` 动态拼装，仅包含已注册服务：
 
 - 模拟骑行全开：`POWER_SERVICE_UUID` + `CSC_SERVICE_UUID` + `FTMS_SERVICE_UUID`
-- 配置为真实桥接：只声明 CPS/CSC（可选 HRS）；不注册、广播或通知 FTMS，即使暂时模拟降级也不改变布局
+- 配置为真实桥接：只声明 CPS/CSC（可选 HRS）；不注册、广播或通知 FTMS，等待功率计期间的 0 W 输出也不改变布局
 - 跑步全开：`RSC_SERVICE_UUID` + `FTMS_SERVICE_UUID`
 - `HR_SERVICE_UUID` 仅在 HEARTRATE 启用时放入 scan response
 
@@ -327,7 +327,7 @@ CPS/CSC Measurement 仅使用 Notify。CPS Feature 固定四字节 `08 00 10 00`
 
 FTMS 跑步 Feature 为 `0414000001000000`，对应距离、心率、用时与目标速度；目标速度范围 `2AD4` 为 3–25km/h、增量 0.01km/h，目标功率范围 `2AD8` 为 0–2000W、增量 1W。HRS/RSC/FTMS 数据及状态使用 Notify，FTMS 控制点使用 Write + Indicate + Write Encryption；采用无输入输出、非 bonding 的 Secure Connections Just Works；本项目bt编译期关闭持久绑定分支，host启动前安全存储读取回调对支持对象返回ENOENT，不写持久密钥。华为鬥骑当前候选已通过SC加密与Request/Start，Windows首次配对后ERG/Stop通过；Windows后续GATT重连及完整跨客户端验收仍开放，见[修复验收](46-qidou-session-security-fix.md)。主广播使用部分 UUID 列表，FTMS Service Data 声明可用状态与骑行/跑步机类型，名字最多 11 字节且按 UTF-8 截断。详见 [补测记录](33-ble-standard-test-plan.md)。
 
-模拟骑行 FTMS Feature 固定为 `0244000008000000`；真实桥接按用户选择不提供 FTMS。来源配置改变时等待断连后重建 GATT；上游掉线和模拟降级不触发服务重建。FTMS/配置 indication 共享 8 条静态预留队列，操作前预留、确认后推进，失败终止连接，旧 token 不跨连接复用。跑步 RSC 在功率位或踏频位任一启用时发送完整必需字段，与服务注册一致。专项证据见 [兼容复核](34-ble-compatibility-recheck.md)。
+模拟骑行 FTMS Feature 固定为 `0244000008000000`；真实桥接按用户选择不提供 FTMS。来源配置改变时等待断连后重建 GATT；上游掉线和 0 W 等待不触发服务重建。FTMS/配置 indication 共享 8 条静态预留队列，操作前预留、确认后推进，失败终止连接，旧 token 不跨连接复用。跑步 RSC 在功率位或踏频位任一启用时发送完整必需字段，与服务注册一致。专项证据见 [兼容复核](34-ble-compatibility-recheck.md)。
 
 Pages 兼容诊断保存固定双设备快照、授权范围、读失败、最近 120 条原始通知和场景；区分标准问题、候选原因与采集未知项。同源标签页及刷新共享连接暂停状态，在途连接完成也释放，结束实测后由用户手动连接。详见 [实现与验证](32-ble-compatibility-diagnosis.md)。
 
@@ -815,7 +815,7 @@ Captive Portal 探测路由与未知路径统一返回 `303 See Other`、固定 
 - `/api/runtime.bridge_runtime`：分别返回持久配置来源和运行时实际来源，以及主备状态、活动槽位、候选槽位和下次尝试倒计时；HTTP 任务只读主循环同步的快照并通过 mailbox 投递命令。
 - 配网默认连续无操作 300 秒；state/runtime 返回 `idle_timeout_sec=300`。读取、轮询、动画、临时测试的后台进展不续期；用户点击扫描/测试等操作由网页统一事件监听调用 renew。
 
-桥接自动恢复不使用扫描。冷启动按“最近成功设备 → 后续已保存设备”的顺序定向连接，异常断连时优先从断连设备开始；60 秒快速窗口最多轮询两轮。全部失败后仅把运行时实际来源切换为完整模拟数据，持久配置仍保持真实来源；此后每 60 秒定向探测一台已保存设备，成功后自动恢复真实输出并更新最近成功提示。运行状态由纯 C `bridge_failover` 决策，`bridge_runtime` 负责调用单设备会话和最近成功 NVS。
+桥接自动恢复不使用扫描。冷启动按“最近成功设备 → 后续已保存设备”的顺序定向连接，异常断连时优先从断连设备开始；60 秒快速窗口最多轮询两轮。真实来源配置下，快速恢复、等待和手动停止期间均输出 0 W / 0 rpm，不回落到固定模拟功率；持久配置仍保持真实来源。快速窗口耗尽后每 5 秒定向轮转一台已保存设备，成功后自动恢复真实输出并更新最近成功提示。运行状态由纯 C `bridge_failover` 决策，`bridge_runtime` 负责调用单设备会话和最近成功 NVS。
 
 ### 8.4 超时恢复
 

@@ -242,3 +242,8 @@ bool bridge_failover_uses_simulation(const bridge_failover_t *runtime)
         || runtime->state == BRIDGE_FAILOVER_BACKGROUND_PROBE
         || runtime->state == BRIDGE_FAILOVER_PAUSED;
 }
+
+bool bridge_failover_has_live_source(const bridge_failover_t *runtime)
+{
+    return runtime && runtime->state == BRIDGE_FAILOVER_LIVE;
+}

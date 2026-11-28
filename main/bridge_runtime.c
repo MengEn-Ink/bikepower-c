@@ -358,3 +358,9 @@ bool bridge_runtime_uses_simulation(void)
     return !s_runtime.initialized || s_runtime.manual
         || bridge_failover_uses_simulation(&s_runtime.failover);
 }
+
+bool bridge_runtime_has_live_source(void)
+{
+    return s_runtime.initialized && !s_runtime.manual
+        && bridge_failover_has_live_source(&s_runtime.failover);
+}

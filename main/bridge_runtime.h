@@ -51,3 +51,5 @@ void bridge_runtime_tick(const bridge_config_t *config, int sport_profile,
 bridge_runtime_snapshot_t bridge_runtime_snapshot(
     const bridge_config_t *calibration, uint32_t now_ms);
 bool bridge_runtime_uses_simulation(void);
+/* 真实桥接来源已取得并保持两份合法 CPS 样本时为真。 */
+bool bridge_runtime_has_live_source(void);
