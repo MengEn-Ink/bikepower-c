@@ -45,7 +45,7 @@ def main():
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.goto(url)
                 expect(page.locator("#liveSubtitle")).to_contain_text("App 连接")
-                expect(page.locator("#schemaVersion")).to_have_text("schema v14")
+                expect(page.locator("#schemaVersion")).to_have_text("schema v15")
                 expect(page.locator("#heapValue")).to_contain_text("当前 117.2 KiB")
                 expect(page.locator("#heapValue")).to_contain_text("最低 95.7 KiB")
                 expect(page.locator("#sharedCalibrationHint")).to_have_text(

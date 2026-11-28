@@ -836,13 +836,17 @@
   simulationModes.append(modeLabel,document.querySelector("[data-sim-mode]").parentElement);
   var sourceOptions = disclose("sourceOptions","模式与来源",[sourceSection,simulationModes]);
   $("sharedHeart").after(sourceOptions);
-  sourceOptions.after(disclose("broadcastOptions","广播与兼容",[document.querySelector("[data-broadcast]").closest("section")]));
+  var broadcastOptions = disclose("broadcastOptions","广播与兼容",[document.querySelector("[data-broadcast]").closest("section")]);
+  sourceOptions.after(broadcastOptions);
   var heartModes = document.querySelector("[data-heart-mode]").parentElement;
   var heartOptions = disclose("heartOptions","心率模式",[heartModes]);
   $("heartFields").prepend(heartOptions);
+  var speedOptions = disclose("speedOptions","骑行速度（可选）",
+    [$("cyclingSpeedFields"), $("wheelDiameterFields")]);
+  broadcastOptions.after(speedOptions);
   function renderDisclosure() {
     var c = state.draft;
-    $("sourceOptions").hidden = $("broadcastOptions").hidden = c.sport === "running";
+    $("sourceOptions").hidden = $("broadcastOptions").hidden = $("speedOptions").hidden = c.sport === "running";
     $("simulationModes").hidden = c.source === "bridge";
     $("sourceOptionsSummary").textContent = c.source === "bridge" ? "真实功率计"
       : "模拟输出 · " + (c.simulation.mode === "pacer" ? "配速机器人":"固定功率");
