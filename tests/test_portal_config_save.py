@@ -42,7 +42,7 @@ def complete(base, result):
 def exercise(base, *, fresh=True, close_wifi=True):
     state = request_json(base + "/api/state")
     original = dict(state["config"])
-    assert state["config"]["schema_ver"] == 14
+    assert state["config"]["schema_ver"] == 15
     assert state["config"]["bridge_devices"] == []
     if fresh:
         assert state["config"]["broadcast_mask"] == 15
@@ -61,7 +61,7 @@ def exercise(base, *, fresh=True, close_wifi=True):
     payload = dict(state["config"], revision=revision, power=345, device_name="配置测试")
     runtime = complete(base, request_json(base + "/api/config", payload))
     assert runtime["result"] == 0 and runtime["power"] == 345
-    assert request_json(base + "/api/state")["config"]["schema_ver"] == 14
+    assert request_json(base + "/api/state")["config"]["schema_ver"] == 15
     assert not request_json(base + "/api/config", payload)["ok"]
     state = request_json(base + "/api/state")
     request_json(base + "/api/mock/fault", {"fail_save": True})
