@@ -71,7 +71,7 @@
     },clone(emptyIdentity));
     return {sport:c.sport_profile ? "running":"cycling", source:c.cycling_source ? "bridge":"simulation",
       device:key,devices:keys,
-      calibration:{mode:["raw","watts","percent"][c.bridge_calibration],watts:c.bridge_watts,percent:c.bridge_percent_x10 / 10 - 100},
+      calibration:{mode:["raw","watts","percent"][c.bridge_calibration],watts:c.bridge_watts,percent:Math.round(c.bridge_percent_x10 / 10) - 100},
       simulation:{mode:c.mode === 1 ? "pacer":"fixed",power:c.power,cadence:c.cadence,weight:c.weight,
         preset:c.ride_type === 5 ? "custom":String(c.ride_type),wkgMin:c.custom_wkg_low / 10,
         wkgMax:c.custom_wkg_high / 10,customName:c.custom_pacer_name,powerFloat:c.power_float,cadenceFloat:c.cadence_float},
@@ -729,7 +729,7 @@
     var unit = calibration.mode === "percent" ? "%" : "W";
     var min = calibration.mode === "percent" ? -50 : -200;
     var max = 200;
-    var step = calibration.mode === "percent" ? .1 : 1;
+    var step = 1;
     text("calibrationLabel",calibration.mode === "percent" ? "调整比例" : "调整瓦数");
     text("calibrationUnit",unit);
     $("calibrationValue").min = min;
@@ -814,7 +814,7 @@
     var parsed = Number(value);
     if (!Number.isFinite(parsed)) return;
     parsed = Math.min(max, Math.max(min, parsed));
-    if (calibration.mode === "percent") calibration.percent = Math.round(parsed * 10) / 10;
+    if (calibration.mode === "percent") calibration.percent = Math.round(parsed);
     else calibration.watts = Math.round(parsed);
     renderCalibration();
     updateDirty();

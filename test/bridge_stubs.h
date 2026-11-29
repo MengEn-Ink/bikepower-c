@@ -65,6 +65,23 @@ struct ble_gap_event {
     } disc;
 };
 struct ble_gap_disc_params { uint16_t itvl; uint16_t window; uint8_t filter_duplicates; };
+/* 与 NimBLE host/ble_gap.h 对齐的最小连接参数替身，供生产 ble_power_bridge 直连使用。 */
+#define BLE_GAP_INITIAL_CONN_ITVL_MIN        24
+#define BLE_GAP_INITIAL_CONN_ITVL_MAX        40
+#define BLE_GAP_INITIAL_CONN_LATENCY         0
+#define BLE_GAP_INITIAL_SUPERVISION_TIMEOUT  0x0100
+#define BLE_GAP_INITIAL_CONN_MIN_CE_LEN      0x0000
+#define BLE_GAP_INITIAL_CONN_MAX_CE_LEN      0x0000
+struct ble_gap_conn_params {
+    uint16_t scan_itvl;
+    uint16_t scan_window;
+    uint16_t itvl_min;
+    uint16_t itvl_max;
+    uint16_t latency;
+    uint16_t supervision_timeout;
+    uint16_t min_ce_len;
+    uint16_t max_ce_len;
+};
 struct ble_hs_adv_fields {
     uint8_t *name;
     uint8_t name_len;

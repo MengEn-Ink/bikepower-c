@@ -235,7 +235,9 @@ typedef enum {
 #define BLE_SCAN_MAX_RESULTS         12     // 扫描结果缓存上限，避免配网态占用过多内存
 #define BLE_BRIDGE_TEST_MS           30000u
 #define BLE_BRIDGE_CONNECT_MS        8000u
-#define BLE_BRIDGE_NO_SAMPLE_MS      10000u
+#define BLE_BRIDGE_NO_SAMPLE_MS      5000u
+#define BLE_BRIDGE_CONN_SCAN_ITVL_MS   30   // 直连发现功率计的扫描节拍（0.625ms/单位换算在调用处）
+#define BLE_BRIDGE_CONN_SCAN_WINDOW_MS 30   // 与节拍相等 = 持续扫描，缩短已绑定设备的发现时间
 #define BLE_BRIDGE_CPS_INPUT_MAX     64
 #define BLE_SCAN_READ_TIMEOUT_MS     10000  // 连接外部设备读取 DIS 的最长等待时间
 #define DEVICE_ANALYSIS_SAMPLE_MS    9000   // 外部运动设备短时连接采样窗口

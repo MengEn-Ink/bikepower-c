@@ -160,7 +160,7 @@ def failover():
             "simulation" if simulated else "real"),
         "active_slot": active,
         "candidate_slot": candidate,
-        "next_attempt_ms": 5000 if state_name in (
+        "next_attempt_ms": 3000 if state_name in (
             "waiting_for_meter", "waiting_probe") else 0,
     }
 

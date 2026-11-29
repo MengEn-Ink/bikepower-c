@@ -395,7 +395,21 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         ble_addr_t peer = { .type = (uint8_t)action.status.peer.addr_type };
         memcpy(peer.val, action.status.peer.addr, sizeof(peer.val));
         rc = ble_hs_id_infer_auto(0, &own_type);
-        if (!rc) rc = ble_gap_connect(own_type, &peer, BLE_BRIDGE_CONNECT_MS, NULL, gap_cb, arg);
+        if (!rc) {
+            /* 定向直连已绑定地址：持续扫描窗口更快发现重启后的功率计广播，
+               连接间隔等参数保持 NimBLE 默认值。 */
+            struct ble_gap_conn_params params = {
+                .scan_itvl = (uint16_t)(BLE_BRIDGE_CONN_SCAN_ITVL_MS * 1000 / 625),
+                .scan_window = (uint16_t)(BLE_BRIDGE_CONN_SCAN_WINDOW_MS * 1000 / 625),
+                .itvl_min = BLE_GAP_INITIAL_CONN_ITVL_MIN,
+                .itvl_max = BLE_GAP_INITIAL_CONN_ITVL_MAX,
+                .latency = BLE_GAP_INITIAL_CONN_LATENCY,
+                .supervision_timeout = BLE_GAP_INITIAL_SUPERVISION_TIMEOUT,
+                .min_ce_len = BLE_GAP_INITIAL_CONN_MIN_CE_LEN,
+                .max_ce_len = BLE_GAP_INITIAL_CONN_MAX_CE_LEN,
+            };
+            rc = ble_gap_connect(own_type, &peer, BLE_BRIDGE_CONNECT_MS, &params, gap_cb, arg);
+        }
         if (rc) {
             portENTER_CRITICAL(&s_lock);
             s_bridge.connecting = false;

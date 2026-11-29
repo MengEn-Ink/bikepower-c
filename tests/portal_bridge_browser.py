@@ -156,7 +156,7 @@ def main():
                 expect(page.locator("#saveState")).to_contain_text("已应用")
                 page.request.post(url + "/api/mock/fault", data={"fault": "all_missing"})
                 expect(page.locator("#actualSource")).to_contain_text("等待功率计")
-                expect(page.locator("#nextBridgeAttempt")).to_contain_text("5 秒")
+                expect(page.locator("#nextBridgeAttempt")).to_contain_text("3 秒")
                 expect(page.locator("#fallbackSimulationSummary")).to_contain_text("0 W / 0 rpm")
                 page.locator("#calibrationValue").fill("20")
                 page.locator("#saveBtn").click()
