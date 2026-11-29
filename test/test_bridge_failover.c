@@ -62,27 +62,39 @@ static void all_missing_falls_back_and_rotates(void)
     assert(bridge_failover_uses_simulation(&runtime));
 
     assert(!bridge_failover_has_live_source(&runtime));
+    /* 探测节拍由 BRIDGE_BACKGROUND_INTERVAL_MS 决定，边界随常量推导。 */
     action = bridge_failover_handle(&runtime, &config, &recent,
-                                    BRIDGE_FAILOVER_TICK, -1, 61000);
+                                    BRIDGE_FAILOVER_TICK, -1,
+                                    runtime.next_probe_ms - 1u);
+    assert(!action.connect);
+    action = bridge_failover_handle(&runtime, &config, &recent,
+                                    BRIDGE_FAILOVER_TICK, -1,
+                                    runtime.next_probe_ms);
     assert(action.connect && action.slot == 1);
     assert(runtime.state == BRIDGE_FAILOVER_BACKGROUND_PROBE);
+    uint32_t probe = runtime.next_probe_ms;
     action = bridge_failover_handle(&runtime, &config, &recent,
                                     BRIDGE_FAILOVER_FAILED,
-                                    action.slot, 62000);
+                                    action.slot, probe);
     assert(!action.connect);
     assert(runtime.state == BRIDGE_FAILOVER_FALLBACK_SIMULATION);
+    assert(runtime.next_probe_ms == probe + BRIDGE_BACKGROUND_INTERVAL_MS);
     action = bridge_failover_handle(&runtime, &config, &recent,
-                                    BRIDGE_FAILOVER_TICK, -1, 66999);
+                                    BRIDGE_FAILOVER_TICK, -1,
+                                    runtime.next_probe_ms - 1u);
     assert(!action.connect);
     action = bridge_failover_handle(&runtime, &config, &recent,
-                                    BRIDGE_FAILOVER_TICK, -1, 67000);
+                                    BRIDGE_FAILOVER_TICK, -1,
+                                    runtime.next_probe_ms);
     assert(action.connect && action.slot == 2);
+    probe = runtime.next_probe_ms;
     action = bridge_failover_handle(&runtime, &config, &recent,
                                     BRIDGE_FAILOVER_FAILED,
-                                    action.slot, 68000);
+                                    action.slot, probe);
     assert(!action.connect);
     action = bridge_failover_handle(&runtime, &config, &recent,
-                                    BRIDGE_FAILOVER_TICK, -1, 73000);
+                                    BRIDGE_FAILOVER_TICK, -1,
+                                    runtime.next_probe_ms);
     assert(action.connect && action.slot == 0);
 }
 

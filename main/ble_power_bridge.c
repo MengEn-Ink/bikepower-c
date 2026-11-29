@@ -1,5 +1,6 @@
 #include <string.h>
 
+#include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "host/ble_gap.h"
@@ -28,6 +29,10 @@ typedef struct {
     uint8_t read_index;
     bridge_phase_t phase;
     bool procedure_pending;
+    /* 发现步骤“过程结束但目标缺失”时在同一条连接上延迟重试，避免断开重连。 */
+    uint8_t discovery_retries;
+    uint32_t retry_at_ms;
+    uint8_t failed_phase;
     bool desired;
     bool connecting;
     bool terminating;
@@ -41,6 +46,7 @@ typedef struct {
 } bridge_context_t;
 
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
+static const char *TAG = "bridge";
 static bridge_context_t s_bridge = { .handle = BLE_HS_CONN_HANDLE_NONE };
 static const uint16_t s_read_uuids[] = { 0x2a00, 0x2a29, 0x2a24, 0x2a25, 0x2a27, 0x2a26, 0x2a28 };
 
@@ -56,27 +62,42 @@ static bool callback_current(uint16_t handle, void *arg)
 
 static void failed(int error)
 {
+    s_bridge.failed_phase = (uint8_t)s_bridge.phase;
     s_bridge.status.error = error;
     s_bridge.status.state = BLE_BRIDGE_ERROR;
     s_bridge.phase = PHASE_NONE;
     s_bridge.procedure_pending = false;
 }
 
+/* 发现步骤结束：目标已找到则进入下一步；对端回“过程结束”却缺目标时，在同一条
+ * 连接上延迟重试；用尽重试或收到其他错误才判定会话失败。调用方持锁。 */
+static bool discovery_done(int status, bool found)
+{
+    s_bridge.procedure_pending = false;
+    if (status == BLE_HS_EDONE && found) return true;
+    if (status == BLE_HS_EDONE && s_bridge.discovery_retries < BLE_BRIDGE_DISCOVERY_RETRIES) {
+        s_bridge.discovery_retries++;
+        s_bridge.retry_at_ms = clock_ms() + BLE_BRIDGE_DISCOVERY_RETRY_MS;
+        return false;
+    }
+    failed(status ? status : BLE_HS_ENOENT);
+    return false;
+}
+
+/* 列出全部主服务后挑选 CPS。按 UUID 查找服务在刚连上时会偶发回“找不到”，
+ * 即使对端属性表完整；列出全部服务不存在该问题。 */
 static int service_cb(uint16_t handle, const struct ble_gatt_error *error,
                       const struct ble_gatt_svc *service, void *arg)
 {
     portENTER_CRITICAL(&s_lock);
     if (callback_current(handle, arg)) {
         if (error->status == 0 && service) {
-            s_bridge.service_start = service->start_handle;
-            s_bridge.service_end = service->end_handle;
-        } else {
-            s_bridge.procedure_pending = false;
-            if (error->status == BLE_HS_EDONE && s_bridge.service_start) {
-                s_bridge.phase = PHASE_CHARS;
-            } else {
-                failed(error->status ? error->status : BLE_HS_ENOENT);
+            if (ble_uuid_u16(&service->uuid.u) == POWER_SERVICE_UUID) {
+                s_bridge.service_start = service->start_handle;
+                s_bridge.service_end = service->end_handle;
             }
+        } else if (discovery_done(error->status, s_bridge.service_start != 0)) {
+            s_bridge.phase = PHASE_CHARS;
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -96,14 +117,9 @@ static int char_cb(uint16_t handle, const struct ble_gatt_error *error,
                     && (chr->properties & BLE_GATT_CHR_PROP_NOTIFY)) {
                 s_bridge.measurement = chr->val_handle;
             }
-        } else {
-            s_bridge.procedure_pending = false;
-            if (error->status == BLE_HS_EDONE && s_bridge.measurement) {
-                if (!s_bridge.descriptor_end) s_bridge.descriptor_end = s_bridge.service_end;
-                s_bridge.phase = PHASE_DESCRIPTORS;
-            } else {
-                failed(error->status ? error->status : BLE_HS_ENOENT);
-            }
+        } else if (discovery_done(error->status, s_bridge.measurement != 0)) {
+            if (!s_bridge.descriptor_end) s_bridge.descriptor_end = s_bridge.service_end;
+            s_bridge.phase = PHASE_DESCRIPTORS;
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -118,13 +134,8 @@ static int descriptor_cb(uint16_t handle, const struct ble_gatt_error *error,
     if (callback_current(handle, arg)) {
         if (error->status == 0 && dsc) {
             if (ble_uuid_u16(&dsc->uuid.u) == 0x2902) s_bridge.cccd = dsc->handle;
-        } else {
-            s_bridge.procedure_pending = false;
-            if (error->status == BLE_HS_EDONE && s_bridge.cccd) {
-                s_bridge.phase = PHASE_SUBSCRIBE;
-            } else {
-                failed(error->status ? error->status : BLE_HS_ENOENT);
-            }
+        } else if (discovery_done(error->status, s_bridge.cccd != 0)) {
+            s_bridge.phase = PHASE_SUBSCRIBE;
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -367,6 +378,7 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
                 : s_bridge.status.tested ? BLE_BRIDGE_STALE : BLE_BRIDGE_WAITING;
         }
         if (!s_bridge.terminating && !s_bridge.procedure_pending
+                && (int32_t)(now - s_bridge.retry_at_ms) >= 0
                 && s_bridge.phase > PHASE_NONE && s_bridge.phase < PHASE_READY) {
             phase = s_bridge.phase;
             s_bridge.procedure_pending = true;
@@ -380,11 +392,30 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         s_bridge.generation++;
         s_bridge.service_start = s_bridge.service_end = s_bridge.measurement = 0;
         s_bridge.descriptor_end = s_bridge.cccd = s_bridge.read_index = 0;
+        s_bridge.discovery_retries = 0;
+        s_bridge.retry_at_ms = 0;
         s_bridge.phase = PHASE_NONE;
         s_bridge.status.state = BLE_BRIDGE_CONNECTING;
     }
     action = s_bridge;
     portEXIT_CRITICAL(&s_lock);
+
+    /* 诊断日志只在主任务输出：失败为 WARN，连接结果与订阅为 INFO。 */
+    static ble_bridge_state_t logged_state = BLE_BRIDGE_IDLE;
+    uint32_t elapsed_ms = action.started_ms ? now - action.started_ms : 0;
+    (void)elapsed_ms;
+    if (action.status.state != logged_state) {
+        if (action.status.state == BLE_BRIDGE_ERROR) {
+            ESP_LOGW(TAG, "会话失败 阶段=%u err=%d 重试=%u 距发起 %u ms",
+                     action.failed_phase, action.status.error,
+                     action.discovery_retries, elapsed_ms);
+        } else if (logged_state == BLE_BRIDGE_CONNECTING
+                   || action.status.state == BLE_BRIDGE_SUBSCRIBING) {
+            ESP_LOGI(TAG, "会话 %d->%d 距发起 %u ms",
+                     logged_state, action.status.state, elapsed_ms);
+        }
+        logged_state = action.status.state;
+    }
 
     if (stop) terminate(handle, connecting);
     int rc = 0;
@@ -396,6 +427,9 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         memcpy(peer.val, action.status.peer.addr, sizeof(peer.val));
         rc = ble_hs_id_infer_auto(0, &own_type);
         if (!rc) {
+            ESP_LOGI(TAG, "定向连接 %02x:%02x:%02x:%02x:%02x:%02x type=%u own=%u",
+                     peer.val[5], peer.val[4], peer.val[3], peer.val[2],
+                     peer.val[1], peer.val[0], peer.type, own_type);
             /* 定向直连已绑定地址：持续扫描窗口更快发现重启后的功率计广播，
                连接间隔等参数保持 NimBLE 默认值。 */
             struct ble_gap_conn_params params = {
@@ -411,6 +445,7 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
             rc = ble_gap_connect(own_type, &peer, BLE_BRIDGE_CONNECT_MS, &params, gap_cb, arg);
         }
         if (rc) {
+            ESP_LOGW(TAG, "连接启动失败 rc=%d", rc);
             portENTER_CRITICAL(&s_lock);
             s_bridge.connecting = false;
             s_bridge.desired = false;
@@ -418,10 +453,10 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
             portEXIT_CRITICAL(&s_lock);
         }
     } else if (phase != PHASE_NONE) {
-        ble_uuid16_t uuid = BLE_UUID16_INIT(POWER_SERVICE_UUID);
+        ble_uuid16_t uuid;
         switch (phase) {
         case PHASE_SERVICE:
-            rc = ble_gattc_disc_svc_by_uuid(handle, &uuid.u, service_cb, arg);
+            rc = ble_gattc_disc_all_svcs(handle, service_cb, arg);
             break;
         case PHASE_CHARS:
             rc = ble_gattc_disc_all_chrs(handle, action.service_start, action.service_end, char_cb, arg);

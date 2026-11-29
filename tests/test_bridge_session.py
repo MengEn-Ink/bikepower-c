@@ -6,7 +6,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 HEADERS = [
-    "esp_err.h", "esp_timer.h", "freertos/FreeRTOS.h",
+    "esp_err.h", "esp_log.h", "esp_timer.h", "freertos/FreeRTOS.h",
     "host/ble_gap.h", "host/ble_gatt.h", "host/ble_hs.h", "host/ble_hs_adv.h", "os/os_mbuf.h",
 ]
 

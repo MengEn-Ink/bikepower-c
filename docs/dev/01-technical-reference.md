@@ -54,7 +54,7 @@ Pages设备比对默认逐台只读采集第三方正常设备和开发板，两
 - `ble_bikepower.c`：NimBLE 运动服务、生命周期、通知打包与 FTMS 控制点
 - `ble_config_service.c`：八组配置 GATT、staging/revision、提交结果和断连取消；应用 API 仍由 `ble_bikepower` 包装
 - `bridge_runtime.c`：协调三设备主备状态机、单设备会话、手动扫描和最近成功提示
-- `ble_power_bridge.c`：单台已知 CPS 设备的定向连接、订阅、DIS 与样本快照
+- `ble_power_bridge.c`：单台已知 CPS 设备的定向连接、服务发现（列出全部主服务，缺目标时同连接原地重试）、订阅、DIS 与样本快照
 - `radio_ctrl.c`：WiFi/BLE 射频共用唯一入口
 - `wifi_portal.c`：`esp_http_server` 配网页面（SoftAP 由 `radio_ctrl.c` 启动）
 - `nvs_store.c`：旧 NVS 键迁移与领域层配置对象桥接
@@ -815,7 +815,7 @@ Captive Portal 探测路由与未知路径统一返回 `303 See Other`、固定 
 - `/api/runtime.bridge_runtime`：分别返回持久配置来源和运行时实际来源，以及主备状态、活动槽位、候选槽位和下次尝试倒计时；HTTP 任务只读主循环同步的快照并通过 mailbox 投递命令。真实来源无有效样本时 `actual_source=bridge_waiting`，state 为 `waiting_for_meter`/`waiting_probe`，输出保持 0 W / 0 rpm，不显示为固定模拟来源。
 - 配网默认连续无操作 300 秒；state/runtime 返回 `idle_timeout_sec=300`。读取、轮询、动画、临时测试的后台进展不续期；用户点击扫描/测试等操作由网页统一事件监听调用 renew。
 
-桥接自动恢复不使用扫描。冷启动按“最近成功设备 → 后续已保存设备”的顺序定向连接，异常断连时优先从断连设备开始；60 秒快速窗口最多轮询两轮。真实来源配置下，快速恢复、等待和手动停止期间均输出 0 W / 0 rpm，不回落到固定模拟功率；持久配置仍保持真实来源。快速窗口耗尽后每 3 秒定向轮转一台已保存设备，成功后自动恢复真实输出并更新最近成功提示。直连使用 30 ms 持续扫描窗口（`BLE_BRIDGE_CONN_SCAN_*`）加快发现重启后的功率计广播；连接后 5 秒（`BLE_BRIDGE_NO_SAMPLE_MS`）未收到 CPS 通知即判定该候选失败。运行状态由纯 C `bridge_failover` 决策，`bridge_runtime` 负责调用单设备会话和最近成功 NVS。
+桥接自动恢复不使用扫描。冷启动按“最近成功设备 → 后续已保存设备”的顺序定向连接，异常断连时优先从断连设备开始；60 秒快速窗口最多轮询两轮。真实来源配置下，快速恢复、等待和手动停止期间均输出 0 W / 0 rpm，不回落到固定模拟功率；持久配置仍保持真实来源。快速窗口耗尽后每 3 秒定向轮转一台已保存设备，成功后自动恢复真实输出并更新最近成功提示。直连使用 30 ms 持续扫描窗口（`BLE_BRIDGE_CONN_SCAN_*`）加快发现重启后的功率计广播；连接后 5 秒（`BLE_BRIDGE_NO_SAMPLE_MS`）未收到 CPS 通知即判定该候选失败。连接后通过列出全部主服务定位 CPS：按 UUID 查找服务在刚连上时会偶发回“找不到”，曾导致每次重连要断开重试 2–9 次、耗时 10–30 秒；发现步骤缺目标时在同一条连接上每 200 ms（`BLE_BRIDGE_DISCOVERY_RETRY_MS`）重试，最多 4 次（`BLE_BRIDGE_DISCOVERY_RETRIES`），实测复位后约 0.3 秒内连上功率计。运行状态由纯 C `bridge_failover` 决策，`bridge_runtime` 负责调用单设备会话和最近成功 NVS。
 
 ### 8.4 超时恢复
 

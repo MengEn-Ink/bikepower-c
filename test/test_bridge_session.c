@@ -61,14 +61,25 @@ int ble_gap_connect(uint8_t type, const ble_addr_t *peer, int timeout,
     return 0;
 }
 
-int ble_gattc_disc_svc_by_uuid(uint16_t handle, const ble_uuid_t *uuid,
-                               service_fn cb, void *arg)
+/* 前 s_discovery_miss 次列出全部主服务时不含 CPS，模拟对端刚连上时按类型值查找缺失。 */
+static int s_discovery_miss;
+static int s_discovery_calls;
+
+int ble_gattc_disc_all_svcs(uint16_t handle, service_fn cb, void *arg)
 {
-    assert(ble_uuid_u16(uuid) == 0x1818);
-    struct ble_gatt_svc svc = {10, 20};
+    struct ble_gatt_svc gap = {1, 5, {{16}}};
+    struct ble_gatt_svc cps = {10, 20, {{16}}};
     struct ble_gatt_error ok = {0};
     struct ble_gatt_error done = {BLE_HS_EDONE};
-    cb(handle, &ok, &svc, arg);
+    ((ble_uuid16_t *)&gap.uuid)->value = 0x1800;
+    ((ble_uuid16_t *)&cps.uuid)->value = 0x1818;
+    s_discovery_calls++;
+    cb(handle, &ok, &gap, arg);
+    if (s_discovery_calls <= s_discovery_miss) {
+        cb(handle, &done, NULL, arg);
+        return 0;
+    }
+    cb(handle, &ok, &cps, arg);
     cb(handle, &done, NULL, arg);
     return 0;
 }
@@ -139,6 +150,8 @@ static void reset_session(uint8_t tail)
     s_connects = 0;
     s_terminates = 0;
     s_reads = 0;
+    s_discovery_miss = 0;
+    s_discovery_calls = 0;
     s_gap = NULL;
     s_arg = NULL;
     s_bridge = (bridge_context_t){.handle = BLE_HS_CONN_HANDLE_NONE};
@@ -240,6 +253,53 @@ static void samples_expire_without_internal_retry(void)
     assert(s_connects == connects_before);
 }
 
+static void established(void)
+{
+    struct ble_gap_event event = {
+        .type = BLE_GAP_EVENT_CONNECT,
+        .connect = {.status = 0, .conn_handle = 7},
+    };
+    s_gap(&event, s_arg);
+}
+
+static void discovery_retries_in_place(void)
+{
+    reset_session(0x33);
+    s_discovery_miss = BLE_BRIDGE_DISCOVERY_RETRIES;
+    assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+    tick(10);
+    established();
+    int connects_before = s_connects;
+    int terminates_before = s_terminates;
+    for (int i = 0; i < 900; i++) {
+        tick(s_now + 1);
+        assert(s_bridge.status.state != BLE_BRIDGE_ERROR);
+        assert(s_connects == connects_before && s_terminates == terminates_before);
+    }
+    assert(s_discovery_calls == BLE_BRIDGE_DISCOVERY_RETRIES + 1);
+    assert(s_bridge.phase == PHASE_READY && s_reads % 7 == 0);
+    notification(s_now, 250);
+    notification(s_now + 1000, 250);
+    tick(s_now + 1000);
+    assert(ble_power_bridge_status(&s_calibration, s_now).sample.valid);
+}
+
+static void discovery_retry_exhaustion_fails(void)
+{
+    reset_session(0x44);
+    s_discovery_miss = 99;
+    assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+    tick(10);
+    established();
+    for (int i = 0; i < 900; i++) tick(s_now + 1);
+    assert(s_discovery_calls == BLE_BRIDGE_DISCOVERY_RETRIES + 1);
+    assert(s_bridge.status.state == BLE_BRIDGE_ERROR);
+    assert(s_bridge.status.error == BLE_HS_EDONE && s_terminates == 1);
+    int calls_before = s_discovery_calls;
+    tick(s_now + 1000);
+    assert(s_discovery_calls == calls_before);
+}
+
 static void temporary_session_stops_after_thirty_seconds(void)
 {
     reset_session(0x33);
@@ -309,6 +369,8 @@ int main(void)
     samples_expire_without_internal_retry();
     temporary_session_stops_after_thirty_seconds();
     generation_and_promotion_are_isolated();
-    puts("桥接会话：单候选终态/通知门槛/过期/临时测试/代次隔离通过");
+    discovery_retries_in_place();
+    discovery_retry_exhaustion_fails();
+    puts("桥接会话：单候选终态/通知门槛/过期/临时测试/代次隔离/发现原地重试通过");
     return 0;
 }

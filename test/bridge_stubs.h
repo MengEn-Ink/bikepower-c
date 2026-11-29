@@ -20,6 +20,8 @@ typedef int portMUX_TYPE;
 #define BLE_HS_ENOTCONN 3
 #define BLE_HS_ETIMEOUT 4
 #define BLE_ERR_REM_USER_CONN_TERM 19
+#define ESP_LOGI(...) ((void)0)
+#define ESP_LOGW(...) ((void)0)
 #define BLE_GATT_CHR_PROP_NOTIFY 16
 #define BLE_GAP_EVENT_CONNECT 1
 #define BLE_GAP_EVENT_DISCONNECT 2
@@ -48,7 +50,7 @@ static inline int os_mbuf_copydata(struct os_mbuf *om, int offset, int length, v
     return 0;
 }
 struct ble_gatt_error { int status; };
-struct ble_gatt_svc { uint16_t start_handle; uint16_t end_handle; };
+struct ble_gatt_svc { uint16_t start_handle; uint16_t end_handle; ble_uuid_any_t uuid; };
 struct ble_gatt_chr { uint16_t def_handle; uint16_t val_handle; uint8_t properties; ble_uuid_any_t uuid; };
 struct ble_gatt_dsc { uint16_t handle; ble_uuid_any_t uuid; };
 struct ble_gatt_attr { struct os_mbuf *om; };
@@ -98,7 +100,7 @@ int ble_gap_conn_cancel(void);
 int ble_gap_terminate(uint16_t handle, int reason);
 int ble_hs_id_infer_auto(int privacy, uint8_t *type);
 int ble_gap_connect(uint8_t type, const ble_addr_t *peer, int timeout, void *params, gap_fn callback, void *arg);
-int ble_gattc_disc_svc_by_uuid(uint16_t handle, const ble_uuid_t *uuid, service_fn callback, void *arg);
+int ble_gattc_disc_all_svcs(uint16_t handle, service_fn callback, void *arg);
 int ble_gattc_disc_all_chrs(uint16_t handle, uint16_t first, uint16_t last, char_fn callback, void *arg);
 int ble_gattc_disc_all_dscs(uint16_t handle, uint16_t first, uint16_t last, desc_fn callback, void *arg);
 int ble_gattc_write_flat(uint16_t handle, uint16_t attr, const void *data, int length, attr_fn callback, void *arg);
