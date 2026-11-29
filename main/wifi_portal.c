@@ -295,8 +295,8 @@ static const char *bridge_runtime_state_name(bridge_failover_state_t state)
         "disabled",
         "fast_recovery",
         "live",
-        "fallback_simulation",
-        "background_probe",
+        "waiting_for_meter",
+        "waiting_probe",
         "paused",
     };
     return state >= BRIDGE_FAILOVER_DISABLED && state <= BRIDGE_FAILOVER_PAUSED
@@ -313,8 +313,9 @@ static cJSON *bridge_runtime_object(
     cJSON_AddBoolToObject(object, "configured_real",
                           snapshot->configured_real);
     cJSON_AddStringToObject(object, "actual_source",
-                            snapshot->actual_simulation
-                                ? "simulation" : "real");
+                            !snapshot->actual_simulation ? "real"
+                            : snapshot->configured_real ? "bridge_waiting"
+                            : "simulation");
     cJSON_AddNumberToObject(object, "active_slot", snapshot->active_slot);
     cJSON_AddNumberToObject(object, "candidate_slot",
                             snapshot->candidate_slot);

@@ -354,7 +354,9 @@
     var runtime = o.bridge_runtime || {state:"disabled",actual_source:c.source === "bridge" ? "real":"simulation",active_slot:0,next_attempt_ms:0};
     var running = c.sport === "running", bridge = !running && c.source === "bridge";
     var active = bridge && runtime.actual_source === "real" && !b.temporary && b.valid;
-    var fallback = bridge && runtime.configured_real && runtime.actual_source === "simulation";
+    var waiting = runtime.actual_source === "bridge_waiting"
+      || runtime.actual_source === "simulation";
+    var fallback = bridge && runtime.configured_real && waiting;
     var valid = !bridge || active;
     var labels = ["未启动","连接中","读取服务","订阅中","等待功率","数据有效","数据过期","重连中","停止中","连接失败"];
     text("liveTitle",running ? "跑步广播":fallback ? "等待功率计 · 0W":bridge ? "真实功率桥接":"模拟骑行输出");
@@ -395,17 +397,19 @@
       active_slot:-1, candidate_slot:-1, next_attempt_ms:0
     };
     text("configuredSource",state.applied.source === "bridge" ? "真实功率计":"模拟输出");
+    var waiting = runtime.actual_source === "bridge_waiting"
+      || runtime.actual_source === "simulation";
     var activeKey = runtime.active_slot >= 0 ? state.applied.devices[runtime.active_slot] : null;
     var activeDevice = activeKey ? devices[activeKey] : null;
     $("actualSource").textContent = runtime.state === "fast_recovery"
       ? "快速恢复中 · 0W"
-      : runtime.actual_source === "simulation" && runtime.configured_real
+      : waiting && runtime.configured_real
         ? "等待功率计 · 0W"
         : activeDevice ? "真实功率计 · " + activeDevice.name:"模拟引擎";
     var seconds = Math.ceil((runtime.next_attempt_ms || 0) / 1000);
     text("nextBridgeAttempt",seconds > 0 ? seconds + " 秒":"—");
     $("retryBridgeBtn").hidden = !runtime.configured_real;
-    var fallback = runtime.actual_source === "simulation" && runtime.configured_real;
+    var fallback = waiting && runtime.configured_real;
     $("fallbackSimulationSummary").hidden = !fallback;
     $("fallbackSimulationSummary").textContent = fallback
       ? "等待功率计：输出 0 W / 0 rpm，收到有效样本后自动恢复":"";
@@ -1308,7 +1312,8 @@
       state.output = o; state.bridge = o.bridge; state.bridgeRuntime = o.bridge_runtime;
       state.rawPower = o.bridge.raw_power;
       text("meterConnection",o.bridge.valid ? "数据有效":o.bridge.connected ? "等待数据":"未连接");
-      state.runtime = o.bridge_runtime && o.bridge_runtime.actual_source === "simulation"
+      var source = o.bridge_runtime && o.bridge_runtime.actual_source;
+      state.runtime = source === "simulation" || source === "bridge_waiting"
         ? "fallback":o.bridge.valid ? "normal":"stale";
       countdown(o.remaining_sec,version,startedAt);
       if (state.closed) return;

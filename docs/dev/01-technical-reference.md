@@ -812,7 +812,7 @@ Captive Portal 探测路由与未知路径统一返回 `303 See Other`、固定 
 - `/api/mem_stats`：返回 `free` 和 `min_free`
 - `/api/bridge/*`：仅手动扫描 CPS；测试期间保持原输出，收到两份合法通知（包括 0W）后才允许保存新增设备。复制有效 DIS 字段到 `bp_ident`，缺失字段保留原值。
 - schema v15：桥接 blob 使用最多三台设备的 wire v2 显式小端编码；新增独立速度计字段 `cycling_speed_x100`（1.00–60.00 km/h）、`cycling_wheel_diameter_mm`（500–2500 mm）、`cycling_speed_float`（0–100），CSC Feature 升级为 0x03 支持轮转数据，模拟模式下 CSC Measurement 扩展为 11 字节（轮+曲柄），FTMS Indoor Bike speed 不再由 cadence*30 推导，而直接使用独立配置速度；桥接模式保持 CSC crank-only 5 字节（上游功率计不提供轮转数据）。
-- `/api/runtime.bridge_runtime`：分别返回持久配置来源和运行时实际来源，以及主备状态、活动槽位、候选槽位和下次尝试倒计时；HTTP 任务只读主循环同步的快照并通过 mailbox 投递命令。
+- `/api/runtime.bridge_runtime`：分别返回持久配置来源和运行时实际来源，以及主备状态、活动槽位、候选槽位和下次尝试倒计时；HTTP 任务只读主循环同步的快照并通过 mailbox 投递命令。真实来源无有效样本时 `actual_source=bridge_waiting`，state 为 `waiting_for_meter`/`waiting_probe`，输出保持 0 W / 0 rpm，不显示为固定模拟来源。
 - 配网默认连续无操作 300 秒；state/runtime 返回 `idle_timeout_sec=300`。读取、轮询、动画、临时测试的后台进展不续期；用户点击扫描/测试等操作由网页统一事件监听调用 renew。
 
 桥接自动恢复不使用扫描。冷启动按“最近成功设备 → 后续已保存设备”的顺序定向连接，异常断连时优先从断连设备开始；60 秒快速窗口最多轮询两轮。真实来源配置下，快速恢复、等待和手动停止期间均输出 0 W / 0 rpm，不回落到固定模拟功率；持久配置仍保持真实来源。快速窗口耗尽后每 5 秒定向轮转一台已保存设备，成功后自动恢复真实输出并更新最近成功提示。运行状态由纯 C `bridge_failover` 决策，`bridge_runtime` 负责调用单设备会话和最近成功 NVS。

@@ -137,7 +137,7 @@ def failover():
     elif override == "fast_recovery":
         state_name = override
     elif fault in ("all_missing", "stale", "disconnect"):
-        state_name = "fallback_simulation"
+        state_name = "waiting_for_meter"
     elif fault == "backup_live":
         state_name = "live"
     elif override:
@@ -149,18 +149,19 @@ def failover():
     active = 1 if (state_name == "live" and fault == "backup_live"
                    and len(CONFIG["bridge_devices"]) > 1) else (
         0 if state_name == "live" else -1)
-    candidate = 1 if state_name in ("fallback_simulation", "background_probe") else (
+    candidate = 1 if state_name in ("waiting_for_meter", "waiting_probe") else (
         0 if state_name == "fast_recovery" else -1)
     simulated = state_name in (
-        "disabled", "fallback_simulation", "background_probe", "paused")
+        "disabled", "waiting_for_meter", "waiting_probe", "paused")
     return {
         "state": state_name,
         "configured_real": configured,
-        "actual_source": "simulation" if simulated else "real",
+        "actual_source": "bridge_waiting" if configured and simulated else (
+            "simulation" if simulated else "real"),
         "active_slot": active,
         "candidate_slot": candidate,
         "next_attempt_ms": 5000 if state_name in (
-            "fallback_simulation", "background_probe") else 0,
+            "waiting_for_meter", "waiting_probe") else 0,
     }
 
 
@@ -380,7 +381,7 @@ class Handler(BaseHTTPRequestHandler):
                 if STATE["fault"] == "backup_live":
                     STATE["runtime_override"] = "live"
                 elif STATE["fault"] in ("all_missing", "stale", "disconnect"):
-                    STATE["runtime_override"] = "fallback_simulation"
+                    STATE["runtime_override"] = "waiting_for_meter"
                 elif STATE["fault"] == "zero" and CONFIG["cycling_source"]:
                     STATE["runtime_override"] = "live"
                 elif not STATE["fault"] and CONFIG["cycling_source"]:

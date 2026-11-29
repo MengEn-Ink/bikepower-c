@@ -75,7 +75,7 @@
 - `cycling_source`、`bridge_devices`（最多三项，每项为 `addr_type/address/name`）、`bridge_calibration`、`bridge_watts`、`bridge_percent_x10`
 - `bridge_bound`、`bridge_address`、`bridge_addr_type`、`bridge_name` 是槽位 0 的兼容别名，不得替代 `bridge_devices` 多设备真值
 - `replace_slot` 仅在满三台后新增一台时提交，不属于持久字段；新增设备必须匹配当前已通过两样本测试的临时会话
-- `WIFI-19a`：`bridge_runtime` 必须区分 `configured_real` 与 `actual_source`，并提供 state、active_slot、candidate_slot、next_attempt_ms；`retry` 只触发立即定向恢复，不启动扫描。
+- `WIFI-19a`：`bridge_runtime` 必须区分 `configured_real` 与 `actual_source`，并提供 state、active_slot、candidate_slot、next_attempt_ms；`retry` 只触发立即定向恢复，不启动扫描。真实来源但无有效样本时 `actual_source=bridge_waiting`、state 为 `waiting_for_meter`/`waiting_probe`，不得显示为固定模拟 `simulation`。
 - `WIFI-20`：模拟配置与真实来源独立持久化；实际桥接功率及踏频不覆盖模拟基础参数。主备失败后的模拟降级只改变运行时实际来源，不得覆盖持久配置。运行时 ERG 不覆盖基础功率或配置 dirty。
 - `WIFI-21`：新增配置项必须同步领域常量、config_store 解析/迁移、NVS/BLE codec、wifi_portal 快照、前端、mock、自测及文档。
 - `WIFI-28`：所有 `/api/xxx` JSON 响应和 `GET /` 内联 HTML 必须设置 `Cache-Control: no-store, no-cache, must-revalidate, max-age=0`，防止浏览器缓存导致页面回退时显示旧数据（v3.2.0 起由 `set_no_store_headers()` 统一注入）。

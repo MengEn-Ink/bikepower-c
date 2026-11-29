@@ -139,8 +139,8 @@ def exercise(base, *, fresh=True, close_wifi=True):
     assert replaced["result"] == 0
     request_json(base + "/api/mock/fault", {"fault": "all_missing"})
     fallback = request_json(base + "/api/runtime")
-    assert fallback["bridge_runtime"]["state"] == "fallback_simulation"
-    assert fallback["bridge_runtime"]["actual_source"] == "simulation"
+    assert fallback["bridge_runtime"]["state"] == "waiting_for_meter"
+    assert fallback["bridge_runtime"]["actual_source"] == "bridge_waiting"
     assert fallback["power"] == 0
     assert fallback["cadence"] == 0
     request_json(base + "/api/bridge/control", {"action": "retry"})
@@ -149,12 +149,27 @@ def exercise(base, *, fresh=True, close_wifi=True):
     backup = request_json(base + "/api/runtime")
     assert backup["bridge_runtime"]["state"] == "live"
     assert backup["bridge_runtime"]["active_slot"] == 1
+    state = request_json(base + "/api/state")
+    complete(base, request_json(base + "/api/config", {
+        "revision": state["revision"],
+        "bridge_calibration": 2,
+        "bridge_percent_x10": 1500,
+    }))
+    request_json(base + "/api/mock/fault", {"fault": "zero"})
+    percent_zero = request_json(base + "/api/runtime")
+    assert percent_zero["power"] == 0
+    assert percent_zero["bridge_runtime"]["actual_source"] == "real"
+    request_json(base + "/api/mock/fault", {"fault": "all_missing"})
+    percent_missing = request_json(base + "/api/runtime")
+    assert percent_missing["power"] == 0
+    assert percent_missing["cadence"] == 0
+    assert percent_missing["bridge_runtime"]["actual_source"] == "bridge_waiting"
     request_json(base + "/api/mock/fault", {"fault": "zero"})
     assert request_json(base + "/api/runtime")["power"] == 0
     request_json(base + "/api/mock/fault", {"fault": "stale"})
     stale = request_json(base + "/api/runtime")
     assert stale["power"] == 0
-    assert stale["bridge_runtime"]["actual_source"] == "simulation"
+    assert stale["bridge_runtime"]["actual_source"] == "bridge_waiting"
     request_json(base + "/api/mock/fault", {})
     state = request_json(base + "/api/state")
     complete(base, request_json(base + "/api/config", {

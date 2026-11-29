@@ -106,11 +106,11 @@ int main(void)
     cJSON *runtime = cJSON_GetObjectItemCaseSensitive(object, "bridge_runtime");
     assert(runtime);
     assert(!strcmp(cJSON_GetObjectItemCaseSensitive(runtime, "state")->valuestring,
-                   "fallback_simulation"));
+                   "waiting_for_meter"));
     assert(cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(
         runtime, "configured_real")));
     assert(!strcmp(cJSON_GetObjectItemCaseSensitive(
-        runtime, "actual_source")->valuestring, "simulation"));
+        runtime, "actual_source")->valuestring, "bridge_waiting"));
     assert(cJSON_GetObjectItemCaseSensitive(runtime, "active_slot")->valueint == -1);
     assert(cJSON_GetObjectItemCaseSensitive(runtime, "candidate_slot")->valueint == 1);
     assert(cJSON_GetObjectItemCaseSensitive(runtime, "next_attempt_ms")->valueint == 42000);
