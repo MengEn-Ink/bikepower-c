@@ -85,7 +85,9 @@ def main():
                 page.locator("#customIdentityName").fill("我的功率计")
                 page.locator("#saveBtn").click()
                 expect(page.locator("#headerDeviceName")).to_have_text("我的功率计")
-                expect(page.locator("#configuredSource")).to_have_text("真实功率计")
+                # 已保存功率计：设备信息默认折叠，复制身份入口不再出现
+                expect(page.locator("#copyIdentity")).to_be_hidden()
+                assert page.locator("#meterInfo").evaluate("node => node.closest('details').open") is False
                 expect(page.locator("#actualSource")).to_contain_text("P505")
                 expect(page.locator("#bridgeDeviceList [data-device]")).to_have_count(1)
                 saved = page.request.get(url + "/api/state").json()
@@ -103,7 +105,7 @@ def main():
                 assert page.request.get(url + "/api/state").json()["config"]["bridge_percent_x10"] == 3000
                 page.reload()
                 expect(page.locator("#calibrationValue")).to_have_value("200")
-                expect(page.locator("#actualCalibration")).to_have_text("+200%")
+                expect(page.locator("#calibrationFormula")).to_contain_text("输入 × 300%")
                 page.locator("#calibrationValue").fill("200.1")
                 expect(page.locator("#calibrationValue")).to_have_value("200")
                 page.request.post(url + "/api/mock/fault", data={"fault": "zero"})
@@ -157,7 +159,8 @@ def main():
                 page.request.post(url + "/api/mock/fault", data={"fault": "all_missing"})
                 expect(page.locator("#actualSource")).to_contain_text("等待功率计")
                 expect(page.locator("#nextBridgeAttempt")).to_contain_text("3 秒")
-                expect(page.locator("#fallbackSimulationSummary")).to_contain_text("0 W / 0 rpm")
+                expect(page.locator("#liveTitle")).to_have_text("等待功率计 · 0W")
+                expect(page.locator("#runtimeAlert")).to_be_hidden()
                 page.locator("#calibrationValue").fill("20")
                 page.locator("#saveBtn").click()
                 expect(page.locator("#saveState")).to_contain_text("已应用")
@@ -174,7 +177,7 @@ def main():
                 page.request.post(url + "/api/mock/fault", data={"fault": "zero"})
                 expect(page.locator("#heroMetricValue")).to_have_text("0")
                 page.request.post(url + "/api/mock/fault", data={"fault": "stale"})
-                expect(page.locator("#runtimeAlertTitle")).to_contain_text("正在搜索功率计")
+                expect(page.locator("#liveStatus")).to_contain_text("搜索中")
                 page.request.post(url + "/api/mock/fault", data={})
                 expect(page.locator("#heroMetricValue")).to_have_text("258")
                 page.locator("#heartToggle").click()

@@ -345,6 +345,7 @@
       text("liveSubtitle","网页与设备连接中断，当前输出状态未确认");
       ["heroMetricValue","metricTwoValue","heartLiveValue"].forEach(function(id) { text(id,"—"); });
       $("liveStatus").className = "status-chip status-chip--danger"; text("liveStatus","连接中断");
+      $("runtimeAlert").hidden = false;
       $("runtimeAlert").className = "runtime-alert is-warn";
       text("runtimeAlertTitle","当前设备状态未确认"); text("runtimeAlertText","请重新连接热点；不将网络中断视为设备停止或保存成功。");
       return;
@@ -371,12 +372,10 @@
     text("metricTwoMeta",bridge ? "同一功率计，未提供时为零":"本机平滑生成");
     text("heartLiveValue",c.heart.enabled ? o.heartrate:"—");
     text("heartLiveMeta",c.heart.enabled ? "模拟心率":"已关闭");
-    document.querySelector(".signal-chain").hidden = !bridge;
-    text("chainSource",fallback ? "等待已保存功率计":(devices[deviceKey(b.address,b.addr_type)] || devices[c.device]).name);
-    text("chainSourceState",fallback ? "持续定向搜索 · 0W / 0rpm":active ? labels[b.state]:"等待已保存功率计");
-    text("chainTransform",calibrationText(c));
     $("liveStatus").className = "status-chip " + (valid ? "status-chip--ok":"status-chip--warn");
     text("liveStatus",running ? "跑步广播中":fallback ? "搜索中 0W":bridge ? (active ? labels[b.state]:"上游未连接"):"模拟运行");
+    /* 桥接正常或等待时，状态标签与“实际来源”已说明，提示条不重复。 */
+    $("runtimeAlert").hidden = bridge && (active || fallback);
     $("runtimeAlert").className = "runtime-alert" + (valid ? "":" is-warn");
     text("runtimeAlertTitle",running ? "跑步模拟正在运行":fallback ? "正在搜索功率计，输出 0W":bridge ? (valid ? "桥接正在运行":"正在恢复真实功率计"):"模拟输出正在运行");
     text("runtimeAlertText",running ? "速度与步频由设备本机平滑生成。":fallback ? "按已保存设备持续定向连接，收到两份合法 CPS 样本后自动恢复真实输出。":bridge ? (valid ? "功率与踏频来自同一台功率计。":"快速恢复期间功率与踏频保持 0W / 0rpm。"):"输出由设备本机平滑生成。");
@@ -385,7 +384,8 @@
     text("crankState",running ? (o.cadence > 0 ? "步频有效":"已停止"):(b.cadence > 0 ? "踏频有效":"未提供或已停止"));
     text("appServices",running ? "RSC / HRS / FTMS":"CPS / CSC / FTMS");
     text("upstreamStateLabel",running ? "会话来源":"上游状态");
-    text("reconnectState",running ? "本机模拟":labels[b.state] || "未知");
+    text("reconnectState",running || !bridge ? "本机模拟"
+      :((devices[deviceKey(b.address,b.addr_type)] || devices[c.device]).name + " · " + (labels[b.state] || "未知")));
     renderBridgeRuntime();
   }
 
@@ -396,7 +396,6 @@
       actual_source:state.applied.source === "bridge" ? "real":"simulation",
       active_slot:-1, candidate_slot:-1, next_attempt_ms:0
     };
-    text("configuredSource",state.applied.source === "bridge" ? "真实功率计":"模拟输出");
     var waiting = runtime.actual_source === "bridge_waiting"
       || runtime.actual_source === "simulation";
     var activeKey = runtime.active_slot >= 0 ? state.applied.devices[runtime.active_slot] : null;
@@ -409,10 +408,6 @@
     var seconds = Math.ceil((runtime.next_attempt_ms || 0) / 1000);
     text("nextBridgeAttempt",seconds > 0 ? seconds + " 秒":"—");
     $("retryBridgeBtn").hidden = !runtime.configured_real;
-    var fallback = waiting && runtime.configured_real;
-    $("fallbackSimulationSummary").hidden = !fallback;
-    $("fallbackSimulationSummary").textContent = fallback
-      ? "等待功率计：输出 0 W / 0 rpm，收到有效样本后自动恢复":"";
   }
   function setActive(selector, value, key) {
     document.querySelectorAll(selector).forEach(function (button) {
@@ -511,12 +506,14 @@
     $("bridgeIntro").hidden = !bridgeSelected || ready;
     $("bridgeEditor").hidden = !ready;
     $("simulationEditor").hidden = state.draft.source !== "simulation";
+    /* 桥接模式下体重/FTP/阈值心率只影响模拟心率，关闭时隐藏顶栏。 */
+    $("profileBar").hidden = bridgeSelected && !state.draft.heart.enabled;
     $("bridgeHeartHint").hidden = !ready;
     $("selectedDeviceDetail").hidden = !ready;
     $("stopBridgeBtn").hidden = state.applied.source !== "bridge" || state.applied.sport !== "cycling";
     $("sourceSummary").textContent = bridgeSelected
       ? (state.applied.source === "bridge" && !isDirty()
-        ? "真实功率 + 同源踏频"
+        ? ""
         : (ready ? "功率计已测试，等待保存" : "尚未选择功率计"))
       : "本机平滑模拟";
     text("broadcastIndex",bridgeSelected ? (ready ? "04" : "03") : "03");
@@ -594,6 +591,8 @@
     if (!canCopy) state.copyIdentity = false;
     $("copyIdentity").checked = state.copyIdentity;
     $("copyIdentity").disabled = !canCopy;
+    $("copyIdentity").closest("label").hidden = !canCopy;
+    $("meterInfo").closest("details").open = state.copyIdentity;
     $("identityOptions").hidden = !state.copyIdentity;
     $("identityNameSource").value = state.nameSource;
     $("identityNameSource").options[0].disabled = !device.named;
@@ -606,17 +605,6 @@
   }
 
   function renderDevice() {
-    var device = devices[state.draft.device] || devices[state.draft.devices[0]]
-      || devices[deviceKey("000000000000",0)];
-    text("selectedDeviceName",device.name);
-    text("selectedDeviceMeta","地址末尾 " + device.suffix + " · CPS");
-    document.querySelector(".device-monogram").textContent = device.mark;
-    $("deviceCapabilities").replaceChildren();
-    ["功率", device.cadence ? "真实踏频" : "仅功率"].forEach(function (label) {
-      var span = document.createElement("span");
-      span.textContent = label;
-      $("deviceCapabilities").appendChild(span);
-    });
     renderIdentity();
   }
 
@@ -724,7 +712,6 @@
     var calibration = config.calibration;
     setActive("[data-calibration]", calibration.mode, "calibration");
     $("calibrationAdjustment").hidden = calibration.mode === "raw";
-    text("actualCalibration",calibrationText(state.applied));
     var value = calibration.mode === "percent" ? calibration.percent : calibration.watts;
     var unit = calibration.mode === "percent" ? "%" : "W";
     var min = calibration.mode === "percent" ? -50 : -200;
@@ -743,7 +730,7 @@
     if (calibration.mode === "raw") {
       text("calibrationFormula","输出等于输入，不应用校正");
     } else if (calibration.mode === "percent") {
-      text("calibrationFormula","输入 × (1 " + (value >= 0 ? "+" : "−") + " " + Math.abs(value) + " / 100)，0 W 保持为 0 W");
+      text("calibrationFormula","输入 × " + (100 + value) + "%，0 W 保持为 0 W");
     } else {
       text("calibrationFormula","输入 " + (value >= 0 ? "+" : "−") + " " + Math.abs(value) + " W，0 W 保持为 0 W");
     }
@@ -821,7 +808,6 @@
   }
 
   $("sharedHeart").appendChild($("heartSection"));
-  document.querySelector(".diagnostics").appendChild(document.querySelector(".signal-chain"));
   function disclose(id, title, nodes) {
     var details = document.createElement("details"), summary = document.createElement("summary");
     var heading = document.createElement("div"), label = document.createElement("span");
@@ -1311,7 +1297,6 @@
       if (recovering) { connectionRestored(); setBusy(false); }
       state.output = o; state.bridge = o.bridge; state.bridgeRuntime = o.bridge_runtime;
       state.rawPower = o.bridge.raw_power;
-      text("meterConnection",o.bridge.valid ? "数据有效":o.bridge.connected ? "等待数据":"未连接");
       var source = o.bridge_runtime && o.bridge_runtime.actual_source;
       state.runtime = source === "simulation" || source === "bridge_waiting"
         ? "fallback":o.bridge.valid ? "normal":"stale";

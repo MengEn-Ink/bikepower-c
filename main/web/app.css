@@ -67,15 +67,7 @@ html[data-theme=dark] .theme-sun { display:block; }
 .live-title-row { display:block; margin-top:16px; }
 .live-title-row h1 { margin:0; font-size:21px; line-height:1.3; }
 .live-title-row p { margin:7px 0 0; }
-.signal-chain { display:grid; grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr); align-items:center; margin-top:20px; }
-.chain-node { min-width:0; padding:10px; border:var(--border); border-radius:7px; background:var(--surface); }
-.chain-node :is(span,small,b),.bridge-source-status :is(span,b),.bridge-device-name :is(b,span),.device-row :is(b,span) { display:block; overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
-.chain-node :is(span,small) { color:var(--faint); }
-.chain-node b { margin:5px 0 2px; }
-.chain-node--core { border-color:#e5c66e; background:var(--gold-soft); }
-.chain-path { position:relative; display:grid; place-items:center; height:46px; color:var(--faint); font-size:12px; }
-.chain-path i { position:absolute; left:0; right:0; top:22px; height:1px; background:var(--line-strong); }
-.chain-path span { z-index:1; padding:2px 4px; background:var(--surface-2); }
+.bridge-source-status :is(span,b),.bridge-device-name :is(b,span) { display:block; overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
 .hero-metric { margin-top:22px; padding:22px 0; border-top:var(--border); border-bottom:var(--border); }
 .hero-metric>span,.metric-grid article>span { color:var(--muted); font-size:13px; font-weight:600; }
 .hero-metric>div,.metric-grid article>div { display:flex; align-items:baseline; gap:6px; }
@@ -146,13 +138,8 @@ dd { overflow:hidden; margin:3px 0 0; font-size:12px; font-weight:800; text-over
 .bridge-device-actions .icon-btn { font-size:18px; }
 .bridge-device-actions .icon-btn:disabled { color:var(--line-strong); }
 .bridge-device-actions [data-action=delete] { color:var(--danger); }
-.bridge-fallback,.shared-calibration-hint { margin:8px 0 0; padding:7px 9px; border:1px solid var(--warn-line); border-radius:6px; background:var(--warn-soft); color:var(--warn); font-size:13px; }
+.shared-calibration-hint { margin:8px 0 0; padding:7px 9px; border:1px solid var(--warn-line); border-radius:6px; background:var(--warn-soft); color:var(--warn); font-size:13px; }
 .shared-calibration-hint { border-color:var(--ok-line); background:var(--cyan-soft); color:var(--cyan); }
-.device-row { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:11px; }
-.device-monogram { display:grid; place-items:center; width:44px; height:44px; border:var(--border); border-radius:7px; background:var(--surface-2); font-size:12px; font-weight:900; }
-.device-row span { margin-top:2px; color:var(--faint); }
-.capability-row { display:flex; gap:6px; margin:10px 0 0 55px; }
-.capability-row span { padding:3px 7px; border:var(--border); border-radius:999px; color:var(--muted); font-size:12px; font-weight:800; }
 .adjustment { margin-top:10px; }
 .adjustment>label { display:block; margin-bottom:7px; color:var(--muted); font-size:12px; font-weight:800; }
 .stepper { display:grid; grid-template-columns:44px 1fr 44px; min-height:52px; border:var(--strong-border); border-radius:7px; }
@@ -284,7 +271,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
   .sport-switch { width:100%; margin-bottom:4px; }
   .workspace { display:block; }
   .live-pane { position:static; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,2fr); padding:8px 16px; margin-bottom:8px; gap:0 8px; }
-  .live-title-row,.signal-chain,.runtime-alert,.diagnostics { grid-column:1/-1; }
+  .live-title-row,.runtime-alert,.diagnostics { grid-column:1/-1; }
   .section-kicker,.diagnostics:not([open]) { grid-row:2; grid-column:auto; }
   .hero-metric { margin:0; padding:0 0 10px; border:0; }
   .hero-metric>div { min-height:38px; gap:3px; margin-top:5px; }
@@ -324,10 +311,6 @@ input[aria-invalid=true] { border-color:var(--danger); }
   .session-warning .secondary-btn { width:100%; }
   .brand-mark { width:27px; height:27px; }
   .session-clock>span { display:none; }
-  .signal-chain { grid-template-columns:1fr 32px 1fr; }
-  .signal-chain .chain-path--out,.signal-chain .chain-node:last-child { display:none; }
-  .chain-node { padding:10px 8px; }
-  .chain-path span { display:none; }
   .check-grid label { min-width:0; padding:9px 8px; gap:6px; }
   .check-grid b { font-size:13px; }
   .check-grid small { display:none; }

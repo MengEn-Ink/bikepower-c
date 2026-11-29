@@ -74,26 +74,6 @@
           </div>
         </div>
 
-        <div class="signal-chain" aria-label="信号链路">
-          <div class="chain-node">
-            <span>上游</span>
-            <b id="chainSource">模拟引擎</b>
-            <small id="chainSourceState">已连接</small>
-          </div>
-          <div class="chain-path chain-path--in"><i></i><span id="chainTransform">平滑</span></div>
-          <div class="chain-node chain-node--core">
-            <span>BikePower</span>
-            <b>校正与保护</b>
-            <small>广播中</small>
-          </div>
-          <div class="chain-path chain-path--out"><i></i><span>BLE</span></div>
-          <div class="chain-node">
-            <span>下游</span>
-            <b>骑行 App</b>
-            <small>已订阅</small>
-          </div>
-        </div>
-
         <div class="hero-metric">
           <span id="heroMetricLabel">模拟功率</span>
           <div><strong id="heroMetricValue">—</strong><b id="heroMetricUnit">W</b></div>
@@ -186,10 +166,6 @@
               </div>
               <div class="bridge-source-status" aria-live="polite">
                 <div>
-                  <span>配置来源</span>
-                  <b id="configuredSource">模拟输出</b>
-                </div>
-                <div>
                   <span>实际来源</span>
                   <b id="actualSource">模拟引擎</b>
                 </div>
@@ -210,21 +186,16 @@
                   </div>
                 </div>
               </template>
-              <p class="bridge-fallback" id="fallbackSimulationSummary" hidden></p>
               <div id="selectedDeviceDetail">
-                <div class="device-row">
-                  <div class="device-monogram">PM</div>
-                  <div>
-                    <b id="selectedDeviceName">未选择功率计</b>
-                    <span id="selectedDeviceMeta">扫描并测试后可查看设备信息</span>
+                <details class="device-settings meter-identity">
+                  <summary>
+                    <div><span>功率计</span><b>设备信息</b></div>
+                    <span>展开</span>
+                  </summary>
+                  <div class="device-settings-body">
+                    <dl class="identity-grid" id="meterInfo"></dl>
                   </div>
-                  <span class="inline-state" id="meterConnection">待测试</span>
-                </div>
-                <div class="capability-row" id="deviceCapabilities">
-                  <span>功率</span><span>真实踏频</span>
-                </div>
-                <div class="identity-heading"><b>功率计设备信息</b><span>DIS 设备信息</span></div>
-                <dl class="identity-grid" id="meterInfo"></dl>
+                </details>
                 <label class="copy-check"><input id="copyIdentity" type="checkbox"><span><b>复制设备信息到开发板</b><small>仅可复制本次新增功率计；自动接管备选不会改写开发板身份。</small></span></label>
                 <div id="identityOptions" hidden>
                   <label class="wide-field">开发板广播名称
@@ -246,7 +217,6 @@
             <section class="editor-section">
               <div class="section-title">
                 <div><span>03</span><h3>功率校正</h3></div>
-                <p>实际 <b id="actualCalibration">+12 W</b></p>
               </div>
               <p class="shared-calibration-hint" id="sharedCalibrationHint">这组校正适用于全部已保存功率计</p>
               <div class="segmented" role="group" aria-label="校正模式">

@@ -271,7 +271,8 @@ const root = path.resolve(__dirname,'..');
       if (config.cycling_source===1) {
         assert(await restored.locator('#bridgeEditor').isVisible(),'已有功率计配置正常恢复');
         assert.match(await restored.locator('#sourceOptionsSummary').textContent(),/真实功率计/);
-        assert.match(await restored.locator('#selectedDeviceName').textContent(),/已保存功率计/);
+        assert.match(await restored.locator('#bridgeDeviceList .bridge-device-name b').first().textContent(),/已保存功率计/);
+        assert.match(await restored.locator('#meterInfo').textContent(),/已保存功率计/,'设备信息默认折叠在详情内');
       }
       if (config.has_user_hr===1) {
         assert(await restored.locator('#fixedHeartFields').isVisible(),'已有固定心率正常恢复');

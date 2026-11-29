@@ -36,11 +36,24 @@ def main():
     check(all(x in html for x in ("<html", "<head", "<body", "viewport", "<!-- INLINE_CSS -->", "<!-- INLINE_JS -->")), "内联入口结构")
     check(all(x in parser.ids for x in (
         "simulationEditor", "bridgeIntro", "bridgeEditor", "runningEditor",
-        "sharedHeart", "scanResults", "configuredSource", "actualSource",
+        "sharedHeart", "scanResults", "actualSource",
         "bridgeDeviceList", "bridgeDeviceTemplate", "nextBridgeAttempt",
-        "retryBridgeBtn", "sharedCalibrationHint", "fallbackSimulationSummary",
+        "retryBridgeBtn", "sharedCalibrationHint",
         "replaceBridgeConfirm")), "核心渐进界面")
     check("data-runtime" not in html and "restoreDemoBtn" not in html, "禁止原型模拟操作进入设备页")
+    # 脚本按 id 访问的元素必须在页面里存在。动态创建的元素须在脚本里以其他形式出现该 id，
+    # 或由脚本中出现的基名加 Summary / Field / Range 后缀拼出（disclose 与浮动输入组）。
+    def created_dynamically(name):
+        occurrences = len(re.findall(r'"' + re.escape(name) + r'"', js))
+        references = len(re.findall(r'(?:\$\(|\btext\()"' + re.escape(name) + r'"', js))
+        if occurrences > references:
+            return True
+        stem = re.sub(r'(Summary|Field|Range)$', "", name)
+        return stem != name and '"' + stem + '"' in js
+
+    script_ids = set(re.findall(r'\$\("([A-Za-z][\w-]*)"', js)) | set(re.findall(r'\btext\("([A-Za-z][\w-]*)"', js))
+    dangling = sorted(name for name in script_ids - set(parser.ids) if not created_dynamically(name))
+    check(not dangling, f"脚本引用了页面不存在的元素: {dangling}")
     check("html[data-theme=dark]" in css and "themeToggle" in parser.ids
           and "bikepower.portal.theme.v1" in js and "prefers-color-scheme" in js,
           "双主题与浏览器持久化")
