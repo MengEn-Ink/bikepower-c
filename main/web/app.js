@@ -49,7 +49,7 @@
       name:item.device_name || item.name || "未命名功率计",
       named:!!(item.device_name || item.name),
       suffix:(item.address || "").match(/.{2}/g)?.reverse().join(":") || "—",
-      cadence:item.cadence > 0, mark:"PM", info:info || item.identity || clone(emptyIdentity),
+      cadence:item.cadence > 0, mark:"PM", info:info || item.identity || (devices[key] || {}).info || clone(emptyIdentity),
       address:item.address,addrType:item.addr_type
     });
     return key;
@@ -64,7 +64,7 @@
       address:c.bridge_address,addr_type:c.bridge_addr_type,name:c.bridge_name
     }];
     var keys = saved.map(function(item) {
-      return rememberDevice(item,clone(emptyIdentity));
+      return rememberDevice(item);
     });
     var key = keys[0] || rememberDevice({
       address:"000000000000",addr_type:0,name:"未选择功率计"
@@ -82,12 +82,10 @@
         low:c.run_pace_low_sec,high:c.run_pace_high_sec,customName:c.run_custom_name,
         paceMinutes:Math.floor(total / 60),paceSeconds:total % 60,cadence:c.run_cadence,
         cadenceFloat:c.run_cadence_float,paceFloat:c.run_pace_float_sec},
-      cycling:{speed:c.cycling_speed_x100 || 4500,wheel:c.cycling_wheel_diameter_mm || 670,
-        speedFloat:c.cycling_speed_float || 5},
       deviceName:c.device_name,identity:clone(emptyIdentity),powerStep:c.power_step};
   }
   function encode(config) {
-    var c = clone(state.wire), s = config.simulation, h = config.heart, r = config.running, y = config.cycling;
+    var c = clone(state.wire), s = config.simulation, h = config.heart, r = config.running;
     var saved = config.devices.map(function(key) {
       var item = devices[key];
       return {addr_type:item.addrType,address:item.address,name:item.named ? item.name:""};
@@ -109,7 +107,6 @@
       run_mode:r.mode === "fixed" ? 0:1,run_pacer_type:r.preset === "custom" ? 4:Number(r.preset),
       run_pace_low_sec:r.low,run_pace_high_sec:r.high,run_custom_name:r.customName,
       run_pace_float_sec:r.paceFloat,run_cadence:r.cadence,run_cadence_float:r.cadenceFloat,
-      cycling_speed_x100:y.speed,cycling_wheel_diameter_mm:y.wheel,cycling_speed_float:y.speedFloat,
       device_name:config.deviceName,power_step:config.powerStep});
     return c;
   }
@@ -311,6 +308,14 @@
       custom.textContent = "自定义"; select.appendChild(custom);
     });
   }
+  function formatBuildDate(value) {
+    var match = typeof value === "string" && value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[ T])/);
+    if (!match) return "—";
+    var date = new Date(Date.UTC(Number(match[1]),Number(match[2]) - 1,Number(match[3])));
+    return date.getUTCFullYear() === Number(match[1])
+      && date.getUTCMonth() + 1 === Number(match[2])
+      && date.getUTCDate() === Number(match[3]) ? match[1] + "-" + match[2] + "-" + match[3] : "—";
+  }
   async function load(preserve, snapshot) {
     var version = state.leaseVersion, startedAt = performance.now(), firstLoad = !state.loaded;
     var data = snapshot || await api("state");
@@ -329,7 +334,7 @@
     countdown(data.remaining_sec,version,startedAt);
     fillPresets();
     [["firmwareVersion",data.firmware_version],["boardType",data.board],
-      ["gitSha",data.git_sha],["buildTime",data.build_time]].forEach(function(x) { $(x[0]).textContent = x[1]; });
+      ["gitSha",data.git_sha],["buildTime",formatBuildDate(data.build_time)]].forEach(function(x) { $(x[0]).textContent = x[1]; });
     text("schemaVersion","schema v" + data.config.schema_ver);
     text("headerFirmware","固件 v" + data.firmware_version);
     if (!preserve || firstLoad) renderAll(); else updateDirty();
@@ -382,7 +387,15 @@
     text("packetCount",b.valid ? (b.age_ms / 1000).toFixed(1) + " 秒":"—");
     text("eventStateLabel",running ? "步频状态":"曲柄事件");
     text("crankState",running ? (o.cadence > 0 ? "步频有效":"已停止"):(b.cadence > 0 ? "踏频有效":"未提供或已停止"));
-    text("appServices",running ? "RSC / HRS / FTMS":"CPS / CSC / FTMS");
+    var services = [];
+    if (running) services.push("RSC");
+    else {
+      if (c.broadcast.power) services.push("CPS");
+      if (c.broadcast.cadence && !(c.broadcast.power && c.broadcast.cadenceWithPower)) services.push("CSC");
+    }
+    if (c.heart.enabled) services.push("HRS");
+    if (!bridge) services.push("FTMS");
+    text("appServices",services.join(" / "));
     text("upstreamStateLabel",running ? "会话来源":"上游状态");
     text("reconnectState",running || !bridge ? "本机模拟"
       :((devices[deviceKey(b.address,b.addr_type)] || devices[c.device]).name + " · " + (labels[b.state] || "未知")));
@@ -406,8 +419,10 @@
         ? "等待功率计 · 0W"
         : activeDevice ? "真实功率计 · " + activeDevice.name:"模拟引擎";
     var seconds = Math.ceil((runtime.next_attempt_ms || 0) / 1000);
-    text("nextBridgeAttempt",seconds > 0 ? seconds + " 秒":"—");
-    $("retryBridgeBtn").hidden = !runtime.configured_real;
+    text("nextBridgeAttempt",runtime.state === "fast_recovery" ? "连接中"
+      : seconds > 0 ? seconds + " 秒":"—");
+    $("nextBridgeAttempt").closest("div").hidden = !runtime.configured_real || runtime.state === "live";
+    $("retryBridgeBtn").hidden = !runtime.configured_real || runtime.state === "live";
   }
   function setActive(selector, value, key) {
     document.querySelectorAll(selector).forEach(function (button) {
@@ -545,12 +560,11 @@
       var row = fragment.querySelector("[data-device]");
       row.dataset.device = key;
       row.querySelector(".bridge-device-name b").textContent = item.name;
-      row.querySelector(".bridge-device-name span").textContent =
-        item.suffix + " · " + (index === 0 ? "首选":"备选 " + (index + 1));
+      row.querySelector(".bridge-device-name span").textContent = item.suffix;
       var runtime = state.bridgeRuntime || {};
       var activeKey = runtime.active_slot >= 0 ? state.applied.devices[runtime.active_slot] : null;
       row.querySelector(".bridge-device-state").textContent = activeKey === key
-        && runtime.actual_source === "real" ? "当前使用":index === 0 ? "首选":"待命";
+        && runtime.actual_source === "real" ? "当前使用":index === 0 ? "首选":"备选 " + index;
       var prefer = row.querySelector('[data-action="prefer"]');
       prefer.disabled = index === 0;
       prefer.addEventListener("click",function() {
@@ -574,6 +588,8 @@
     var fields = { name: "设备名称", manufacturer: "厂商", model: "型号", serial: "序列号", hardware: "硬件版本", firmware: "固件版本", software: "软件版本" };
     $(id).replaceChildren();
     Object.keys(fields).forEach(function (key) {
+      if (id === "boardIdentity" && key === "name") return;
+      if (id === "meterInfo" && !(key === "name" ? name : info[key])) return;
       var row = document.createElement("div");
       var label = document.createElement("dt");
       var value = document.createElement("dd");
@@ -592,7 +608,12 @@
     $("copyIdentity").checked = state.copyIdentity;
     $("copyIdentity").disabled = !canCopy;
     $("copyIdentity").closest("label").hidden = !canCopy;
-    $("meterInfo").closest("details").open = state.copyIdentity;
+    var detail = $("meterInfo").closest("details");
+    if (detail.dataset.device !== state.draft.device || detail.dataset.copy !== String(state.copyIdentity)) {
+      detail.open = state.copyIdentity;
+      detail.dataset.device = state.draft.device;
+      detail.dataset.copy = String(state.copyIdentity);
+    }
     $("identityOptions").hidden = !state.copyIdentity;
     $("identityNameSource").value = state.nameSource;
     $("identityNameSource").options[0].disabled = !device.named;
@@ -653,7 +674,6 @@
   var floatGroups = [
     ["simPower","powerFloat","powerInputHelp","目标功率",0,2000,100,"W"],
     ["simCadence","cadenceFloat","cadenceInputHelp","踏频",20,120,20,"rpm"],
-    ["simSpeed","cyclingSpeedFloat","cyclingSpeedFloatHelp","速度",100,6000,100,"km/h × 100"],
     ["fixedHeart","hrFloat","hrFloatHelp","心率",60,200,20,"bpm"],
     [null,"runPaceFloat","runPaceFloatHelp","配速",0,0,60,"秒/km"],
     ["runCadence","runCadenceFloat","runCadenceFloatHelp","步频",120,220,20,"spm"]
@@ -691,17 +711,14 @@
   function renderSimulation() {
     var simulation = state.draft.simulation;
     var robot = simulation.mode === "pacer";
-    var isCyclingSimulation = state.draft.sport === "cycling" && state.draft.source === "simulation";
     setActive("[data-sim-mode]", simulation.mode, "simMode");
     $("robotFields").hidden = !robot;
     $("fixedPowerField").hidden = robot;
     document.querySelectorAll("[data-fixed-float]").forEach(function(node) { node.hidden = robot; });
-    document.querySelectorAll("#cyclingSpeedFields, #wheelDiameterFields").forEach(function(node) { node.hidden = !isCyclingSimulation; });
     $("customRobotFields").hidden = simulation.preset !== "custom";
     $("robotPreset").value = simulation.preset === "custom" ? "5":simulation.preset;
     setActive("[data-ride]",simulation.preset,"ride");
     fillValues("simulation");
-    fillValues("cycling");
     renderFloatInputs();
     $("customPacerName").parentElement.hidden = simulation.preset !== "custom";
     renderRobotPreview();
@@ -831,12 +848,9 @@
   var heartModes = document.querySelector("[data-heart-mode]").parentElement;
   var heartOptions = disclose("heartOptions","心率模式",[heartModes]);
   $("heartFields").prepend(heartOptions);
-  var speedOptions = disclose("speedOptions","骑行速度（可选）",
-    [$("cyclingSpeedFields"), $("wheelDiameterFields")]);
-  broadcastOptions.after(speedOptions);
   function renderDisclosure() {
     var c = state.draft;
-    $("sourceOptions").hidden = $("broadcastOptions").hidden = $("speedOptions").hidden = c.sport === "running";
+    $("sourceOptions").hidden = $("broadcastOptions").hidden = c.sport === "running";
     $("simulationModes").hidden = c.source === "bridge";
     $("sourceOptionsSummary").textContent = c.source === "bridge" ? "真实功率计"
       : "模拟输出 · " + (c.simulation.mode === "pacer" ? "配速机器人":"固定功率");
@@ -965,7 +979,6 @@
   var fields = {simPower:["simulation","power"],simCadence:["simulation","cadence"],
     profileWeight:["simulation","weight"],wkgMin:["simulation","wkgMin"],wkgMax:["simulation","wkgMax"],
     customPacerName:["simulation","customName"],powerFloat:["simulation","powerFloat"],cadenceFloat:["simulation","cadenceFloat"],
-    simSpeed:["cycling","speed"],cyclingSpeedFloat:["cycling","speedFloat"],wheelDiameter:["cycling","wheel"],
     ftpValue:["heart","ftp"],thresholdHeart:["heart","threshold"],fixedHeart:["heart","fixed"],hrFloat:["heart","float"],
     paceMinutes:["running","paceMinutes"],paceSeconds:["running","paceSeconds"],runCadence:["running","cadence"],
     runCadenceFloat:["running","cadenceFloat"],runPaceFloat:["running","paceFloat"],runPaceLow:["running","low"],
@@ -992,10 +1005,7 @@
       ["runPaceHigh",144,1200,"最慢配速","秒/km"]];
     floatGroups.forEach(function(g) {
       if (g[0] && (g[0] !== "simPower" || (c.sport === "cycling" && c.source === "simulation" && s.mode === "fixed"))) {
-        var isCycling = g[0] === "simSpeed";
-        if (!isCycling || c.sport === "cycling" && c.source === "simulation") {
-          rules.push([g[0],g[4],g[5],g[3],g[7]]);
-        }
+        rules.push([g[0],g[4],g[5],g[3],g[7]]);
       }
       rules.push([g[1],0,g[6],g[3].replace("目标","") + "浮动",g[7]]);
     });

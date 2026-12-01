@@ -1479,6 +1479,8 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
 <script defer src="./device-telemetry.js"></script>
 <script defer src="./device-status.js"></script>
 <link rel="stylesheet" href="./pages-experience.css">
+<link rel="stylesheet" href="./listing-share.css">
+<script defer src="./listing-share.js"></script>
 </head>
 <body>
 <!-- ============ 移动端引导页：手机只读，引导到桌面端操作（< 900px 显示） ============ -->
@@ -1488,8 +1490,42 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
       <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path class="logo-accent" d="M37 4 22 28h11l-8 14 19-22H33z"/><path class="logo-line" d="M13 19a24 24 0 1 0 34 27M7 12a36 36 0 0 1 13-7"/><circle class="logo-hub" cx="22" cy="35" r="5"/></svg>
       <b>Bike<span>Power</span><i class="brand-c">/c</i></b>
     </span>
-    <span class="mg-bar-right"><span class="mg-chip">移动端 · 只读</span><button class="theme-btn" id="mg-theme-btn" type="button" data-theme-toggle data-source="system" aria-label="切换亮 / 暗主题" title="切换亮 / 暗主题" onclick="toggleTheme()"><svg class="ti-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ti-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></span>
+    <span class="mg-bar-right"><span class="mg-chip">移动端 · 只读</span><button class="theme-btn" id="mg-theme-btn" type="button" data-theme-toggle data-source="system" aria-label="切换亮 / 暗主题" title="切换亮 / 暗主题" onclick="toggleTheme()"><svg class="ti-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ti-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="listing-share-trigger" id="mg-listing-share" type="button" aria-label="生成文案" title="生成文案" aria-haspopup="dialog" aria-controls="listing-dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></span>
   </header>
+
+  <dialog class="listing-dialog" id="listing-dialog" aria-labelledby="listing-heading" aria-describedby="listing-intro">
+    <div class="listing-head"><h2 id="listing-heading">文案生成</h2><button id="listing-close" type="button" aria-label="关闭文案">关闭</button></div>
+    <div class="listing-content listing-bottom">
+      <p id="listing-intro">介绍功能、支持平台和使用方法，可编辑后复制。刷新页面不会保留本次修改。</p>
+      <details id="listing-settings" class="listing-settings"><summary>选择功能和平台，补充说明</summary>
+        <form id="listing-form">
+          <div class="listing-fields">
+            <label class="listing-field">设备版本（选填，仅自己核对）<input id="listing-version" placeholder="不知道可留空，不写入文案" maxlength="40" autocomplete="off" aria-describedby="listing-version-note"><span id="listing-version-note" class="listing-note"></span></label>
+            <label class="listing-field listing-wide">成色与瑕疵（选填）<input id="listing-condition" placeholder="按实际情况填写；留空不写入文案" maxlength="200" autocomplete="off"></label>
+            <label class="listing-field listing-wide">随附物品（选填）<input id="listing-accessories" placeholder="例如设备、外壳、线材；留空不写入文案" maxlength="200" autocomplete="off"></label>
+            <label class="listing-field listing-wide">补充说明（选填）<textarea id="listing-notes" rows="2" maxlength="500" placeholder="可补充适用手机、使用体验或注意事项"></textarea></label>
+            <label class="listing-field">文案长度<select id="listing-format"><option value="detail">详细说明</option><option value="brief">精简说明</option></select></label>
+          </div>
+          <fieldset><legend>文案介绍哪些功能</legend><div id="listing-features" class="listing-choices"></div></fieldset>
+          <p class="listing-note">请只保留设备能用的功能。“电脑查看数据”在电脑上使用，手机可修改设置。</p>
+          <fieldset><legend>这台设备已测试的平台（没测试不勾选）</legend><div id="listing-platforms" class="listing-choices"></div></fieldset>
+          <p class="listing-note">适配平台：<span id="listing-platform-reference"></span>。具体功能以实际连接为准；骑鬥显示心率需另配心率带，跑步要确认应用是否支持。</p>
+        </form>
+      </details>
+      <section class="listing-output" aria-labelledby="listing-output-heading">
+        <h3 id="listing-output-heading">标题与正文</h3>
+        <button id="listing-regenerate" type="button">重新生成文案</button>
+        <label class="listing-field" for="listing-title">标题<input id="listing-title" maxlength="400" autocomplete="off"></label>
+        <label class="listing-field" for="listing-body">正文（可直接编辑）<textarea id="listing-body" rows="12" maxlength="12000" spellcheck="false"></textarea></label>
+      </section>
+      <details class="listing-fixed"><summary>温馨提示（复制时保留）</summary><p id="listing-boundary"></p></details>
+      <p class="listing-note">请按实际情况核对功能、平台和操作说明，未确认的内容不要写入。</p>
+      <label class="listing-check"><input id="listing-reviewed" type="checkbox"><span>已确认功能、平台和说明内容真实。</span></label>
+      <div class="listing-actions"><button id="listing-copy-title" type="button">复制标题</button><button id="listing-copy-body" class="primary" type="button">复制正文</button><button id="listing-copy" type="button">复制整段文案</button><button id="listing-native" type="button">系统分享</button></div>
+      <p id="listing-native-note" class="listing-note">分享目标由系统决定；不支持时可复制后粘贴到需要的应用。</p>
+      <p id="listing-status" class="listing-status" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
 
   <section class="mg-hero" aria-labelledby="mg-project-title">
     <h1 id="mg-project-title">让运动数据，<br>连上你的应用。</h1>
@@ -1511,7 +1547,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
   </nav>
   <section class="mg-sec mg-about" aria-labelledby="mg-about-title">
     <h2 class="mg-h" id="mg-about-title">一个设备，连接运动与调试。</h2>
-    <p>基于 ESP32-C3 的开源项目，把开发板变成蓝牙骑行 / 跑步数据源。手机连接设备热点即可修改参数，电脑端可查看实时信号、采集设备信息和分析差异。</p>
+    <p>可设置骑行和跑步数据，也可连接真实功率计。手机连上设备 Wi-Fi 即可修改设置，电脑可查看实时数据、对比设备和排查连接问题。</p>
     <div class="mg-capabilities" aria-label="项目能力"><span>骑行 / 跑步</span><span>真实功率桥接</span><span>手机配置</span><span>蓝牙适配排查</span></div>
     <p class="mg-scope">模拟数据用于体验、开发与测试，不是实际运动测量；真实来源以功率计数据为准。</p>
   </section>
@@ -2021,7 +2057,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <div class="toc-head">
           <span class="eyebrow">USER MANUAL</span>
           <h2 class="toc-title">BikePower C</h2>
-          <div class="toc-sub">v4.4.2 候选 · 普通用户完整手册</div>
+          <div class="toc-sub">v4.5.0 候选 · 普通用户完整手册</div>
         </div>
         <div class="toc-progress">
           <div class="toc-ring" aria-hidden="true">
@@ -2076,7 +2112,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <p><b>手机配置：</b>连接设备热点，用 Safari / Chrome 打开 192.168.4.1。</p>
           </details>
           <div class="manual-meta">
-            <div><span>手册源码版本</span><b>v4.4.2 候选</b></div>
+            <div><span>手册源码版本</span><b>v4.5.0 候选</b></div>
             <div><span>蓝牙名称</span><b>BP_xxxx</b></div>
             <div><span>配网地址</span><b>http://192.168.4.1</b></div>
           </div>
@@ -2702,7 +2738,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
       </div>
       <div class="flash-step">
         <b>怎么用</b>
-        <p>点击「开始检查」后，页面将按步骤验证：浏览器环境 → Web Bluetooth 可用性 → 设备选择与 GATT 连接 → 设备身份读取 → GATT 服务与特征枚举 → 关键通知订阅 → 最少 10 秒通知窗口的频率与丢帧统计 → 配置服务可用性。完成后点击「导出报告」保存脱敏后的 JSON 诊断报告（设备 ID 已被盐值哈希，原始通知样本按最多 5 条截取）。</p>
+        <p>点击「开始检查」后，页面将按步骤验证：浏览器环境 → Web Bluetooth 可用性 → 设备选择与 GATT 连接 → 设备身份读取 → GATT 服务与特征枚举 → 关键通知订阅 → 最少 10 秒通知窗口的帧数、频率与间隔统计 → 配置服务可用性。完成后点击「导出报告」保存 JSON 诊断报告（设备 ID 已被盐值哈希，通知元数据最多 5 条；保留设备名称与 DIS 信息，分享前自行核对）。浏览器收到通知的间隔不代表无线丢包率；流程完成也不等于各项检查通过。</p>
       </div>
 
       <div class="health-top">
@@ -5284,12 +5320,12 @@ const HEALTH_STEPS = [
   {id:"dis", title:"设备身份读取 (DIS)", desc:"读取 Manufacturer / Model / Firmware 等 Device Information Service。"},
   {id:"gatt", title:"GATT 服务与特征枚举", desc:"枚举全部 Primary Service 与特征，统计 notify/read/write。"},
   {id:"sub", title:"关键通知订阅", desc:"订阅 CPS / HRS / CSC / RSC / FTMS 中可用的通知。"},
-  {id:"window", title:"10 秒通知窗口统计", desc:"在 10 秒窗口内统计每条通知的频率、间隔分布与丢帧。"},
+  {id:"window", title:"10 秒通知窗口统计", desc:"在至少 10 秒窗口内统计帧数、实际频率和平均/最大间隔；不推断无线丢包率。"},
   {id:"config", title:"BikePower 配置服务", desc:"检测 Config Service 是否存在、读取 Meta 并验证 revision。"},
 ];
 const healthState = {
   running:false, results:{}, samples:[], report:null, device:null, server:null, services:[], info:{}, subs:[],
-  epoch:null, onDisconnect:null,
+  epoch:null, onDisconnect:null, windowStats:null,
 };
 
 function healthResetSummary(){
@@ -5326,7 +5362,7 @@ function resetHealthCheck(){
   if(healthState.running){ log("[health] 正在运行，无法重置","warn"); return; }
   healthState.results={}; healthState.samples=[]; healthState.report=null;
   healthState.device=null; healthState.server=null; healthState.services=[]; healthState.info={}; healthState.subs=[];
-  healthState.epoch=null; healthState.onDisconnect=null;
+  healthState.epoch=null; healthState.onDisconnect=null; healthState.windowStats=null;
   healthResetSummary();
   renderHealthSteps();
 }
@@ -5357,10 +5393,11 @@ async function runHealthCheck(){
     // Step 2: support
     setHealthStep("support","running","检查 navigator.bluetooth…");
     if(!navigator.bluetooth){ setHealthStep("support","fail","当前浏览器不支持 Web Bluetooth（navigator.bluetooth = undefined）。请使用桌面 Chrome / Edge。"); await healthFinalize(false); return; }
-    let avail=true;
-    try{ if(navigator.bluetooth.getAvailability) avail=await navigator.bluetooth.getAvailability(); }catch(e){ avail=true; }
-    if(!avail){ setHealthStep("support","warn","navigator.bluetooth 存在，但 getAvailability() 返回 false（蓝牙适配器可能被禁用）。"); }
-    else{ setHealthStep("support","pass","Web Bluetooth 可用；navigator.bluetooth.getAvailability() = true"); }
+    let avail=null;
+    try{ if(typeof navigator.bluetooth.getAvailability==="function") avail=await navigator.bluetooth.getAvailability(); }catch(e){ avail=null; }
+    if(avail===false){ setHealthStep("support","warn","navigator.bluetooth 存在，但 getAvailability() 返回 false（蓝牙适配器可能被禁用）。"); }
+    else if(avail===true){ setHealthStep("support","pass","Web Bluetooth 可用；navigator.bluetooth.getAvailability() = true"); }
+    else{ setHealthStep("support","warn","浏览器提供 Web Bluetooth，但硬件可用性未取得；继续由设备选择和实际连接验证。"); }
 
     // Step 3: device + connect
     setHealthStep("device","running","请在弹窗中选择 BikePower 或其他骑行设备…");
@@ -5370,7 +5407,7 @@ async function runHealthCheck(){
     const epoch=bleConnectionEpoch;
     healthState.device=device;
     healthState.epoch=epoch;
-    healthState.onDisconnect=()=>{ log("[health] 设备在检查期间断开","warn"); };
+    healthState.onDisconnect=()=>{ setHealthStep("device","fail","设备在检查期间断开，结果不代表当前链路正常。"); log("[health] 设备在检查期间断开","warn"); };
     device.addEventListener("gattserverdisconnected",healthState.onDisconnect);
     const server=await connectPageGatt(device,epoch);
     healthState.server=server;
@@ -5441,16 +5478,19 @@ async function runHealthCheck(){
       if(prev[sample.key]!=null){ stats[sample.key].gaps.push(sample.t-prev[sample.key]); }
       prev[sample.key]=sample.t;
     }
+    const measuredWindowMs=Math.max(1,Date.now()-startT);
     const lines=[];
+    healthState.windowStats={duration_ms:measuredWindowMs,per_key:{}};
     let status="pass";
     for(const key of Object.keys(stats)){
-      const s=stats[key]; const hz=(s.count/(WINDOW_MS/1000)).toFixed(2);
+      const s=stats[key]; const hz=(s.count/(measuredWindowMs/1000)).toFixed(2);
       const avgGap=s.gaps.length?Math.round(s.gaps.reduce((a,b)=>a+b,0)/s.gaps.length):null;
       const maxGap=s.gaps.length?Math.max(...s.gaps):null;
+      healthState.windowStats.per_key[key]={count:s.count,hz:Number(hz),average_interval_ms:avgGap,max_interval_ms:maxGap};
       lines.push(key.toUpperCase()+"="+s.count+"帧 ("+hz+"Hz, 平均"+(avgGap||"—")+"ms / 最大"+(maxGap||"—")+"ms)");
       if(s.count===0) status="fail"; else if(maxGap && maxGap>ANOMALY_LIMITS.staleMs) status=status==="fail"?"fail":"warn";
     }
-    setHealthStep("window",status,"10 秒窗口共 "+(endN-startN)+" 帧",lines.join(" · "));
+    setHealthStep("window",status,"实际 "+(measuredWindowMs/1000).toFixed(2)+" 秒窗口共 "+(endN-startN)+" 帧（网页观察，不是无线丢包率）",lines.join(" · "));
 
     // Step 8: config service
     setHealthStep("config","running","查询 BikePower 配置服务…");
@@ -5466,7 +5506,7 @@ async function runHealthCheck(){
     await healthFinalize(true);
   }catch(err){
     log("[health] 异常: "+err.message,"error");
-    setHealthStep("device","fail","异常终止："+err.message);
+    setHealthStep("device","fail","异常终止："+escapeHtml(err.message||String(err)));
     await healthFinalize(false);
   }
 }
@@ -5487,6 +5527,10 @@ async function healthFinalize(success){
   const idHash=healthState.device? await sha256Hex(salt+"|"+healthState.device.id) : null;
   const sample=healthState.samples.slice(0,5).map(s=>({t:s.t,key:s.key,len:s.len,uuid:s.uuid}));
 
+  const stepStatuses=HEALTH_STEPS.map(step=>healthState.results[step.id]?.status||"pending");
+  const hasFailure=stepStatuses.includes("fail");
+  const incomplete=stepStatuses.some(status=>!["pass","warn","skip"].includes(status)&&status!=="fail");
+  const overall=hasFailure?"issues":!success||incomplete?"incomplete":stepStatuses.includes("warn")?"warnings":"ok";
   const report={
     schema_version:1,
     exported_at:new Date().toISOString(),
@@ -5520,18 +5564,21 @@ async function healthFinalize(success){
         return g;
       })(),
       first_samples:sample,
+      window_stats:healthState.windowStats,
+      measurement_scope:"browser-notification-arrival; not radio packet loss",
     },
     steps:HEALTH_STEPS.map(step=>{
       const r=healthState.results[step.id]||{status:"pending",detail:""};
       return {id:step.id,title:step.title,status:r.status,detail:(r.detail||"").replace(/<[^>]*>/g,""),stat:r.stat||""};
     }),
-    overall:success?"ok":"issues",
+    completed:success,
+    overall,
   };
   healthState.report=report;
 
   const b=$("health-badge");
-  if(success){ b.textContent="检查完成"; b.className="badge ok"; }
-  else{ b.textContent="检查中止"; b.className="badge err"; }
+  b.textContent={ok:"检查通过",warnings:"检查完成 · 有提示",issues:"检查发现问题",incomplete:"检查未完成"}[overall];
+  b.className="badge "+(overall==="ok"?"ok":overall==="issues"?"err":"warn");
   $("health-export-btn").disabled=false;
   $("health-report-wrap").style.display="";
   $("health-report-pre").textContent=JSON.stringify(report,null,2);

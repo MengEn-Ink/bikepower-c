@@ -525,7 +525,7 @@ async def run_e2e(args):
         await session.disconnect()
         await asyncio.to_thread(reset_device, args.port, session.reset_method)
         await asyncio.sleep(args.settle_seconds)
-        await session.connect()
+        await session.connect_with_retry()
         meta_persisted = await verify_snapshot(session, modified, "设备重启后 NVS 读取")
 
         rebuilt = make_gatt_rebuild_groups(modified)

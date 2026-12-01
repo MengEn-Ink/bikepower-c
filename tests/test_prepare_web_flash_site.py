@@ -38,6 +38,9 @@ class WebFlashSiteTest(unittest.TestCase):
             site = web_flash.initialize_site(ROOT / "tools/web", self.base / "site")
         self.assertEqual((site / "flash-dialog.js").read_bytes(), (ROOT / "tools/web/flash-dialog.js").read_bytes())
         self.assertIn('<script src="./flash-dialog.js"></script>', (site / "index.html").read_text(encoding="utf-8"))
+        for name in ("listing-share.js", "listing-share.css"):
+            self.assertEqual((site / name).read_bytes(), (ROOT / "tools/web" / name).read_bytes())
+            self.assertIn(f'./{name}', (site / "index.html").read_text(encoding="utf-8"))
         for name in ("zwift.svg", "mywhoosh.png", "onelap.png", "qidou.png"):
             self.assertEqual(
                 (site / "platform-logos" / name).read_bytes(),

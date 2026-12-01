@@ -7,6 +7,7 @@
  *   长按 >=500ms       -> 每 BTN_AUTO_REPEAT_MS 调整主目标 +（仅 WiFi 确认阈值前）
  *   长按 >=2000ms 释放 -> 回滚本次自动调功，进入确认窗口（LED 按配置切换）
  *   确认窗口内再按      -> 通过 wifi_trigger 回调触发 WiFi 配网
+ *   配网态短按/长按    -> 继续调整既有目标，不重复进入热点确认
  *   确认窗口 3s 超时    -> 取消，恢复 BLE_ACTIVE
  */
 #include "app_state.h"
@@ -24,8 +25,13 @@ static bool s_connected = false;
 
 static control_target_t s_press_target = CONTROL_TARGET_NONE;
 static int s_value_before_press = 0;   // 本次按下前目标值（用于长按回滚）
-static bool s_auto_adjusted = false;   // 本次按住是否发生自动调功
-static uint32_t s_confirm_start = 0;   // 确认窗口开始时间
+static bool s_auto_adjusted = false;
+static bool s_press_active;
+static bool s_ignore_release;
+static uint32_t s_confirm_start = 0;
+static uint32_t s_input_time;
+static uint32_t s_input_press;
+static bool s_timed_input;
 
 static void (*s_wifi_trigger)(void) = NULL;
 static void (*s_wifi_exit)(void) = NULL;
@@ -109,6 +115,10 @@ void app_state_init(power_engine_t *engine)
     s_engine = engine;
     s_state = ST_BLE_ACTIVE;
     s_connected = false;
+    s_press_active = s_ignore_release = s_auto_adjusted = false;
+    s_press_target = CONTROL_TARGET_NONE;
+    s_confirm_start = s_input_time = s_input_press = 0;
+    s_timed_input = false;
     update_idle_led();
     ESP_LOGI(TAG, "状态机启动 -> ST_BLE_ACTIVE");
 }
@@ -172,7 +182,7 @@ static void enter_confirm_window(void)
         }
     }
     s_state = ST_WIFI_CONFIRM;
-    s_confirm_start = now_ms();
+    s_confirm_start = s_timed_input ? s_input_time : now_ms();
     apply_led_scene(LED_SCENE_WIFI_CONFIRM);
     ESP_LOGI(TAG, "长按2秒，LED切到二次确认场景，等待二次确认...");
 }
@@ -186,6 +196,7 @@ static void enter_confirm_window(void)
  */
 static void trigger_wifi(void)
 {
+    s_ignore_release = true;
     ESP_LOGI(TAG, "二次确认，进入WiFi配网模式");
     if (s_wifi_trigger) {
         s_state = ST_WIFI_CONFIG;
@@ -213,8 +224,39 @@ void app_state_enter_wifi_config_for_test(void)
  * 返回值：无。
  * 特殊行为：默认假定由主循环串行调用，因此内部状态更新未做额外并发保护。
  */
+void app_state_cancel_button(void)
+{
+    if (s_press_active && s_auto_adjusted
+        && s_press_target == power_engine_button_target(s_engine)) {
+        power_engine_set_control_value(s_engine, s_press_target, s_value_before_press);
+    }
+    s_press_active = s_ignore_release = s_auto_adjusted = false;
+    s_input_press = 0;
+    if (s_state == ST_WIFI_CONFIRM) {
+        s_state = ST_BLE_ACTIVE;
+        update_idle_led();
+    }
+}
+
+void app_state_handle_button(const app_evt_t *event, uint32_t timestamp_ms, uint32_t press_id)
+{
+    if (!event || !press_id) return;
+    if (event->type != APP_EVT_BTN_DOWN && press_id != s_input_press) return;
+    if ((uint32_t)(now_ms() - timestamp_ms) >= CONFIRM_WINDOW_MS) {
+        app_state_cancel_button();
+        return;
+    }
+    if (event->type == APP_EVT_BTN_DOWN) s_input_press = press_id;
+    else if (press_id != s_input_press) return;
+    s_input_time = timestamp_ms;
+    s_timed_input = true;
+    app_state_handle_event(event);
+    s_timed_input = false;
+}
+
 void app_state_handle_event(const app_evt_t *e)
 {
+    if (!e) return;
     switch (e->type) {
     case APP_EVT_CONN_CHANGED:
         s_connected = (e->data != 0);
@@ -280,36 +322,50 @@ void app_state_handle_event(const app_evt_t *e)
     }
 
     case APP_EVT_BTN_DOWN:
+        app_state_tick();
         if (s_state == ST_WIFI_CONFIRM) {
+            s_press_active = false;
+            s_ignore_release = true;
             trigger_wifi();
             break;
         }
+        if (s_state != ST_BLE_ACTIVE && s_state != ST_WIFI_CONFIG) break;
+        s_ignore_release = false;
+        s_press_active = true;
         s_press_target = power_engine_button_target(s_engine);
         s_value_before_press = power_engine_control_value(s_engine, s_press_target);
         s_auto_adjusted = false;
         break;
 
     case APP_EVT_BTN_REPEAT:
-        if (s_state != ST_BLE_ACTIVE) break;
-        if (button_repeat_should_adjust((uint32_t)e->data, WIFI_BTN_HOLD_MS)) {
+        if (!s_press_active || s_ignore_release
+            || (s_state != ST_BLE_ACTIVE && s_state != ST_WIFI_CONFIG)
+            || s_press_target != power_engine_button_target(s_engine)) break;
+        if ((s_state == ST_WIFI_CONFIG && (uint32_t)e->data >= SHORT_PRESS_MS)
+            || button_repeat_should_adjust((uint32_t)e->data, WIFI_BTN_HOLD_MS)) {
             power_engine_adjust_control_target(s_engine, s_press_target, 1);
             s_auto_adjusted = true;
         }
         break;
 
     case APP_EVT_BTN_UP:
-        if (s_state == ST_WIFI_CONFIG) break;        // 二次确认后的释放，忽略
-        if (s_state == ST_WIFI_CONFIRM) break;       // 已在 DOWN 处理
-        if (s_state != ST_BLE_ACTIVE) break;
+        if (s_ignore_release) {
+            s_ignore_release = false;
+            s_press_active = false;
+            break;
+        }
+        if (!s_press_active) break;
+        s_press_active = false;
+        if (s_state != ST_BLE_ACTIVE && s_state != ST_WIFI_CONFIG) break;
+        if (s_press_target != power_engine_button_target(s_engine)) break;
         {
             btn_release_action_t act = button_classify_release((uint32_t)e->data, SHORT_PRESS_MS, WIFI_BTN_HOLD_MS);
             if (act == BTN_RELEASE_SHORT) {
                 int v = power_engine_adjust_control_target(s_engine, s_press_target, -1);
                 ESP_LOGI(TAG, "短按 调整目标=%d -> %d", (int)s_press_target, v);
-            } else if (act == BTN_RELEASE_LONG) {
+            } else if (act == BTN_RELEASE_LONG && s_state == ST_BLE_ACTIVE) {
                 enter_confirm_window();
             }
-            // BTN_RELEASE_MID：500ms~2000ms 长按调功已在 REPEAT 应用，释放不额外动作
         }
         break;
     }

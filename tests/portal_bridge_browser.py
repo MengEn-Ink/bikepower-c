@@ -43,9 +43,25 @@ def main():
                 page = browser.new_page(viewport={"width": width, "height": 844}, color_scheme=args.color_scheme)
                 errors = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
+                page.route("**/api/state", lambda route: route.fulfill(
+                    json={**route.fetch().json(), "build_time": "2026-11-29 14:10:00 ��ʱ��"}))
                 page.goto(url)
+                expect(page.locator("#buildTime")).to_have_text("2026-11-29")
                 expect(page.locator("#liveSubtitle")).to_contain_text("App 连接")
                 expect(page.locator("#schemaVersion")).to_have_text("schema v15")
+                expect(page.locator("#simSpeed,#cyclingSpeedFields,#wheelDiameter,#speedOptions")).to_have_count(0)
+                initial_config = page.request.get(url + "/api/state").json()["config"]
+                assert not any(key.startswith("cycling_speed") or key.startswith("cycling_wheel") for key in initial_config)
+                for build_value, expected in (("2026-02-30", "—"), ("unknown", "—"),
+                                               ("2024-02-29", "2024-02-29")):
+                    page.unroute("**/api/state")
+                    page.route("**/api/state", lambda route: route.fulfill(
+                        json={**route.fetch().json(), "build_time": build_value}))
+                    page.reload()
+                    expect(page.locator("#buildTime")).to_have_text(expected)
+                page.unroute("**/api/state")
+                page.reload()
+                expect(page.locator("#liveSubtitle")).to_contain_text("App 连接")
                 expect(page.locator("#heapValue")).to_contain_text("当前 117.2 KiB")
                 expect(page.locator("#heapValue")).to_contain_text("最低 95.7 KiB")
                 expect(page.locator("#sharedCalibrationHint")).to_have_text(
@@ -88,6 +104,17 @@ def main():
                 # 已保存功率计：设备信息默认折叠，复制身份入口不再出现
                 expect(page.locator("#copyIdentity")).to_be_hidden()
                 assert page.locator("#meterInfo").evaluate("node => node.closest('details').open") is False
+                page.locator("#meterInfo").evaluate("node => node.closest('details').open = true")
+                page.locator("#calibrationValue").fill("13")
+                assert page.locator("#meterInfo").evaluate("node => node.closest('details').open") is True
+                page.locator("#calibrationValue").fill("12")
+                expect(page.locator("#meterInfo")).to_contain_text("Magene")
+                expect(page.locator("#meterInfo")).not_to_contain_text("未提供")
+                expect(page.locator("#saveBtn")).to_be_disabled()
+                assert page.locator("#bridgeDeviceList .bridge-device-name span").first.inner_text().count("首选") == 0
+                expect(page.locator("#retryBridgeBtn")).to_be_hidden()
+                expect(page.locator("#nextBridgeAttempt")).to_be_hidden()
+                expect(page.locator("#appServices")).not_to_contain_text("FTMS")
                 expect(page.locator("#actualSource")).to_contain_text("P505")
                 expect(page.locator("#bridgeDeviceList [data-device]")).to_have_count(1)
                 saved = page.request.get(url + "/api/state").json()

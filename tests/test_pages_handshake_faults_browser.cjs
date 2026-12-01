@@ -174,11 +174,15 @@ const root = path.join(__dirname, '..', 'tools/web');
         requestDevice = async () => t.device;
         try {
           await runHealthCheck();
-          return { env: healthState.results.env, dis: healthState.results.dis, running: healthState.running, listeners: t.listeners.size };
+          return { env: healthState.results.env, dis: healthState.results.dis, support:healthState.results.support, overall:healthState.report.overall, completed:healthState.report.completed, window:healthState.results.window, running: healthState.running, listeners: t.listeners.size };
         } finally { requestDevice = picker; }
       });
       assert.equal(health.env.status, 'pass', '健康检查应使用浏览器 window');
       assert.equal(health.dis.status, 'warn', 'readStatus 不是 DIS 字段');
+      assert.equal(health.support.status,'warn','未取得getAvailability不得造true');
+      assert.equal(health.window.status,'fail','零通知失败');
+      assert.equal(health.overall,'issues','FAIL不得出overall ok');
+      assert.equal(health.completed,true,'流程完成与检查通过分开');
       assert.equal(health.running, false);
       assert.equal(health.listeners, 0, '健康检查完成后释放断连监听');
       assert.deepEqual(errors, []);

@@ -361,7 +361,7 @@
     if(!board.samples.length)add("unknown","no-notifications","开发板没有通知样本","固定快照未包含通知。",
       "连接后等待实际通知，再重新冻结快照。");
     add("candidate","connection-ownership","目标端测试前释放网页连接",
-      "当前开发板仅支持一个下游连接；Pages 占用时可能无法再次连接。",
+      "Pages 会占用一条下游连接；并发容量取决于实际固件与客户端状态，不能仅凭快照推断仍有空闲槽位。",
       "使用「释放连接并开始实测」，暂停本站所有标签页的自动连接；其他 App 需自行断开。");
     return {verdict:"待目标端验证",findings,differences: differences.slice(0,192),signals};
   }

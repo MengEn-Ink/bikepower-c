@@ -40,6 +40,8 @@ void app_state_init(power_engine_t *engine);
  * 特殊行为：必须在主任务上下文调用，不适合 ISR 或 NimBLE 回调直接调用。
  */
 void app_state_handle_event(const app_evt_t *e);
+void app_state_handle_button(const app_evt_t *e, uint32_t timestamp_ms, uint32_t press_id);
+void app_state_cancel_button(void);
 
 /**
  * 执行状态机周期性检查。

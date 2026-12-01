@@ -80,15 +80,7 @@ html[data-theme=dark] .theme-sun { display:block; }
 .live-title-row { display:block; margin-top:16px; }
 .live-title-row h1 { margin:0; font-size:21px; line-height:1.3; }
 .live-title-row p { margin:7px 0 0; }
-.signal-chain { display:grid; grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr); align-items:center; margin-top:20px; }
-.chain-node { min-width:0; padding:10px; border:var(--border); border-radius:7px; background:var(--surface); }
-.chain-node :is(span,small,b),.bridge-source-status :is(span,b),.bridge-device-name :is(b,span),.device-row :is(b,span) { display:block; overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
-.chain-node :is(span,small) { color:var(--faint); }
-.chain-node b { margin:5px 0 2px; }
-.chain-node--core { border-color:#e5c66e; background:var(--gold-soft); }
-.chain-path { position:relative; display:grid; place-items:center; height:46px; color:var(--faint); font-size:12px; }
-.chain-path i { position:absolute; left:0; right:0; top:22px; height:1px; background:var(--line-strong); }
-.chain-path span { z-index:1; padding:2px 4px; background:var(--surface-2); }
+.bridge-source-status :is(span,b),.bridge-device-name :is(b,span) { display:block; overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
 .hero-metric { margin-top:22px; padding:22px 0; border-top:var(--border); border-bottom:var(--border); }
 .hero-metric>span,.metric-grid article>span { color:var(--muted); font-size:13px; font-weight:600; }
 .hero-metric>div,.metric-grid article>div { display:flex; align-items:baseline; gap:6px; }
@@ -159,13 +151,8 @@ dd { overflow:hidden; margin:3px 0 0; font-size:12px; font-weight:800; text-over
 .bridge-device-actions .icon-btn { font-size:18px; }
 .bridge-device-actions .icon-btn:disabled { color:var(--line-strong); }
 .bridge-device-actions [data-action=delete] { color:var(--danger); }
-.bridge-fallback,.shared-calibration-hint { margin:8px 0 0; padding:7px 9px; border:1px solid var(--warn-line); border-radius:6px; background:var(--warn-soft); color:var(--warn); font-size:13px; }
+.shared-calibration-hint { margin:8px 0 0; padding:7px 9px; border:1px solid var(--warn-line); border-radius:6px; background:var(--warn-soft); color:var(--warn); font-size:13px; }
 .shared-calibration-hint { border-color:var(--ok-line); background:var(--cyan-soft); color:var(--cyan); }
-.device-row { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:11px; }
-.device-monogram { display:grid; place-items:center; width:44px; height:44px; border:var(--border); border-radius:7px; background:var(--surface-2); font-size:12px; font-weight:900; }
-.device-row span { margin-top:2px; color:var(--faint); }
-.capability-row { display:flex; gap:6px; margin:10px 0 0 55px; }
-.capability-row span { padding:3px 7px; border:var(--border); border-radius:999px; color:var(--muted); font-size:12px; font-weight:800; }
 .adjustment { margin-top:10px; }
 .adjustment>label { display:block; margin-bottom:7px; color:var(--muted); font-size:12px; font-weight:800; }
 .stepper { display:grid; grid-template-columns:44px 1fr 44px; min-height:52px; border:var(--strong-border); border-radius:7px; }
@@ -297,7 +284,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
   .sport-switch { width:100%; margin-bottom:4px; }
   .workspace { display:block; }
   .live-pane { position:static; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,2fr); padding:8px 16px; margin-bottom:8px; gap:0 8px; }
-  .live-title-row,.signal-chain,.runtime-alert,.diagnostics { grid-column:1/-1; }
+  .live-title-row,.runtime-alert,.diagnostics { grid-column:1/-1; }
   .section-kicker,.diagnostics:not([open]) { grid-row:2; grid-column:auto; }
   .hero-metric { margin:0; padding:0 0 10px; border:0; }
   .hero-metric>div { min-height:38px; gap:3px; margin-top:5px; }
@@ -337,10 +324,6 @@ input[aria-invalid=true] { border-color:var(--danger); }
   .session-warning .secondary-btn { width:100%; }
   .brand-mark { width:27px; height:27px; }
   .session-clock>span { display:none; }
-  .signal-chain { grid-template-columns:1fr 32px 1fr; }
-  .signal-chain .chain-path--out,.signal-chain .chain-node:last-child { display:none; }
-  .chain-node { padding:10px 8px; }
-  .chain-path span { display:none; }
   .check-grid label { min-width:0; padding:9px 8px; gap:6px; }
   .check-grid b { font-size:13px; }
   .check-grid small { display:none; }
@@ -435,26 +418,6 @@ input[aria-invalid=true] { border-color:var(--danger); }
           </div>
         </div>
 
-        <div class="signal-chain" aria-label="信号链路">
-          <div class="chain-node">
-            <span>上游</span>
-            <b id="chainSource">模拟引擎</b>
-            <small id="chainSourceState">已连接</small>
-          </div>
-          <div class="chain-path chain-path--in"><i></i><span id="chainTransform">平滑</span></div>
-          <div class="chain-node chain-node--core">
-            <span>BikePower</span>
-            <b>校正与保护</b>
-            <small>广播中</small>
-          </div>
-          <div class="chain-path chain-path--out"><i></i><span>BLE</span></div>
-          <div class="chain-node">
-            <span>下游</span>
-            <b>骑行 App</b>
-            <small>已订阅</small>
-          </div>
-        </div>
-
         <div class="hero-metric">
           <span id="heroMetricLabel">模拟功率</span>
           <div><strong id="heroMetricValue">—</strong><b id="heroMetricUnit">W</b></div>
@@ -489,7 +452,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
             <div><dt>空闲堆</dt><dd id="heapValue">正在读取…</dd></div>
             <div><dt>样本距今</dt><dd id="packetCount">—</dd></div>
             <div><dt id="eventStateLabel">曲柄事件</dt><dd id="crankState">有效</dd></div>
-            <div><dt>App 订阅</dt><dd id="appServices">CPS / CSC / FTMS</dd></div>
+            <div><dt>广播服务</dt><dd id="appServices">—</dd></div>
             <div><dt id="upstreamStateLabel">上游状态</dt><dd id="reconnectState">无</dd></div>
           </dl>
         </details>
@@ -547,10 +510,6 @@ input[aria-invalid=true] { border-color:var(--danger); }
               </div>
               <div class="bridge-source-status" aria-live="polite">
                 <div>
-                  <span>配置来源</span>
-                  <b id="configuredSource">模拟输出</b>
-                </div>
-                <div>
                   <span>实际来源</span>
                   <b id="actualSource">模拟引擎</b>
                 </div>
@@ -571,21 +530,16 @@ input[aria-invalid=true] { border-color:var(--danger); }
                   </div>
                 </div>
               </template>
-              <p class="bridge-fallback" id="fallbackSimulationSummary" hidden></p>
               <div id="selectedDeviceDetail">
-                <div class="device-row">
-                  <div class="device-monogram">PM</div>
-                  <div>
-                    <b id="selectedDeviceName">未选择功率计</b>
-                    <span id="selectedDeviceMeta">扫描并测试后可查看设备信息</span>
+                <details class="device-settings meter-identity">
+                  <summary>
+                    <div><span>功率计</span><b>设备信息</b></div>
+                    <span>展开</span>
+                  </summary>
+                  <div class="device-settings-body">
+                    <dl class="identity-grid" id="meterInfo"></dl>
                   </div>
-                  <span class="inline-state" id="meterConnection">待测试</span>
-                </div>
-                <div class="capability-row" id="deviceCapabilities">
-                  <span>功率</span><span>真实踏频</span>
-                </div>
-                <div class="identity-heading"><b>功率计设备信息</b><span>DIS 设备信息</span></div>
-                <dl class="identity-grid" id="meterInfo"></dl>
+                </details>
                 <label class="copy-check"><input id="copyIdentity" type="checkbox"><span><b>复制设备信息到开发板</b><small>仅可复制本次新增功率计；自动接管备选不会改写开发板身份。</small></span></label>
                 <div id="identityOptions" hidden>
                   <label class="wide-field">开发板广播名称
@@ -607,7 +561,6 @@ input[aria-invalid=true] { border-color:var(--danger); }
             <section class="editor-section">
               <div class="section-title">
                 <div><span>03</span><h3>功率校正</h3></div>
-                <p>实际 <b id="actualCalibration">+12 W</b></p>
               </div>
               <p class="shared-calibration-hint" id="sharedCalibrationHint">这组校正适用于全部已保存功率计</p>
               <div class="segmented" role="group" aria-label="校正模式">
@@ -620,7 +573,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
                 <div class="stepper">
                   <button type="button" id="calibrationMinus" aria-label="减少校正值">−</button>
                   <div>
-                    <input id="calibrationValue" type="number" value="12" inputmode="decimal">
+                    <input id="calibrationValue" type="number" value="12" step="1" inputmode="numeric">
                     <span id="calibrationUnit">W</span>
                   </div>
                   <button type="button" id="calibrationPlus" aria-label="增加校正值">+</button>
@@ -764,10 +717,10 @@ input[aria-invalid=true] { border-color:var(--danger); }
             <label class="wide-field">按钮调功步进<input id="powerStepInput" type="number" value="20"><span>W</span></label>
             <dl class="identity-grid" id="boardIdentity"></dl>
             <dl class="firmware-list">
-              <div><dt>固件</dt><dd id="firmwareVersion">—</dd></div>
+              <div><dt>本机固件</dt><dd id="firmwareVersion">—</dd></div>
               <div><dt>板型</dt><dd id="boardType">—</dd></div>
               <div><dt>Git SHA</dt><dd id="gitSha">—</dd></div>
-              <div><dt>编译时间</dt><dd id="buildTime">—</dd></div>
+              <div><dt>编译日期</dt><dd id="buildTime">—</dd></div>
             </dl>
           </div>
         </details>
@@ -831,7 +784,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script>window.PHONE_FIXTURE={"state": {"config": {"schema_ver": 14, "power": 200, "cadence": 88, "mode": 0, "heartrate": 145, "has_user_hr": 0, "power_float": 0, "cadence_float": 8, "hr_float": 2, "power_step": 20, "weight": 70, "ftp": 300, "thr_hr": 190, "ride_type": 0, "custom_wkg_low": 25, "custom_wkg_high": 30, "custom_pacer_name": "自定义", "sport_profile": 0, "broadcast_mask": 15, "run_speed_x100": 1000, "run_pace_float_sec": 10, "run_cadence": 170, "run_cadence_float": 4, "run_mode": 0, "run_pacer_type": 0, "run_pace_low_sec": 390, "run_pace_high_sec": 450, "run_custom_name": "自定义", "device_name": "BikePower", "cycling_source": 0, "bridge_bound": 0, "bridge_addr_type": 0, "bridge_address": "000000000000", "bridge_calibration": 0, "bridge_watts": 0, "bridge_percent_x10": 1000, "bridge_name": "", "bridge_devices": [], "led_silent": 0, "led_wait_mode": 2, "led_wait_color": 1, "led_conn_mode": 2, "led_conn_color": 1, "led_wifi_mode": 2, "led_wifi_color": 1, "led_confirm_mode": 2, "led_confirm_color": 1, "led_error_mode": 2, "led_error_color": 1}, "revision": 1, "bridge": {"state": 0, "connected": false, "temporary": false, "tested": false, "valid": false, "raw_power": 0, "power": 0, "cadence": 0, "age_ms": 100, "error": 0, "device_name": "", "address": "000000000000", "addr_type": 0, "name": "", "identity": {"manufacturer": "", "model": "", "serial": "", "hardware": "", "firmware": "", "software": ""}}, "identity": {"manufacturer": "BikePower", "model": "Generic-C3", "serial": "", "hardware": "1.0", "firmware": "4.3.1", "software": ""}, "firmware_version": "4.3.1", "firmware_name": "generic-c3-v4.3.1", "board": "generic-c3", "git_sha": "mock", "build_time": "mock", "remaining_sec": 300, "closing": false, "idle_timeout_sec": 300, "pacers": [{"id": 0, "low": 24, "high": 28, "name": "Coco"}, {"id": 1, "low": 27, "high": 31, "name": "Yumi"}, {"id": 2, "low": 30, "high": 35, "name": "Jacques"}, {"id": 3, "low": 35, "high": 39, "name": "Genie"}, {"id": 4, "low": 40, "high": 44, "name": "Constance"}], "run_pacers": [{"id": 0, "low": 390, "high": 450, "cadence": 165, "name": "慢跑"}, {"id": 1, "low": 330, "high": 390, "cadence": 170, "name": "有氧"}, {"id": 2, "low": 270, "high": 315, "cadence": 174, "name": "节奏"}, {"id": 3, "low": 210, "high": 255, "cadence": 180, "name": "间歇"}]}, "devices": [{"candidate": 16, "name": "P505-4A29", "rssi": -41, "addr_type": 0, "address": "294a11223344"}, {"candidate": 17, "name": "Assioma Uno", "rssi": -55, "addr_type": 1, "address": "4db811223344"}, {"candidate": 18, "name": "Stages L", "rssi": -61, "addr_type": 0, "address": "5ec911223344"}, {"candidate": 19, "name": "Quarq DZero", "rssi": -67, "addr_type": 1, "address": "6fda11223344"}], "identity": {"manufacturer": "Magene", "model": "P505", "serial": "MOCK-4A29", "hardware": "1.0", "firmware": "2.1", "software": ""}};/* 此脚本只注入演示屏幕，所有接口由独立内存响应。 */
+  <script>window.PHONE_FIXTURE={"state": {"config": {"schema_ver": 15, "power": 200, "cadence": 88, "mode": 0, "heartrate": 145, "has_user_hr": 0, "power_float": 0, "cadence_float": 8, "hr_float": 2, "power_step": 20, "weight": 70, "ftp": 300, "thr_hr": 190, "ride_type": 0, "custom_wkg_low": 25, "custom_wkg_high": 30, "custom_pacer_name": "自定义", "sport_profile": 0, "broadcast_mask": 15, "run_speed_x100": 1000, "run_pace_float_sec": 10, "run_cadence": 170, "run_cadence_float": 4, "run_mode": 0, "run_pacer_type": 0, "run_pace_low_sec": 390, "run_pace_high_sec": 450, "run_custom_name": "自定义", "device_name": "BikePower", "cycling_source": 0, "bridge_bound": 0, "bridge_addr_type": 0, "bridge_address": "000000000000", "bridge_calibration": 0, "bridge_watts": 0, "bridge_percent_x10": 1000, "bridge_name": "", "bridge_devices": [], "led_silent": 0, "led_wait_mode": 2, "led_wait_color": 1, "led_conn_mode": 2, "led_conn_color": 1, "led_wifi_mode": 2, "led_wifi_color": 1, "led_confirm_mode": 2, "led_confirm_color": 1, "led_error_mode": 2, "led_error_color": 1}, "revision": 1, "bridge": {"state": 0, "connected": false, "temporary": false, "tested": false, "valid": false, "raw_power": 0, "power": 0, "cadence": 0, "age_ms": 100, "error": 0, "device_name": "", "address": "000000000000", "addr_type": 0, "name": "", "identity": {"manufacturer": "", "model": "", "serial": "", "hardware": "", "firmware": "", "software": ""}}, "identity": {"manufacturer": "BikePower", "model": "Generic-C3", "serial": "", "hardware": "1.0", "firmware": "4.3.1", "software": ""}, "firmware_version": "4.3.1", "firmware_name": "generic-c3-v4.3.1", "board": "generic-c3", "git_sha": "mock", "build_time": "mock", "remaining_sec": 300, "closing": false, "idle_timeout_sec": 300, "pacers": [{"id": 0, "low": 24, "high": 28, "name": "Coco"}, {"id": 1, "low": 27, "high": 31, "name": "Yumi"}, {"id": 2, "low": 30, "high": 35, "name": "Jacques"}, {"id": 3, "low": 35, "high": 39, "name": "Genie"}, {"id": 4, "low": 40, "high": 44, "name": "Constance"}], "run_pacers": [{"id": 0, "low": 390, "high": 450, "cadence": 165, "name": "慢跑"}, {"id": 1, "low": 330, "high": 390, "cadence": 170, "name": "有氧"}, {"id": 2, "low": 270, "high": 315, "cadence": 174, "name": "节奏"}, {"id": 3, "low": 210, "high": 255, "cadence": 180, "name": "间歇"}]}, "devices": [{"candidate": 16, "name": "P505-4A29", "rssi": -41, "addr_type": 0, "address": "294a11223344"}, {"candidate": 17, "name": "Assioma Uno", "rssi": -55, "addr_type": 1, "address": "4db811223344"}, {"candidate": 18, "name": "Stages L", "rssi": -61, "addr_type": 0, "address": "5ec911223344"}, {"candidate": 19, "name": "Quarq DZero", "rssi": -67, "addr_type": 1, "address": "6fda11223344"}], "identity": {"manufacturer": "Magene", "model": "P505", "serial": "MOCK-4A29", "hardware": "1.0", "firmware": "2.1", "software": ""}};/* 此脚本只注入演示屏幕，所有接口由独立内存响应。 */
 (function () {
   "use strict";
   const fixture = window.PHONE_FIXTURE;
@@ -1042,7 +995,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
       name:item.device_name || item.name || "未命名功率计",
       named:!!(item.device_name || item.name),
       suffix:(item.address || "").match(/.{2}/g)?.reverse().join(":") || "—",
-      cadence:item.cadence > 0, mark:"PM", info:info || item.identity || clone(emptyIdentity),
+      cadence:item.cadence > 0, mark:"PM", info:info || item.identity || (devices[key] || {}).info || clone(emptyIdentity),
       address:item.address,addrType:item.addr_type
     });
     return key;
@@ -1057,14 +1010,14 @@ input[aria-invalid=true] { border-color:var(--danger); }
       address:c.bridge_address,addr_type:c.bridge_addr_type,name:c.bridge_name
     }];
     var keys = saved.map(function(item) {
-      return rememberDevice(item,clone(emptyIdentity));
+      return rememberDevice(item);
     });
     var key = keys[0] || rememberDevice({
       address:"000000000000",addr_type:0,name:"未选择功率计"
     },clone(emptyIdentity));
     return {sport:c.sport_profile ? "running":"cycling", source:c.cycling_source ? "bridge":"simulation",
       device:key,devices:keys,
-      calibration:{mode:["raw","watts","percent"][c.bridge_calibration],watts:c.bridge_watts,percent:c.bridge_percent_x10 / 10 - 100},
+      calibration:{mode:["raw","watts","percent"][c.bridge_calibration],watts:c.bridge_watts,percent:Math.round(c.bridge_percent_x10 / 10) - 100},
       simulation:{mode:c.mode === 1 ? "pacer":"fixed",power:c.power,cadence:c.cadence,weight:c.weight,
         preset:c.ride_type === 5 ? "custom":String(c.ride_type),wkgMin:c.custom_wkg_low / 10,
         wkgMax:c.custom_wkg_high / 10,customName:c.custom_pacer_name,powerFloat:c.power_float,cadenceFloat:c.cadence_float},
@@ -1301,6 +1254,14 @@ input[aria-invalid=true] { border-color:var(--danger); }
       custom.textContent = "自定义"; select.appendChild(custom);
     });
   }
+  function formatBuildDate(value) {
+    var match = typeof value === "string" && value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[ T])/);
+    if (!match) return "—";
+    var date = new Date(Date.UTC(Number(match[1]),Number(match[2]) - 1,Number(match[3])));
+    return date.getUTCFullYear() === Number(match[1])
+      && date.getUTCMonth() + 1 === Number(match[2])
+      && date.getUTCDate() === Number(match[3]) ? match[1] + "-" + match[2] + "-" + match[3] : "—";
+  }
   async function load(preserve, snapshot) {
     var version = state.leaseVersion, startedAt = performance.now(), firstLoad = !state.loaded;
     var data = snapshot || await api("state");
@@ -1319,7 +1280,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
     countdown(data.remaining_sec,version,startedAt);
     fillPresets();
     [["firmwareVersion",data.firmware_version],["boardType",data.board],
-      ["gitSha",data.git_sha],["buildTime",data.build_time]].forEach(function(x) { $(x[0]).textContent = x[1]; });
+      ["gitSha",data.git_sha],["buildTime",formatBuildDate(data.build_time)]].forEach(function(x) { $(x[0]).textContent = x[1]; });
     text("schemaVersion","schema v" + data.config.schema_ver);
     text("headerFirmware","固件 v" + data.firmware_version);
     if (!preserve || firstLoad) renderAll(); else updateDirty();
@@ -1335,6 +1296,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
       text("liveSubtitle","网页与设备连接中断，当前输出状态未确认");
       ["heroMetricValue","metricTwoValue","heartLiveValue"].forEach(function(id) { text(id,"—"); });
       $("liveStatus").className = "status-chip status-chip--danger"; text("liveStatus","连接中断");
+      $("runtimeAlert").hidden = false;
       $("runtimeAlert").className = "runtime-alert is-warn";
       text("runtimeAlertTitle","当前设备状态未确认"); text("runtimeAlertText","请重新连接热点；不将网络中断视为设备停止或保存成功。");
       return;
@@ -1344,36 +1306,45 @@ input[aria-invalid=true] { border-color:var(--danger); }
     var runtime = o.bridge_runtime || {state:"disabled",actual_source:c.source === "bridge" ? "real":"simulation",active_slot:0,next_attempt_ms:0};
     var running = c.sport === "running", bridge = !running && c.source === "bridge";
     var active = bridge && runtime.actual_source === "real" && !b.temporary && b.valid;
-    var fallback = bridge && runtime.actual_source === "simulation";
-    var valid = !bridge || active || fallback;
+    var waiting = runtime.actual_source === "bridge_waiting"
+      || runtime.actual_source === "simulation";
+    var fallback = bridge && runtime.configured_real && waiting;
+    var valid = !bridge || active;
     var labels = ["未启动","连接中","读取服务","订阅中","等待功率","数据有效","数据过期","重连中","停止中","连接失败"];
-    text("liveTitle",running ? "跑步广播":fallback ? "桥接模拟降级":bridge ? "真实功率桥接":"模拟骑行输出");
+    text("liveTitle",running ? "跑步广播":fallback ? "等待功率计 · 0W":bridge ? "真实功率桥接":"模拟骑行输出");
     text("liveSubtitle","已应用配置 · App 连接 " + o.connections);
     text("heroMetricLabel",running ? "当前速度":bridge ? "校正后功率":"模拟功率");
     text("heroMetricValue",running ? (o.run_speed_x100 / 100).toFixed(2):o.power);
     text("heroMetricUnit",running ? "km/h":"W");
-    text("heroMetricMeta",running ? "累计 " + o.run_distance_m + " m · " + o.run_elapsed_sec + " 秒":bridge && !fallback ? "原始输入 " + (active ? b.raw_power:"—") + " W":"目标 " + c.simulation.power + " W");
+    text("heroMetricMeta",running ? "累计 " + o.run_distance_m + " m · " + o.run_elapsed_sec + " 秒":fallback ? "搜索中 · 功率与踏频保持 0":bridge ? "原始输入 " + (active ? b.raw_power:"—") + " W":"目标 " + c.simulation.power + " W");
     text("metricTwoLabel",running ? "步频":bridge ? "真实踏频":"模拟踏频");
     text("metricTwoValue",o.cadence);
     text("metricTwoUnit",running ? "spm":"rpm");
     text("metricTwoMeta",bridge ? "同一功率计，未提供时为零":"本机平滑生成");
     text("heartLiveValue",c.heart.enabled ? o.heartrate:"—");
     text("heartLiveMeta",c.heart.enabled ? "模拟心率":"已关闭");
-    document.querySelector(".signal-chain").hidden = !bridge;
-    text("chainSource",fallback ? "模拟引擎":(devices[deviceKey(b.address,b.addr_type)] || devices[c.device]).name);
-    text("chainSourceState",fallback ? "维持完整模拟输出":active ? labels[b.state]:"等待已保存功率计");
-    text("chainTransform",calibrationText(c));
     $("liveStatus").className = "status-chip " + (valid ? "status-chip--ok":"status-chip--warn");
-    text("liveStatus",running ? "跑步广播中":fallback ? "模拟降级":bridge ? (active ? labels[b.state]:"上游未连接"):"模拟运行");
+    text("liveStatus",running ? "跑步广播中":fallback ? "搜索中 0W":bridge ? (active ? labels[b.state]:"上游未连接"):"模拟运行");
+    /* 桥接正常或等待时，状态标签与“实际来源”已说明，提示条不重复。 */
+    $("runtimeAlert").hidden = bridge && (active || fallback);
     $("runtimeAlert").className = "runtime-alert" + (valid ? "":" is-warn");
-    text("runtimeAlertTitle",running ? "跑步模拟正在运行":fallback ? "真实来源不可用，模拟输出继续":bridge ? (valid ? "桥接正在运行":"正在恢复真实功率计"):"模拟输出正在运行");
-    text("runtimeAlertText",running ? "速度与步频由设备本机平滑生成。":fallback ? "设备会按低频节拍自动尝试已保存功率计。":bridge ? (valid ? "功率与踏频来自同一台功率计。":"快速恢复期间等待真实数据。"):"输出由设备本机平滑生成。");
+    text("runtimeAlertTitle",running ? "跑步模拟正在运行":fallback ? "正在搜索功率计，输出 0W":bridge ? (valid ? "桥接正在运行":"正在恢复真实功率计"):"模拟输出正在运行");
+    text("runtimeAlertText",running ? "速度与步频由设备本机平滑生成。":fallback ? "按已保存设备持续定向连接，收到两份合法 CPS 样本后自动恢复真实输出。":bridge ? (valid ? "功率与踏频来自同一台功率计。":"快速恢复期间功率与踏频保持 0W / 0rpm。"):"输出由设备本机平滑生成。");
     text("packetCount",b.valid ? (b.age_ms / 1000).toFixed(1) + " 秒":"—");
     text("eventStateLabel",running ? "步频状态":"曲柄事件");
     text("crankState",running ? (o.cadence > 0 ? "步频有效":"已停止"):(b.cadence > 0 ? "踏频有效":"未提供或已停止"));
-    text("appServices",running ? "RSC / HRS / FTMS":"CPS / CSC / FTMS");
+    var services = [];
+    if (running) services.push("RSC");
+    else {
+      if (c.broadcast.power) services.push("CPS");
+      if (c.broadcast.cadence && !(c.broadcast.power && c.broadcast.cadenceWithPower)) services.push("CSC");
+    }
+    if (c.heart.enabled) services.push("HRS");
+    if (!bridge) services.push("FTMS");
+    text("appServices",services.join(" / "));
     text("upstreamStateLabel",running ? "会话来源":"上游状态");
-    text("reconnectState",running ? "本机模拟":labels[b.state] || "未知");
+    text("reconnectState",running || !bridge ? "本机模拟"
+      :((devices[deviceKey(b.address,b.addr_type)] || devices[c.device]).name + " · " + (labels[b.state] || "未知")));
     renderBridgeRuntime();
   }
 
@@ -1384,22 +1355,20 @@ input[aria-invalid=true] { border-color:var(--danger); }
       actual_source:state.applied.source === "bridge" ? "real":"simulation",
       active_slot:-1, candidate_slot:-1, next_attempt_ms:0
     };
-    text("configuredSource",state.applied.source === "bridge" ? "真实功率计":"模拟输出");
+    var waiting = runtime.actual_source === "bridge_waiting"
+      || runtime.actual_source === "simulation";
     var activeKey = runtime.active_slot >= 0 ? state.applied.devices[runtime.active_slot] : null;
     var activeDevice = activeKey ? devices[activeKey] : null;
     $("actualSource").textContent = runtime.state === "fast_recovery"
-      ? "快速恢复中"
-      : runtime.actual_source === "simulation" && runtime.configured_real
-        ? "模拟降级"
+      ? "快速恢复中 · 0W"
+      : waiting && runtime.configured_real
+        ? "等待功率计 · 0W"
         : activeDevice ? "真实功率计 · " + activeDevice.name:"模拟引擎";
     var seconds = Math.ceil((runtime.next_attempt_ms || 0) / 1000);
-    text("nextBridgeAttempt",seconds > 0 ? seconds + " 秒":"—");
-    $("retryBridgeBtn").hidden = !runtime.configured_real;
-    var fallback = runtime.actual_source === "simulation" && runtime.configured_real;
-    $("fallbackSimulationSummary").hidden = !fallback;
-    $("fallbackSimulationSummary").textContent = fallback
-      ? "降级输出：模拟 " + state.applied.simulation.power + " W / "
-        + state.applied.simulation.cadence + " rpm":"";
+    text("nextBridgeAttempt",runtime.state === "fast_recovery" ? "连接中"
+      : seconds > 0 ? seconds + " 秒":"—");
+    $("nextBridgeAttempt").closest("div").hidden = !runtime.configured_real || runtime.state === "live";
+    $("retryBridgeBtn").hidden = !runtime.configured_real || runtime.state === "live";
   }
   function setActive(selector, value, key) {
     document.querySelectorAll(selector).forEach(function (button) {
@@ -1498,12 +1467,14 @@ input[aria-invalid=true] { border-color:var(--danger); }
     $("bridgeIntro").hidden = !bridgeSelected || ready;
     $("bridgeEditor").hidden = !ready;
     $("simulationEditor").hidden = state.draft.source !== "simulation";
+    /* 桥接模式下体重/FTP/阈值心率只影响模拟心率，关闭时隐藏顶栏。 */
+    $("profileBar").hidden = bridgeSelected && !state.draft.heart.enabled;
     $("bridgeHeartHint").hidden = !ready;
     $("selectedDeviceDetail").hidden = !ready;
     $("stopBridgeBtn").hidden = state.applied.source !== "bridge" || state.applied.sport !== "cycling";
     $("sourceSummary").textContent = bridgeSelected
       ? (state.applied.source === "bridge" && !isDirty()
-        ? "真实功率 + 同源踏频"
+        ? ""
         : (ready ? "功率计已测试，等待保存" : "尚未选择功率计"))
       : "本机平滑模拟";
     text("broadcastIndex",bridgeSelected ? (ready ? "04" : "03") : "03");
@@ -1535,12 +1506,11 @@ input[aria-invalid=true] { border-color:var(--danger); }
       var row = fragment.querySelector("[data-device]");
       row.dataset.device = key;
       row.querySelector(".bridge-device-name b").textContent = item.name;
-      row.querySelector(".bridge-device-name span").textContent =
-        item.suffix + " · " + (index === 0 ? "首选":"备选 " + (index + 1));
+      row.querySelector(".bridge-device-name span").textContent = item.suffix;
       var runtime = state.bridgeRuntime || {};
       var activeKey = runtime.active_slot >= 0 ? state.applied.devices[runtime.active_slot] : null;
       row.querySelector(".bridge-device-state").textContent = activeKey === key
-        && runtime.actual_source === "real" ? "当前使用":index === 0 ? "首选":"待命";
+        && runtime.actual_source === "real" ? "当前使用":index === 0 ? "首选":"备选 " + index;
       var prefer = row.querySelector('[data-action="prefer"]');
       prefer.disabled = index === 0;
       prefer.addEventListener("click",function() {
@@ -1564,6 +1534,8 @@ input[aria-invalid=true] { border-color:var(--danger); }
     var fields = { name: "设备名称", manufacturer: "厂商", model: "型号", serial: "序列号", hardware: "硬件版本", firmware: "固件版本", software: "软件版本" };
     $(id).replaceChildren();
     Object.keys(fields).forEach(function (key) {
+      if (id === "boardIdentity" && key === "name") return;
+      if (id === "meterInfo" && !(key === "name" ? name : info[key])) return;
       var row = document.createElement("div");
       var label = document.createElement("dt");
       var value = document.createElement("dd");
@@ -1581,6 +1553,13 @@ input[aria-invalid=true] { border-color:var(--danger); }
     if (!canCopy) state.copyIdentity = false;
     $("copyIdentity").checked = state.copyIdentity;
     $("copyIdentity").disabled = !canCopy;
+    $("copyIdentity").closest("label").hidden = !canCopy;
+    var detail = $("meterInfo").closest("details");
+    if (detail.dataset.device !== state.draft.device || detail.dataset.copy !== String(state.copyIdentity)) {
+      detail.open = state.copyIdentity;
+      detail.dataset.device = state.draft.device;
+      detail.dataset.copy = String(state.copyIdentity);
+    }
     $("identityOptions").hidden = !state.copyIdentity;
     $("identityNameSource").value = state.nameSource;
     $("identityNameSource").options[0].disabled = !device.named;
@@ -1593,17 +1572,6 @@ input[aria-invalid=true] { border-color:var(--danger); }
   }
 
   function renderDevice() {
-    var device = devices[state.draft.device] || devices[state.draft.devices[0]]
-      || devices[deviceKey("000000000000",0)];
-    text("selectedDeviceName",device.name);
-    text("selectedDeviceMeta","地址末尾 " + device.suffix + " · CPS");
-    document.querySelector(".device-monogram").textContent = device.mark;
-    $("deviceCapabilities").replaceChildren();
-    ["功率", device.cadence ? "真实踏频" : "仅功率"].forEach(function (label) {
-      var span = document.createElement("span");
-      span.textContent = label;
-      $("deviceCapabilities").appendChild(span);
-    });
     renderIdentity();
   }
 
@@ -1707,12 +1675,11 @@ input[aria-invalid=true] { border-color:var(--danger); }
     var calibration = config.calibration;
     setActive("[data-calibration]", calibration.mode, "calibration");
     $("calibrationAdjustment").hidden = calibration.mode === "raw";
-    text("actualCalibration",calibrationText(state.applied));
     var value = calibration.mode === "percent" ? calibration.percent : calibration.watts;
     var unit = calibration.mode === "percent" ? "%" : "W";
     var min = calibration.mode === "percent" ? -50 : -200;
     var max = 200;
-    var step = calibration.mode === "percent" ? .1 : 1;
+    var step = 1;
     text("calibrationLabel",calibration.mode === "percent" ? "调整比例" : "调整瓦数");
     text("calibrationUnit",unit);
     $("calibrationValue").min = min;
@@ -1726,7 +1693,7 @@ input[aria-invalid=true] { border-color:var(--danger); }
     if (calibration.mode === "raw") {
       text("calibrationFormula","输出等于输入，不应用校正");
     } else if (calibration.mode === "percent") {
-      text("calibrationFormula","输入 × (1 " + (value >= 0 ? "+" : "−") + " " + Math.abs(value) + " / 100)，0 W 保持为 0 W");
+      text("calibrationFormula","输入 × " + (100 + value) + "%，0 W 保持为 0 W");
     } else {
       text("calibrationFormula","输入 " + (value >= 0 ? "+" : "−") + " " + Math.abs(value) + " W，0 W 保持为 0 W");
     }
@@ -1797,14 +1764,13 @@ input[aria-invalid=true] { border-color:var(--danger); }
     var parsed = Number(value);
     if (!Number.isFinite(parsed)) return;
     parsed = Math.min(max, Math.max(min, parsed));
-    if (calibration.mode === "percent") calibration.percent = Math.round(parsed * 10) / 10;
+    if (calibration.mode === "percent") calibration.percent = Math.round(parsed);
     else calibration.watts = Math.round(parsed);
     renderCalibration();
     updateDirty();
   }
 
   $("sharedHeart").appendChild($("heartSection"));
-  document.querySelector(".diagnostics").appendChild(document.querySelector(".signal-chain"));
   function disclose(id, title, nodes) {
     var details = document.createElement("details"), summary = document.createElement("summary");
     var heading = document.createElement("div"), label = document.createElement("span");
@@ -1823,7 +1789,8 @@ input[aria-invalid=true] { border-color:var(--danger); }
   simulationModes.append(modeLabel,document.querySelector("[data-sim-mode]").parentElement);
   var sourceOptions = disclose("sourceOptions","模式与来源",[sourceSection,simulationModes]);
   $("sharedHeart").after(sourceOptions);
-  sourceOptions.after(disclose("broadcastOptions","广播与兼容",[document.querySelector("[data-broadcast]").closest("section")]));
+  var broadcastOptions = disclose("broadcastOptions","广播与兼容",[document.querySelector("[data-broadcast]").closest("section")]);
+  sourceOptions.after(broadcastOptions);
   var heartModes = document.querySelector("[data-heart-mode]").parentElement;
   var heartOptions = disclose("heartOptions","心率模式",[heartModes]);
   $("heartFields").prepend(heartOptions);
@@ -2286,8 +2253,8 @@ input[aria-invalid=true] { border-color:var(--danger); }
       if (recovering) { connectionRestored(); setBusy(false); }
       state.output = o; state.bridge = o.bridge; state.bridgeRuntime = o.bridge_runtime;
       state.rawPower = o.bridge.raw_power;
-      text("meterConnection",o.bridge.valid ? "数据有效":o.bridge.connected ? "等待数据":"未连接");
-      state.runtime = o.bridge_runtime && o.bridge_runtime.actual_source === "simulation"
+      var source = o.bridge_runtime && o.bridge_runtime.actual_source;
+      state.runtime = source === "simulation" || source === "bridge_waiting"
         ? "fallback":o.bridge.valid ? "normal":"stale";
       countdown(o.remaining_sec,version,startedAt);
       if (state.closed) return;

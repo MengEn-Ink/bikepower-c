@@ -390,10 +390,53 @@ static void percent_persistence(void)
     CHECK(power_bridge_correct(&restored.bridge, 0) == 0);
 }
 
+static void schema_upgrade(void)
+{
+    for (unsigned schema = 14; schema <= CONFIG_VERSION; ++schema) {
+        s_count = 0;
+        no_fault();
+        config_data_t config, loaded;
+        config_store_defaults(&config);
+        config.power = 333;
+        config.cadence = 99;
+        config.power_step = 35;
+        strcpy(config.device_name, "BP_KEEP");
+        config.bridge.source = BRIDGE_SOURCE_REAL;
+        config.bridge.device_count = 1;
+        config.bridge.devices[0] = (bridge_device_t){.bound = 1, .addr = {0, 0, 0, 0, 0, 1}};
+        device_identity_t id, restored;
+        device_identity_defaults(&id);
+        strcpy(id.fields[0], "Original identity");
+        uint8_t wire[CONFIG_SNAPSHOT_MAX_LEN], marker[CONFIG_SNAPSHOT_MARKER_LEN];
+        size_t length = config_snapshot_encode(&config, &id, 1, wire, sizeof(wire));
+        CHECK(length > 0);
+        wire[16] = (uint8_t)schema;
+        uint8_t crc_input[CONFIG_SNAPSHOT_MAX_LEN];
+        memcpy(crc_input, wire, 12);
+        memcpy(crc_input + 12, wire + 16, length - 16);
+        uint32_t crc = config_snapshot_crc(crc_input, length - 4);
+        for (unsigned i = 0; i < 4; ++i) wire[12 + i] = (uint8_t)(crc >> (8 * i));
+        CHECK(nvs_set_blob(1, NVS_KEY_SNAPSHOT_0, wire, length) == ESP_OK);
+        config_snapshot_marker_encode(0, 1, marker);
+        CHECK(nvs_set_blob(1, NVS_KEY_COMMIT_0, marker, sizeof(marker)) == ESP_OK);
+        CHECK(persistent_store_load(&loaded, &restored) == PERSISTENT_STORE_OK);
+        CHECK(same_config(&config, &loaded) && !memcmp(&id, &restored, sizeof(id)));
+        power_engine_t engine;
+        power_engine_init(&engine);
+        nvs_store_load(&engine);
+        CHECK(engine.base_power == 333 && engine.cadence_base == 99 && engine.bridge.device_count == 1);
+        CHECK(nvs_store_save(&engine));
+        power_engine_init(&engine);
+        nvs_store_load(&engine);
+        config_store_from_engine(&engine, &loaded);
+        CHECK(same_config(&config, &loaded));
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && !strcmp(argv[1], "--legacy-red")) old_code_failure();
-    else { snapshot_codec(); transaction_faults(); migration_and_integration(); corruption_and_wrap(); bootstrap_faults(); percent_persistence(); }
+    else { snapshot_codec(); transaction_faults(); migration_and_integration(); corruption_and_wrap(); bootstrap_faults(); percent_persistence(); schema_upgrade(); }
     printf("NVS 稳定性回归：%d 断言通过\n", s_assertions);
     return 0;
 }

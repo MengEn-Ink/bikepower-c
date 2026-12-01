@@ -17,6 +17,7 @@
 
 | 文档 | 用途 |
 |---|---|
+| [Pages 售卖文案分享](dev/72-pages-listing-share.md) | 手机右上角、实体商品说明、复制/分享降级、闲鱼规则来源与验证边界 |
 | [自动工程改进实施](dev/70-automated-engineering-followups.md) | 测试可靠性、受限JSON、资源余量、NimBLE边界与隔离升级/取证验证 |
 | [main 卫生与升级评审](dev/69-main-hygiene-and-upgrade-review.md) | 分支清理、卫生修复、开源对比、系统工程与排序待办 |
 | [技术参考](dev/01-technical-reference.md) | 运行时、协议、配置和门户行为 |

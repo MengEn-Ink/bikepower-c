@@ -152,7 +152,10 @@ bool config_snapshot_decode(const uint8_t *data, size_t length, config_data_t *c
     size_t identity_length = data[offset++];
     if (identity_length != length - offset
         || !device_identity_decode(data + offset, identity_length, &id)
-        || next.schema_ver != CONFIG_VERSION || config_store_validate(&next)) return false;
+        || (next.schema_ver != 14 && next.schema_ver != CONFIG_VERSION)
+        || config_store_validate(&next)) return false;
+    config_store_migrate(&next);
+    if (next.schema_ver != CONFIG_VERSION) return false;
     *config = next;
     *identity = id;
     *generation = get32(data + 8);
