@@ -208,8 +208,40 @@ static void deadlines_survive_uint32_wrap(void)
     assert(runtime.state == BRIDGE_FAILOVER_FALLBACK_SIMULATION);
 }
 
+static void single_peer_retries_without_background_idle(void)
+{
+    bridge_config_t config = three_peers();
+    config.device_count = 1;
+    bridge_failover_t runtime;
+    bridge_failover_init(&runtime);
+    bridge_failover_action_t action = bridge_failover_handle(
+        &runtime, &config, NULL, BRIDGE_FAILOVER_START, -1, 100);
+    assert(action.connect && action.slot == 0);
+    action = bridge_failover_handle(&runtime, &config, NULL,
+        BRIDGE_FAILOVER_TICK, 0, 100 + BRIDGE_FAST_WINDOW_MS);
+    assert(action.stop && !action.connect);
+    uint32_t expected = 100 + BRIDGE_FAST_WINDOW_MS + BRIDGE_SINGLE_RETRY_INTERVAL_MS;
+    assert(runtime.next_probe_ms == expected);
+    action = bridge_failover_handle(&runtime, &config, NULL,
+        BRIDGE_FAILOVER_TICK, -1, expected - 1);
+    assert(!action.connect);
+    action = bridge_failover_handle(&runtime, &config, NULL,
+        BRIDGE_FAILOVER_TICK, -1, expected);
+    assert(action.connect && action.slot == 0);
+    action = bridge_failover_handle(&runtime, &config, NULL,
+        BRIDGE_FAILOVER_FAILED, 0, expected + 8000);
+    assert(runtime.next_probe_ms == expected + 8000 + BRIDGE_SINGLE_RETRY_INTERVAL_MS);
+    action = bridge_failover_handle(&runtime, &config, NULL,
+        BRIDGE_FAILOVER_PAUSE, -1, expected + 8001);
+    assert(action.stop);
+    action = bridge_failover_handle(&runtime, &config, NULL,
+        BRIDGE_FAILOVER_TICK, -1, expected + 9000);
+    assert(!action.connect && runtime.state == BRIDGE_FAILOVER_PAUSED);
+}
+
 int main(void)
 {
+    single_peer_retries_without_background_idle();
     all_missing_falls_back_and_rotates();
     valid_persists_once_and_disconnect_prioritizes_current();
     deadline_pause_resume_and_retry();

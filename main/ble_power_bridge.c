@@ -14,7 +14,7 @@
 
 typedef enum {
     PHASE_NONE, PHASE_SERVICE, PHASE_CHARS, PHASE_DESCRIPTORS,
-    PHASE_SUBSCRIBE, PHASE_READ, PHASE_READY
+    PHASE_SUBSCRIBE, PHASE_INFO_CHARS, PHASE_READ, PHASE_READY
 } bridge_phase_t;
 
 typedef struct {
@@ -26,6 +26,10 @@ typedef struct {
     uint16_t measurement;
     uint16_t descriptor_end;
     uint16_t cccd;
+    uint16_t info_handles[7];
+    uint16_t info_start[2];
+    uint16_t info_end[2];
+    uint8_t info_service_index;
     uint8_t read_index;
     bridge_phase_t phase;
     bool procedure_pending;
@@ -92,9 +96,14 @@ static int service_cb(uint16_t handle, const struct ble_gatt_error *error,
     portENTER_CRITICAL(&s_lock);
     if (callback_current(handle, arg)) {
         if (error->status == 0 && service) {
-            if (ble_uuid_u16(&service->uuid.u) == POWER_SERVICE_UUID) {
+            uint16_t uuid = ble_uuid_u16(&service->uuid.u);
+            if (uuid == POWER_SERVICE_UUID) {
                 s_bridge.service_start = service->start_handle;
                 s_bridge.service_end = service->end_handle;
+            } else if (uuid == GAP_SERVICE_UUID || uuid == DIS_SERVICE_UUID) {
+                size_t index = uuid == GAP_SERVICE_UUID ? 0 : 1;
+                s_bridge.info_start[index] = service->start_handle;
+                s_bridge.info_end[index] = service->end_handle;
             }
         } else if (discovery_done(error->status, s_bridge.service_start != 0)) {
             s_bridge.phase = PHASE_CHARS;
@@ -150,10 +159,31 @@ static int subscribe_cb(uint16_t handle, const struct ble_gatt_error *error,
     if (callback_current(handle, arg)) {
         s_bridge.procedure_pending = false;
         if (error->status == 0) {
-            s_bridge.phase = PHASE_READ;
+            s_bridge.phase = PHASE_INFO_CHARS;
             s_bridge.status.state = BLE_BRIDGE_WAITING;
         } else {
             failed(error->status);
+        }
+    }
+    portEXIT_CRITICAL(&s_lock);
+    return 0;
+}
+
+static int info_char_cb(uint16_t handle, const struct ble_gatt_error *error,
+                        const struct ble_gatt_chr *chr, void *arg)
+{
+    portENTER_CRITICAL(&s_lock);
+    if (callback_current(handle, arg)) {
+        if (error->status == 0 && chr) {
+            for (size_t i = 0; i < sizeof(s_read_uuids) / sizeof(s_read_uuids[0]); ++i) {
+                if (ble_uuid_u16(&chr->uuid.u) == s_read_uuids[i]) {
+                    s_bridge.info_handles[i] = chr->val_handle;
+                }
+            }
+        } else {
+            s_bridge.procedure_pending = false;
+            s_bridge.info_service_index++;
+            if (s_bridge.info_service_index >= 2) s_bridge.phase = PHASE_READ;
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -176,12 +206,10 @@ static int read_cb(uint16_t handle, const struct ble_gatt_error *error,
             memcpy(dst, text, length);
             dst[length] = '\0';
         }
-        if (error->status != 0) {
-            s_bridge.read_index++;
-            s_bridge.procedure_pending = false;
-            if (s_bridge.read_index >= sizeof(s_read_uuids) / sizeof(s_read_uuids[0])) {
-                s_bridge.phase = PHASE_READY;
-            }
+        s_bridge.read_index++;
+        s_bridge.procedure_pending = false;
+        if (s_bridge.read_index >= sizeof(s_read_uuids) / sizeof(s_read_uuids[0])) {
+            s_bridge.phase = PHASE_READY;
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -220,8 +248,15 @@ static int gap_cb(struct ble_gap_event *event, void *arg)
             failed(event->connect.status);
         }
         break;
-    case BLE_GAP_EVENT_DISCONNECT:
-        if (event->disconnect.conn.conn_handle != s_bridge.handle) break;
+    case BLE_GAP_EVENT_DISCONNECT: {
+        bool early = s_bridge.connecting && s_bridge.handle == BLE_HS_CONN_HANDLE_NONE
+            && event->disconnect.conn.role == BLE_GAP_ROLE_MASTER
+            && ((event->disconnect.conn.peer_id_addr.type == s_bridge.status.peer.addr_type
+                 && memcmp(event->disconnect.conn.peer_id_addr.val, s_bridge.status.peer.addr, sizeof(s_bridge.status.peer.addr)) == 0)
+                || (event->disconnect.conn.peer_ota_addr.type == s_bridge.status.peer.addr_type
+                    && memcmp(event->disconnect.conn.peer_ota_addr.val, s_bridge.status.peer.addr, sizeof(s_bridge.status.peer.addr)) == 0));
+        if (!early && event->disconnect.conn.conn_handle != s_bridge.handle) break;
+        s_bridge.connecting = false;
         s_bridge.handle = BLE_HS_CONN_HANDLE_NONE;
         s_bridge.terminating = false;
         s_bridge.status.connected = false;
@@ -239,10 +274,11 @@ static int gap_cb(struct ble_gap_event *event, void *arg)
             s_bridge.procedure_pending = false;
         }
         break;
+    }
     case BLE_GAP_EVENT_NOTIFY_RX:
         if (callback_current(event->notify_rx.conn_handle, arg)
                 && event->notify_rx.attr_handle == s_bridge.measurement
-                && s_bridge.phase >= PHASE_READ && parsed) {
+                && s_bridge.phase >= PHASE_INFO_CHARS && parsed) {
             power_bridge_receive(&s_bridge.input, &sample, now);
             if (s_bridge.input.valid_samples >= BRIDGE_VALID_SAMPLE_COUNT) {
                 s_bridge.status.tested = true;
@@ -323,6 +359,8 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
     if (s_bridge.command_pending) {
         bool promote = !s_bridge.command_stop && !s_bridge.command_temporary
             && handle != BLE_HS_CONN_HANDLE_NONE && !s_bridge.terminating
+            && s_bridge.status.state != BLE_BRIDGE_ERROR
+            && s_bridge.status.state != BLE_BRIDGE_STALE
             && bridge_device_equal(&s_bridge.command,
                                    &s_bridge.status.peer);
         if (promote) {
@@ -365,17 +403,35 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
     }
     if (s_bridge.desired && handle != BLE_HS_CONN_HANDLE_NONE) {
         uint32_t last = s_bridge.input.valid_samples ? s_bridge.input.last_sample_ms : s_bridge.connected_ms;
-        if (s_bridge.status.state == BLE_BRIDGE_ERROR || now - last >= BLE_BRIDGE_NO_SAMPLE_MS) {
+        if (s_bridge.status.state == BLE_BRIDGE_ERROR
+                || (int32_t)(now - last) >= (int32_t)BLE_BRIDGE_NO_SAMPLE_MS) {
             if (s_bridge.status.state != BLE_BRIDGE_ERROR) {
                 failed(BLE_HS_ETIMEOUT);
             }
             stop = !s_bridge.terminating;
             s_bridge.terminating = true;
             power_bridge_disconnect(&s_bridge.input);
-        } else if (s_bridge.phase >= PHASE_READ) {
+        } else if (s_bridge.phase >= PHASE_INFO_CHARS) {
             bridge_snapshot_t snapshot = power_bridge_snapshot(&s_bridge.input, calibration, now);
             s_bridge.status.state = snapshot.valid ? BLE_BRIDGE_VALID
                 : s_bridge.status.tested ? BLE_BRIDGE_STALE : BLE_BRIDGE_WAITING;
+        }
+        while (s_bridge.phase == PHASE_INFO_CHARS && !s_bridge.procedure_pending
+                && s_bridge.info_service_index < 2
+                && s_bridge.info_start[s_bridge.info_service_index] == 0) {
+            s_bridge.info_service_index++;
+        }
+        if (s_bridge.phase == PHASE_INFO_CHARS && s_bridge.info_service_index >= 2) {
+            s_bridge.phase = PHASE_READ;
+        }
+        while (s_bridge.phase == PHASE_READ && !s_bridge.procedure_pending
+                && s_bridge.read_index < sizeof(s_read_uuids) / sizeof(s_read_uuids[0])
+                && s_bridge.info_handles[s_bridge.read_index] == 0) {
+            s_bridge.read_index++;
+        }
+        if (s_bridge.phase == PHASE_READ
+                && s_bridge.read_index >= sizeof(s_read_uuids) / sizeof(s_read_uuids[0])) {
+            s_bridge.phase = PHASE_READY;
         }
         if (!s_bridge.terminating && !s_bridge.procedure_pending
                 && (int32_t)(now - s_bridge.retry_at_ms) >= 0
@@ -392,6 +448,10 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         s_bridge.generation++;
         s_bridge.service_start = s_bridge.service_end = s_bridge.measurement = 0;
         s_bridge.descriptor_end = s_bridge.cccd = s_bridge.read_index = 0;
+        memset(s_bridge.info_handles, 0, sizeof(s_bridge.info_handles));
+        memset(s_bridge.info_start, 0, sizeof(s_bridge.info_start));
+        memset(s_bridge.info_end, 0, sizeof(s_bridge.info_end));
+        s_bridge.info_service_index = 0;
         s_bridge.discovery_retries = 0;
         s_bridge.retry_at_ms = 0;
         s_bridge.phase = PHASE_NONE;
@@ -416,6 +476,32 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         }
         logged_state = action.status.state;
     }
+
+#if CONFIG_BIKEPOWER_DIAGNOSTIC_LOGS
+    static uint32_t diag_last_ms;
+    static uint32_t diag_generation;
+    static bridge_phase_t diag_phase;
+    if (action.generation != diag_generation || action.phase != diag_phase
+            || (uint32_t)(now - diag_last_ms) >= BLE_BRIDGE_DIAG_INTERVAL_MS) {
+        ESP_LOGW(TAG, "DIAG state=%d phase=%d gen=%lu handle=%u desired=%u connecting=%u terminating=%u pending=%u err=%d svc=%u-%u chr=%u cccd=%u samples=%u age=%ld",
+                 action.status.state, action.phase, (unsigned long)action.generation,
+                 action.handle, action.desired, action.connecting, action.terminating,
+                 action.procedure_pending, action.status.error, action.service_start,
+                 action.service_end, action.measurement, action.cccd,
+                 action.input.valid_samples, (long)(int32_t)(now - action.input.last_sample_ms));
+        ble_addr_t diag_peer = {.type = (uint8_t)action.status.peer.addr_type};
+        memcpy(diag_peer.val, action.status.peer.addr, sizeof(diag_peer.val));
+        struct ble_gap_conn_desc diag_conn;
+        int diag_found = ble_gap_conn_find_by_addr(&diag_peer, &diag_conn);
+        ESP_LOGW(TAG, "DIAG host_active=%d peer_found=%d peer_handle=%u master=%u",
+                 ble_gap_conn_active(), diag_found,
+                 diag_found == 0 ? diag_conn.conn_handle : BLE_HS_CONN_HANDLE_NONE,
+                 diag_found == 0 ? diag_conn.role : 255);
+        diag_last_ms = now;
+        diag_generation = action.generation;
+        diag_phase = action.phase;
+    }
+#endif
 
     if (stop) terminate(handle, connecting);
     int rc = 0;
@@ -442,7 +528,10 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
                 .min_ce_len = BLE_GAP_INITIAL_CONN_MIN_CE_LEN,
                 .max_ce_len = BLE_GAP_INITIAL_CONN_MAX_CE_LEN,
             };
-            rc = ble_gap_connect(own_type, &peer, BLE_BRIDGE_CONNECT_MS, &params, gap_cb, arg);
+            uint32_t timeout_ms = !action.status.temporary && calibration
+                && calibration->device_count == 1
+                ? BRIDGE_FAST_WINDOW_MS : BLE_BRIDGE_CONNECT_MS;
+            rc = ble_gap_connect(own_type, &peer, timeout_ms, &params, gap_cb, arg);
         }
         if (rc) {
             ESP_LOGW(TAG, "连接启动失败 rc=%d", rc);
@@ -453,7 +542,6 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
             portEXIT_CRITICAL(&s_lock);
         }
     } else if (phase != PHASE_NONE) {
-        ble_uuid16_t uuid;
         switch (phase) {
         case PHASE_SERVICE:
             rc = ble_gattc_disc_all_svcs(handle, service_cb, arg);
@@ -469,9 +557,13 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
             rc = ble_gattc_write_flat(handle, action.cccd, enable, sizeof(enable), subscribe_cb, arg);
             break;
         }
+        case PHASE_INFO_CHARS:
+            rc = ble_gattc_disc_all_chrs(handle,
+                action.info_start[action.info_service_index],
+                action.info_end[action.info_service_index], info_char_cb, arg);
+            break;
         case PHASE_READ:
-            uuid.value = s_read_uuids[action.read_index];
-            rc = ble_gattc_read_by_uuid(handle, 1, 0xffff, &uuid.u, read_cb, arg);
+            rc = ble_gattc_read(handle, action.info_handles[action.read_index], read_cb, arg);
             break;
         default:
             break;
@@ -479,6 +571,7 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         if (rc) {
             struct ble_gatt_error error = { .status = rc };
             if (phase == PHASE_READ) read_cb(handle, &error, NULL, arg);
+            else if (phase == PHASE_INFO_CHARS) info_char_cb(handle, &error, NULL, arg);
             else {
                 portENTER_CRITICAL(&s_lock);
                 failed(rc);

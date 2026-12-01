@@ -250,8 +250,34 @@ static void manual_scan_and_test_stay_simulated(void)
     assert(s_scan_start_count == scans_before_close);
 }
 
+static void single_peer_recovery_and_manual_pause(void)
+{
+    reset_fakes();
+    bridge_config_t config = three_devices();
+    config.device_count = 1;
+    bridge_runtime_init(&config, SPORT_PROFILE_CYCLING, NULL, 100);
+    assert(s_request_count == 1);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING,
+        100 + BRIDGE_FAST_WINDOW_MS);
+    assert(s_stop_count == 1 && s_request_count == 1);
+    uint32_t retry = 100 + BRIDGE_FAST_WINDOW_MS + BRIDGE_SINGLE_RETRY_INTERVAL_MS;
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, retry - 1);
+    assert(s_request_count == 1);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, retry);
+    assert(s_request_count == 2 && requested_slot(&config, 1) == 0);
+    session_valid();
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, retry + 1000);
+    assert(bridge_runtime_has_live_source());
+    assert(bridge_runtime_request(BRIDGE_RUNTIME_STOP, NULL) == ESP_OK);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, retry + 1100);
+    bridge_runtime_tick(&config, SPORT_PROFILE_CYCLING, retry + 100000);
+    assert(s_request_count == 2 && !bridge_runtime_has_live_source());
+    assert(s_scan_start_count == 0);
+}
+
 int main(void)
 {
+    single_peer_recovery_and_manual_pause();
     automatic_failover_and_background_recovery();
     manual_scan_and_test_stay_simulated();
     puts("桥接运行时：最近优先/两轮降级/轮转恢复/扫描暂停/临时测试通过");

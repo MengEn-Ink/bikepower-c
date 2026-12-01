@@ -250,6 +250,25 @@ static void runtime_cases(void)
     assert(snap.valid && snap.power_w == 0 && !snap.cadence_valid);
 }
 
+static void snapshot_clock_race_and_wrap_cases(void)
+{
+    bridge_config_t config;
+    power_bridge_config_defaults(&config);
+    power_bridge_t bridge;
+    power_bridge_init(&bridge);
+    cps_input_t sample = {.power_w = 200, .has_crank = true,
+        .crank_revolutions = 10, .crank_event_time_1024 = 100};
+    power_bridge_receive(&bridge, &sample, UINT32_MAX - 1000);
+    sample.crank_revolutions++;
+    sample.crank_event_time_1024 += 1024;
+    power_bridge_receive(&bridge, &sample, 1);
+    bridge_snapshot_t snap = power_bridge_snapshot(&bridge, &config, 0);
+    assert(snap.valid && snap.age_ms == 0 && snap.cadence_valid);
+    snap = power_bridge_snapshot(&bridge, &config, 2);
+    assert(snap.valid && snap.age_ms == 1 && snap.cadence_valid);
+    assert(!power_bridge_snapshot(&bridge, &config, 1 + BRIDGE_STALE_MS).valid);
+}
+
 static void config_cases(void)
 {
     config_data_t c;
@@ -356,6 +375,7 @@ static void percent_upper_bound_cases(void)
 
 int main(void)
 {
+    snapshot_clock_race_and_wrap_cases();
     percent_upper_bound_cases();
     multi_device_config_cases();
     legacy_wire_migration_cases();

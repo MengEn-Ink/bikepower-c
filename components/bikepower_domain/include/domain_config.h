@@ -25,17 +25,6 @@
 #define DEFAULT_CADENCE       90
 #define DEFAULT_HEARTRATE     150
 
-// ===== 骑行模式独立速度计范围与默认值 =====
-#define CYCLING_SPEED_X100_MIN     100     // 1.00 km/h
-#define CYCLING_SPEED_X100_MAX     6000    // 60.00 km/h
-#define CYCLING_SPEED_X100_DEFAULT 4500    // 45.00 km/h
-#define CYCLING_WHEEL_DIAMETER_MM_MIN  500  // 最小轮径 (mm)
-#define CYCLING_WHEEL_DIAMETER_MM_MAX  2500 // 最大轮径 (mm)
-#define CYCLING_WHEEL_DIAMETER_MM_DEFAULT 670  // 标准公路车轮径 700c×23c (mm)
-#define CYCLING_SPEED_FLOAT_MIN   0        // 速度浮动下限 ±0.01 km/h
-#define CYCLING_SPEED_FLOAT_MAX   100      // 速度浮动上限 ±1.00 km/h
-#define CYCLING_SPEED_FLOAT_DEFAULT 5      // 默认浮动 ±0.05 km/h
-
 // ===== 跑步模式范围与默认值 =====
 #define RUN_SPEED_X100_MIN     300     // 3.00 km/h
 #define RUN_SPEED_X100_MAX     2500    // 25.00 km/h
@@ -76,6 +65,7 @@
 #define BRIDGE_WIRE_MAX_LEN            125
 #define BRIDGE_FAST_WINDOW_MS           60000u
 #define BRIDGE_BACKGROUND_INTERVAL_MS   3000u
+#define BRIDGE_SINGLE_RETRY_INTERVAL_MS 250u
 #define BRIDGE_FAST_ROUNDS              2
 
 // ===== 设备名称（BLE 广播名，可配网修改并持久化） =====

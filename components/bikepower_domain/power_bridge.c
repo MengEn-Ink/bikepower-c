@@ -266,7 +266,8 @@ bridge_snapshot_t power_bridge_snapshot(const power_bridge_t *b,
 {
     bridge_snapshot_t snap = {0};
     if (!b || !c) return snap;
-    snap.age_ms = (uint32_t)(now - b->last_sample_ms);
+    int32_t elapsed = (int32_t)(now - b->last_sample_ms);
+    snap.age_ms = elapsed > 0 ? (uint32_t)elapsed : 0;
     snap.valid = b->valid_samples >= BRIDGE_VALID_SAMPLE_COUNT && snap.age_ms < BRIDGE_STALE_MS;
     if (!snap.valid) return snap;
     snap.raw_power_w = b->input.power_w;
@@ -274,7 +275,8 @@ bridge_snapshot_t power_bridge_snapshot(const power_bridge_t *b,
     snap.has_crank = b->input.has_crank;
     snap.crank_revolutions = b->input.crank_revolutions;
     snap.crank_event_time_1024 = b->input.crank_event_time_1024;
-    snap.cadence_valid = b->cadence_valid && (uint32_t)(now - b->last_crank_ms) < BRIDGE_STALE_MS;
+    snap.cadence_valid = b->cadence_valid
+        && (int32_t)(now - b->last_crank_ms) < (int32_t)BRIDGE_STALE_MS;
     snap.cadence_half_rpm = snap.cadence_valid ? b->cadence_half_rpm : 0;
     return snap;
 }

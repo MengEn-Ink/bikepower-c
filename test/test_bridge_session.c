@@ -8,6 +8,9 @@ static uint32_t s_now;
 static int s_connects;
 static int s_terminates;
 static int s_reads;
+static bool s_info_missing;
+static bool s_info_error;
+static bool s_read_error;
 static gap_fn s_gap;
 static void *s_arg;
 static bridge_config_t s_calibration;
@@ -52,9 +55,12 @@ int ble_gap_connect(uint8_t type, const ble_addr_t *peer, int timeout,
                     void *params, gap_fn callback, void *arg)
 {
     (void)type;
-    (void)peer;
-    (void)timeout;
-    (void)params;
+    assert(peer->type == s_bridge.status.peer.addr_type);
+    assert(memcmp(peer->val, s_bridge.status.peer.addr, sizeof(peer->val)) == 0);
+    assert(timeout == (s_calibration.device_count == 1 && !s_bridge.status.temporary
+        ? (int)BRIDGE_FAST_WINDOW_MS : (int)BLE_BRIDGE_CONNECT_MS));
+    const struct ble_gap_conn_params *connection = params;
+    assert(connection->scan_itvl == connection->scan_window);
     s_connects++;
     s_gap = callback;
     s_arg = arg;
@@ -69,10 +75,12 @@ int ble_gattc_disc_all_svcs(uint16_t handle, service_fn cb, void *arg)
 {
     struct ble_gatt_svc gap = {1, 5, {{16}}};
     struct ble_gatt_svc cps = {10, 20, {{16}}};
+    struct ble_gatt_svc dis = {30, 50, {{16}}};
     struct ble_gatt_error ok = {0};
     struct ble_gatt_error done = {BLE_HS_EDONE};
     ((ble_uuid16_t *)&gap.uuid)->value = 0x1800;
     ((ble_uuid16_t *)&cps.uuid)->value = 0x1818;
+    ((ble_uuid16_t *)&dis.uuid)->value = 0x180a;
     s_discovery_calls++;
     cb(handle, &ok, &gap, arg);
     if (s_discovery_calls <= s_discovery_miss) {
@@ -80,6 +88,7 @@ int ble_gattc_disc_all_svcs(uint16_t handle, service_fn cb, void *arg)
         return 0;
     }
     cb(handle, &ok, &cps, arg);
+    cb(handle, &ok, &dis, arg);
     cb(handle, &done, NULL, arg);
     return 0;
 }
@@ -87,6 +96,22 @@ int ble_gattc_disc_all_svcs(uint16_t handle, service_fn cb, void *arg)
 int ble_gattc_disc_all_chrs(uint16_t handle, uint16_t first, uint16_t last,
                             char_fn cb, void *arg)
 {
+    if ((first == 1 && last == 5) || (first == 30 && last == 50)) {
+        static const uint16_t handles[] = {3, 32, 34, 36, 38, 40, 42};
+        struct ble_gatt_error ok = {0}, done = {BLE_HS_EDONE};
+        if (s_info_error) {
+            struct ble_gatt_error error = {BLE_HS_ENOENT};
+            cb(handle, &error, NULL, arg);
+            return 0;
+        }
+        for (size_t i = first == 1 ? 0 : 1; !s_info_missing && i < (first == 1 ? 1 : sizeof(handles) / sizeof(handles[0])); ++i) {
+            struct ble_gatt_chr info = {.def_handle = handles[i] - 1,
+                .val_handle = handles[i], .uuid.u16 = BLE_UUID16_INIT(s_read_uuids[i])};
+            cb(handle, &ok, &info, arg);
+        }
+        cb(handle, &done, NULL, arg);
+        return 0;
+    }
     assert(first == 10 && last == 20);
     struct ble_gatt_chr chr = {
         .def_handle = 11,
@@ -128,18 +153,20 @@ int ble_gattc_write_flat(uint16_t handle, uint16_t attr, const void *data,
 int ble_gattc_read_by_uuid(uint16_t handle, uint16_t first, uint16_t last,
                            const ble_uuid_t *uuid, attr_fn cb, void *arg)
 {
-    (void)first;
-    (void)last;
-    assert(ble_uuid_u16(uuid) == s_read_uuids[s_reads % 7]);
+    (void)handle; (void)first; (void)last; (void)uuid; (void)cb; (void)arg;
+    return 0;
+}
+
+int ble_gattc_read(uint16_t handle, uint16_t attr_handle, attr_fn cb, void *arg)
+{
+    static const uint16_t handles[] = {3, 32, 34, 36, 38, 40, 42};
+    assert(attr_handle == handles[s_reads % 7]);
     s_reads++;
     struct os_mbuf om = {.data = "Meter", .length = 5};
     struct ble_gatt_attr attr = {&om};
-    struct ble_gatt_error ok = {0};
-    struct ble_gatt_error done = {BLE_HS_EDONE};
+    struct ble_gatt_error ok = {s_read_error ? BLE_HS_ENOENT : 0};
     uint8_t index = s_bridge.read_index;
     cb(handle, &ok, &attr, arg);
-    assert(s_bridge.read_index == index);
-    cb(handle, &done, NULL, arg);
     assert(s_bridge.read_index == index + 1);
     return 0;
 }
@@ -150,6 +177,9 @@ static void reset_session(uint8_t tail)
     s_connects = 0;
     s_terminates = 0;
     s_reads = 0;
+    s_info_missing = false;
+    s_info_error = false;
+    s_read_error = false;
     s_discovery_miss = 0;
     s_discovery_calls = 0;
     s_gap = NULL;
@@ -177,7 +207,7 @@ static void connected(void)
         .connect = {.status = 0, .conn_handle = 7},
     };
     s_gap(&event, s_arg);
-    for (int i = 0; i < 11; i++) tick(s_now + 1);
+    for (int i = 0; i < 13; i++) tick(s_now + 1);
     assert(s_bridge.phase == PHASE_READY && s_reads % 7 == 0);
 }
 
@@ -363,8 +393,106 @@ static void generation_and_promotion_are_isolated(void)
     assert(s_connects == connects_before);
 }
 
+static void single_saved_peer_keeps_connect_window_open(void)
+{
+    reset_session(0x4a);
+    s_calibration.source = BRIDGE_SOURCE_REAL;
+    s_calibration.device_count = 1;
+    s_calibration.devices[0] = s_peer;
+    assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+    tick(100);
+    tick(100 + BLE_BRIDGE_CONNECT_MS);
+    assert(s_connects == 1 && s_bridge.connecting);
+    tick(100 + BRIDGE_FAST_WINDOW_MS - 1);
+    assert(s_connects == 1 && s_bridge.connecting);
+    connected();
+    notification(s_now + 1, 0);
+    notification(s_now + 1000, 0);
+    tick(s_now);
+    assert(ble_power_bridge_status(&s_calibration, s_now).sample.valid);
+}
+
+static void failed_same_peer_request_reconnects(void)
+{
+    reset_session(0x45);
+    assert(ble_power_bridge_request(&s_peer, true) == ESP_OK);
+    tick(100);
+    connected();
+    failed(BLE_HS_ETIMEOUT);
+    assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+    tick(200);
+    assert(s_terminates == 1 && !s_bridge.status.connected);
+    tick(201);
+    assert(s_connects == 2 && s_bridge.connecting);
+}
+
+static void clock_sample_ahead_of_tick_does_not_expire(void)
+{
+    reset_session(0x46);
+    assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+    tick(100);
+    s_now = 101;
+    established();
+    tick(100);
+    assert(s_terminates == 0 && s_bridge.status.connected);
+    connected();
+    notification(1000, 250);
+    notification(2001, 250);
+    tick(2000);
+    assert(s_terminates == 0 && s_bridge.status.connected);
+    assert(ble_power_bridge_status(&s_calibration, 2000).sample.valid);
+}
+
+static void optional_identity_errors_do_not_break_power(void)
+{
+    for (int variant = 0; variant < 3; ++variant) {
+        reset_session(0x47);
+        s_info_missing = variant == 0;
+        s_info_error = variant == 1;
+        s_read_error = variant == 2;
+        assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+        tick(100);
+        established();
+        for (int i = 0; i < 20; ++i) tick(s_now + 1);
+        assert(s_bridge.phase == PHASE_READY && !s_bridge.procedure_pending);
+        assert(s_terminates == 0 && s_bridge.status.connected);
+        assert(s_reads == (variant == 2 ? 7 : 0));
+        notification(1000, 250);
+        notification(2000, 250);
+        tick(2000);
+        assert(ble_power_bridge_status(&s_calibration, 2000).sample.valid);
+    }
+}
+
+static void disconnect_before_connect_callback_is_terminal(void)
+{
+    reset_session(0x48);
+    assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+    tick(100);
+    struct ble_gap_event event = {.type = BLE_GAP_EVENT_DISCONNECT,
+        .disconnect = {.reason = 534, .conn = {.conn_handle = 2,
+            .role = BLE_GAP_ROLE_MASTER,
+            .peer_id_addr = {.type = 0}}}};
+    memcpy(event.disconnect.conn.peer_id_addr.val, s_peer.addr, sizeof(s_peer.addr));
+    event.disconnect.conn.peer_id_addr.val[5]++;
+    gap_cb(&event, s_arg);
+    assert(s_bridge.connecting);
+    event.disconnect.conn.peer_id_addr.val[5]--;
+    gap_cb(&event, s_arg);
+    assert(!s_bridge.connecting && !s_bridge.desired);
+    assert(s_bridge.status.state == BLE_BRIDGE_ERROR);
+    assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+    tick(101);
+    assert(s_connects == 2 && s_bridge.connecting);
+}
+
 int main(void)
 {
+    disconnect_before_connect_callback_is_terminal();
+    optional_identity_errors_do_not_break_power();
+    clock_sample_ahead_of_tick_does_not_expire();
+    failed_same_peer_request_reconnects();
+    single_saved_peer_keeps_connect_window_open();
     connect_failure_is_terminal();
     samples_expire_without_internal_retry();
     temporary_session_stops_after_thirty_seconds();

@@ -74,7 +74,8 @@ static bridge_failover_action_t enter_fallback(bridge_failover_t *runtime,
     runtime->state = BRIDGE_FAILOVER_FALLBACK_SIMULATION;
     runtime->active_slot = -1;
     runtime->probe_cursor = 0;
-    runtime->next_probe_ms = now + BRIDGE_BACKGROUND_INTERVAL_MS;
+    runtime->next_probe_ms = now + (runtime->order_count == 1
+        ? BRIDGE_SINGLE_RETRY_INTERVAL_MS : BRIDGE_BACKGROUND_INTERVAL_MS);
     return action;
 }
 

@@ -20,8 +20,8 @@ typedef int portMUX_TYPE;
 #define BLE_HS_ENOTCONN 3
 #define BLE_HS_ETIMEOUT 4
 #define BLE_ERR_REM_USER_CONN_TERM 19
-#define ESP_LOGI(...) ((void)0)
-#define ESP_LOGW(...) ((void)0)
+#define ESP_LOGI(tag, ...) ((void)(tag))
+#define ESP_LOGW(tag, ...) ((void)(tag))
 #define BLE_GATT_CHR_PROP_NOTIFY 16
 #define BLE_GAP_EVENT_CONNECT 1
 #define BLE_GAP_EVENT_DISCONNECT 2
@@ -54,10 +54,12 @@ struct ble_gatt_svc { uint16_t start_handle; uint16_t end_handle; ble_uuid_any_t
 struct ble_gatt_chr { uint16_t def_handle; uint16_t val_handle; uint8_t properties; ble_uuid_any_t uuid; };
 struct ble_gatt_dsc { uint16_t handle; ble_uuid_any_t uuid; };
 struct ble_gatt_attr { struct os_mbuf *om; };
+struct ble_gap_conn_desc { uint16_t conn_handle; uint8_t role; ble_addr_t peer_id_addr; ble_addr_t peer_ota_addr; };
+#define BLE_GAP_ROLE_MASTER 0
 struct ble_gap_event {
     int type;
     struct { int status; uint16_t conn_handle; } connect;
-    struct { int reason; struct { uint16_t conn_handle; } conn; } disconnect;
+    struct { int reason; struct ble_gap_conn_desc conn; } disconnect;
     struct { uint16_t conn_handle; uint16_t attr_handle; struct os_mbuf *om; } notify_rx;
     struct ble_gap_disc_desc {
         ble_addr_t addr;
@@ -104,6 +106,7 @@ int ble_gattc_disc_all_svcs(uint16_t handle, service_fn callback, void *arg);
 int ble_gattc_disc_all_chrs(uint16_t handle, uint16_t first, uint16_t last, char_fn callback, void *arg);
 int ble_gattc_disc_all_dscs(uint16_t handle, uint16_t first, uint16_t last, desc_fn callback, void *arg);
 int ble_gattc_write_flat(uint16_t handle, uint16_t attr, const void *data, int length, attr_fn callback, void *arg);
+int ble_gattc_read(uint16_t handle, uint16_t attr, attr_fn callback, void *arg);
 int ble_gattc_read_by_uuid(uint16_t handle, uint16_t first, uint16_t last, const ble_uuid_t *uuid, attr_fn callback, void *arg);
 int ble_hs_adv_parse_fields(struct ble_hs_adv_fields *fields, const uint8_t *data, uint8_t length);
 int ble_gap_disc(uint8_t type, int32_t duration, const struct ble_gap_disc_params *params, gap_fn callback, void *arg);

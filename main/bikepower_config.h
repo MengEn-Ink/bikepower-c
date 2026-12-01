@@ -80,6 +80,7 @@ typedef enum {
 #define RMT_TX_QUEUE_DEPTH   1       // RMT发送队列深度
 
 // ===== BLE GATT 服务 UUID（16-bit） =====
+#define GAP_SERVICE_UUID           0x1800
 #define POWER_SERVICE_UUID         0x1818
 #define HR_SERVICE_UUID            0x180D
 #define CSC_SERVICE_UUID           0x1816
@@ -201,9 +202,6 @@ typedef enum {
 #define NVS_KEY_RUN_PACE_LO    "rplo"
 #define NVS_KEY_RUN_PACE_HI    "rphi"
 #define NVS_KEY_RUN_CUSTOM_NAME "rcname"
-#define NVS_KEY_CYCLING_SPEED  "cspeed"
-#define NVS_KEY_CYCLING_WHEEL  "cwheel"
-#define NVS_KEY_CYCLING_SPEED_FLOAT "cspeedf"
 #define NVS_KEY_LED_SILENT     "ledsil"
 #define NVS_KEY_LED_WAIT_MODE  "ledwm"
 #define NVS_KEY_LED_WAIT_COLOR "ledwc"
@@ -241,6 +239,7 @@ typedef enum {
 #define BLE_BRIDGE_DISCOVERY_RETRIES  4    // 同一条连接上发现服务失败后的原地重试次数，避免断开重连
 #define BLE_BRIDGE_DISCOVERY_RETRY_MS 200  // 原地重试间隔
 #define BLE_BRIDGE_CPS_INPUT_MAX     64
+#define BLE_BRIDGE_DIAG_INTERVAL_MS 1000u
 #define BLE_SCAN_READ_TIMEOUT_MS     10000  // 连接外部设备读取 DIS 的最长等待时间
 #define DEVICE_ANALYSIS_SAMPLE_MS    9000   // 外部运动设备短时连接采样窗口
 // 主广播预算：flags(3) + 部分 UUID 列表(8) + FTMS Service Data(7) + 名字头(2)。
@@ -274,7 +273,11 @@ typedef enum {
 #define FTMS_STATUS_STARTED_RESUMED_BY_USER  0x04
 
 // ===== 应用事件队列 =====
-#define APP_EVENT_QUEUE_LEN          16     // app_main 事件队列深度
+#define APP_EVENT_QUEUE_LEN          16
+#define BUTTON_EVENT_QUEUE_LEN        8
+#define BUTTON_EDGE_RESERVE           2
+#define BUTTON_IDLE_POLL_MS        1000
+#define BUTTON_HEALTH_TIMEOUT_MS   3000
 #define MAIN_HEARTBEAT_INTERVAL_TICKS 200   // 主循环心跳日志间隔：200*50ms=10s
 
 // ===== FreeRTOS 任务配置（栈大小/优先级） =====
@@ -317,7 +320,9 @@ typedef enum {
 #define WIFI_PORTAL_REBOOT_DELAY_SEC  5         // 保存并关闭 WiFi 前的收尾等待时间（历史命名保留）
 #define WIFI_MAX_STA_CONN      2        // SoftAP最大连接客户端数
 #define HTTP_MAX_BODY_LEN      4096     // HTTP请求体最大长度（字节）
-#define HTTP_RECV_TIMEOUT_RETRIES 3     // httpd_req_recv 超时有限重试次数
+#define HTTP_RECV_TIMEOUT_RETRIES 3
+#define HTTP_SOCKET_TIMEOUT_SEC  1
+#define HTTP_BODY_TIMEOUT_MS     5000
 #define HTTP_MAX_URI_HANDLERS  30       // HTTP服务器最大URI路由数（含 Captive Portal 探测端点 + 配置接口）
 #define HTTP_MAX_OPEN_SOCKETS  7        // HTTP服务器最大并发 socket 数
 
@@ -332,7 +337,9 @@ typedef enum {
 #define DNS_PACKET_MAX_LEN     512      // DNS over UDP 标准报文上限
 #define DNS_ANSWER_TTL_SEC     10       // 短 TTL，退出配网后客户端可尽快恢复正常解析
 #define DNS_STOP_POLL_MS       10       // 停止 DNS 任务时的轮询间隔
-#define DNS_STOP_MAX_POLLS     20       // 最多等待 200ms 让 DNS 任务自行退出
+#define DNS_STOP_MAX_POLLS     20
+#define DNS_RECV_TIMEOUT_MS    100
+#define DNS_RECV_RETRY_MS       100
 
 // ===== 射频软切换（radio_ctrl，毫秒） =====
 #define RADIO_BLE_RELEASE_WAIT_MS  200   // 停 BLE 后留给控制器释放射频的时间
@@ -359,9 +366,9 @@ typedef enum {
 #define DEVICE_SERIAL_PREFIX "BP-"
 #define DEVICE_SERIAL_MAC_LEN 6
 #define DEVICE_SERIAL_FORMAT DEVICE_SERIAL_PREFIX "%02X%02X%02X%02X%02X%02X"
-#define FIRMWARE_VERSION     "4.4.2"
+#define FIRMWARE_VERSION     "4.5.0"
 #define FIRMWARE_STABLE_VERSION "4.0.0"
-#define FIRMWARE_FIX_VERSION    "4.4.2"
+#define FIRMWARE_FIX_VERSION    "4.5.0"
 
 #ifndef BIKEPOWER_GIT_SHA
 #define BIKEPOWER_GIT_SHA "nogit"
@@ -373,6 +380,7 @@ typedef enum {
 
 // ===== 看门狗 =====
 #define WDT_TIMEOUT_MS       5000
+#define LIFECYCLE_TIMEOUT_MS 15000
 
 // ===== 低内存监控（无 GC，80KB 健康线 + 20KB 严重告警） =====
 #define HEAP_WARN_BYTES      81920
