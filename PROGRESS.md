@@ -1,9 +1,17 @@
 # BikePower C — 项目进度
 
 > 当前行为：[技术参考](docs/dev/01-technical-reference.md)；早期重写背景见 [归档](docs/archive/01-cidf-nimble-rewrite.md)
-> 当前固件版本：v4.5.0（源码候选，未正式发布；上一正式版 `v4.4.2`（tag `9ada47c`，P0 5/5 PASS、P1 十项 NOT_RUN）；C + ESP-IDF v5.5.4 + NimBLE，ESP32-C3）
+> 当前固件版本：v4.5.0（已发布，tag `v4.5.0`，2026-12-01，P0 5/5 PASS、P1 十项 NOT_RUN；上一正式版 `v4.4.2`（tag `9ada47c`）；C + ESP-IDF v5.5.4 + NimBLE，ESP32-C3）
 > 主仓库：[github.com/MengEn-Ink/bikepower-c](https://github.com/MengEn-Ink/bikepower-c)
 > 发布与部署：GitHub Release + GitHub Actions + GitHub Pages（唯一链路）
+
+## v4.5.0 正式发布（2026-12-01）
+
+- 内容：桥接复位三处竞态修复、独立速度计删除、配网页信息收敛与配网调功按钮、编译日期 `yyyy-MM-dd`、WiFi/BLE 监督与按钮/DNS/HTTP 恢复。
+- 实板 P0 5/5 PASS：ROM 启动、配置读写 E2E、模拟 FTMS 骑行、3 轮含 2 次复位重连、321.8 秒/10 轮耐久；用户确认上游断电恢复与配网短按减/长按加。
+- 主机：领域 6250/0、配置 302/0、10 分钟核心流程 47 循环、Badcase 0；20 个浏览器脚本全通过。
+- 发行：`build/release/4.5.0/`，merged SHA256 `25daa0e482b8529047567adcc4f1a152446c5f258f6bc96a2ae2e523d466c659`；Release https://github.com/MengEn-Ink/bikepower-c/releases/tag/v4.5.0 。
+- P1 门户 HTTP、LED、跑步、手机 Captive、Zwift、多客户端满容量仍 NOT_RUN；旧失败证据保留。
 
 ## 桥接复位全零三处修复与最新候选验收（2026-11-30）
 
