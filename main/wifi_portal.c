@@ -164,8 +164,11 @@ static cJSON *receive_object(httpd_req_t *req)
     if (!text) return NULL;
     size_t used = 0;
     unsigned retries = 0;
+    int64_t deadline = esp_timer_get_time() + (int64_t)HTTP_BODY_TIMEOUT_MS * 1000;
     while (used < req->content_len) {
+        if (esp_timer_get_time() >= deadline || portal_closing()) { free(text); return NULL; }
         int n = httpd_req_recv(req, text + used, req->content_len - used);
+        if (esp_timer_get_time() >= deadline || portal_closing()) { free(text); return NULL; }
         if (n == HTTPD_SOCK_ERR_TIMEOUT && retries++ < HTTP_RECV_TIMEOUT_RETRIES) continue;
         if (n <= 0) { free(text); return NULL; }
         used += n;
@@ -400,7 +403,6 @@ static esp_err_t h_api_runtime(httpd_req_t *req)
     cJSON_AddNumberToObject(object, "power", output.power);
     cJSON_AddNumberToObject(object, "cadence", output.cadence);
     cJSON_AddNumberToObject(object, "heartrate", output.heartrate);
-    cJSON_AddNumberToObject(object, "cycling_speed_x100", config.cycling_speed_x100);
     cJSON_AddNumberToObject(object, "run_speed_x100", running.speed_x100_kmh);
     cJSON_AddNumberToObject(object, "run_distance_m", running.total_distance_m);
     cJSON_AddNumberToObject(object, "run_elapsed_sec", running.elapsed_time_s);
@@ -656,6 +658,8 @@ esp_err_t wifi_portal_start(power_engine_t *engine)
     config.stack_size = TASK_STACK_HTTPD;
     config.max_open_sockets = HTTP_MAX_OPEN_SOCKETS;
     config.keep_alive_enable = false;
+    config.recv_wait_timeout = HTTP_SOCKET_TIMEOUT_SEC;
+    config.send_wait_timeout = HTTP_SOCKET_TIMEOUT_SEC;
     esp_err_t result = httpd_start(&s_httpd, &config);
     if (result != ESP_OK) { portal_done(); return result; }
     httpd_uri_t routes[] = {

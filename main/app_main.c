@@ -4,7 +4,7 @@
  *
  * 任务结构：
  *   nimble_host   NimBLE 协议栈（ble_bikepower 内部启动）
- *   button_task   GPIO 中断按钮 -> app_queue
+ *   button_task   GPIO 中断按钮 -> 独立静态按钮队列
  *   led_task      LED 状态指示
  *   app_main_task 本函数主循环：50ms 节拍生成快照 + 消费事件队列 + 喂看门狗
  */
@@ -526,9 +526,19 @@ void app_main(void)
     app_evt_t e;
 
     while (1) {
+        app_state_tick();
+        if (button_take_overflow()) app_state_cancel_button();
+        button_input_t button_input;
+        for (unsigned i = 0; i < BUTTON_EVENT_QUEUE_LEN && button_poll(&button_input); i++) {
+            app_state_handle_button(&button_input.event, button_input.timestamp_ms, button_input.press_id);
+        }
         // 消费按钮/事件队列（非阻塞批量）
         while (xQueueReceive(s_app_queue, &e, 0) == pdTRUE) {
             app_state_handle_event(&e);
+        }
+        if (!button_is_healthy((uint32_t)(esp_timer_get_time() / 1000))) {
+            ESP_LOGE(TAG, "按钮任务无健康更新，复位恢复");
+            esp_restart();
         }
         // 队列满时的 WiFi 完成保底必须在任何 BLE-not-ready continue 之前消费，
         // 否则独占降级路径停掉 BLE 后会同时阻断 WiFi 资源回收。
@@ -686,8 +696,7 @@ void app_main(void)
             ble_bikepower_set_bridge_data(&sample, (uint8_t)s.heartrate);
         } else {
             s = power_engine_snapshot(&s_engine);
-            ble_bikepower_set_data((uint16_t)s.power, (uint8_t)s.heartrate, (uint16_t)s.cadence,
-            (uint16_t)power_engine_cycling_speed_value(&s_engine), (uint16_t)s_engine.cycling_wheel_diameter_mm);
+            ble_bikepower_set_data((uint16_t)s.power, (uint8_t)s.heartrate, (uint16_t)s.cadence);
         }
 
         wifi_portal_sync(&s_engine);

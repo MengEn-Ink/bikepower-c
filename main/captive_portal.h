@@ -16,6 +16,7 @@
  */
 #pragma once
 
+#include <stdbool.h>
 #include "esp_err.h"
 #include "esp_http_server.h"
 
@@ -31,12 +32,12 @@ esp_err_t captive_portal_start_dns(void);
 
 /**
  * 停止 DNS 劫持服务器。
- * 关闭 socket 并删除 DNS 任务，释放资源。
+ * 请求任务停止，由任务关闭自己的socket并自删；调用者有界等待结果。
  * 无参数。
- * 返回值：无。
+ * 返回值：true表示已释放，false表示旧任务未退出，禁止继续释放网络资源。
  * 特殊行为：可重复调用（幂等）；与 captive_portal_start_dns 配对使用。
  */
-void captive_portal_stop_dns(void);
+bool captive_portal_stop_dns(void);
 
 /**
  * Captive Portal 探测端点统一 HTTP handler。

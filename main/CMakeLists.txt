@@ -17,6 +17,7 @@ idf_component_register(
          "persistent_store.c"
          "device_identity_store.c"
          "radio_ctrl.c"
+         "recovery_guard.c"
          "wifi_portal.c"
          "captive_portal.c"
     INCLUDE_DIRS "."
@@ -91,6 +92,6 @@ endif()
 target_compile_definitions(${COMPONENT_LIB} PRIVATE BIKEPOWER_GIT_SHA="${BIKEPOWER_GIT_SHA}")
 message(STATUS "BIKEPOWER_GIT_SHA=${BIKEPOWER_GIT_SHA}")
 
-string(TIMESTAMP BIKEPOWER_BUILD_TIME "%Y-%m-%d %H:%M:%S %Z")
+string(TIMESTAMP BIKEPOWER_BUILD_TIME "%Y-%m-%d")
 target_compile_definitions(${COMPONENT_LIB} PRIVATE BIKEPOWER_BUILD_TIME="${BIKEPOWER_BUILD_TIME}")
 message(STATUS "BIKEPOWER_BUILD_TIME=${BIKEPOWER_BUILD_TIME}")

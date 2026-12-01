@@ -4,11 +4,12 @@
  * 均为内部上拉，按下为低电平。
  *
  * ISR 仅释放信号量唤醒 button_task（中断上下文禁止调用 BLE/日志/队列阻塞 API）。
- * button_task 负责去抖、按住计时、长按自动重复，并向 app_queue 投递语义事件：
+ * button_task 负责去抖、按住计时、长按自动重复，并向独立静态队列投递语义事件：
  *   BTN_DOWN            按下确认
  *   BTN_REPEAT(dur_ms)  按住超过短按阈值后，每 BTN_AUTO_REPEAT_MS 一次
  *   BTN_UP(dur_ms)      释放，附带本次按住总时长
  */
+#include <stdatomic.h>
 #include "button.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -22,7 +23,12 @@
 
 static const char *TAG = "BTN";
 
-static QueueHandle_t s_app_queue;
+static QueueHandle_t s_button_queue;
+static StaticQueue_t s_queue_buffer;
+static uint8_t s_queue_storage[BUTTON_EVENT_QUEUE_LEN * sizeof(button_input_t)];
+static atomic_bool s_overflow;
+static atomic_uint_least32_t s_heartbeat;
+static uint32_t s_press_id;
 static SemaphoreHandle_t s_wake;
 static int s_btn_pin;
 
@@ -66,8 +72,8 @@ static uint32_t now_ms(void)
 }
 
 /**
- * 向应用队列投递一个按钮事件。
- * 把事件类型和附带数据封装为 app_evt_t 后以非阻塞方式发送到主循环。
+ * 向独立按钮队列投递事件，携带发生时间与按压代次。
+ * REPEAT预留DOWN/UP槽位；关键边沿溢出后由主任务取消不完整按压。
  * type：事件类型。
  * data：附加数据，通常为按住时长。
  * 返回值：无。
@@ -75,21 +81,35 @@ static uint32_t now_ms(void)
  */
 static void post(app_evt_type_t type, int32_t data)
 {
-    app_evt_t e = { .type = type, .data = data };
-    // 队列满时丢弃事件（保持按钮任务无阻塞），但记录告警留痕：
-    // 丢失 BTN_DOWN 会导致 UP/REPEAT 与 DOWN 不配对，状态机回滚目标错乱，需可追查。
-    if (xQueueSend(s_app_queue, &e, 0) != pdTRUE) {
-        ESP_LOGW(TAG, "事件队列满，丢弃按钮事件 type=%d data=%ld", (int)type, (long)data);
-    } else {
-        // 诊断日志：确认 ISR→button_task→app_queue 链路通畅。
-        // BTN_REPEAT 高频路径降级为 DEBUG，避免长按期间日志刷屏。
-        // 看不到本日志说明 ISR 未触发或 button_task 未被唤醒（硬件接线/引脚配置问题）。
-        if (type == APP_EVT_BTN_REPEAT) {
-            ESP_LOGD(TAG, "事件 type=%d data=%ld", (int)type, (long)data);
-        } else {
-            ESP_LOGI(TAG, "事件 type=%d data=%ld", (int)type, (long)data);
-        }
+    button_input_t input = {
+        .event = {.type = type, .data = data},
+        .timestamp_ms = now_ms(),
+        .press_id = s_press_id,
+    };
+    if (type == APP_EVT_BTN_REPEAT
+        && uxQueueSpacesAvailable(s_button_queue) <= BUTTON_EDGE_RESERVE) return;
+    if (xQueueSend(s_button_queue, &input, 0) != pdTRUE) {
+        atomic_store(&s_overflow, true);
+        ESP_LOGW(TAG, "按钮队列满，等待主任务重新同步按压");
     }
+}
+
+bool button_poll(button_input_t *input)
+{
+    return input && s_button_queue && xQueueReceive(s_button_queue, input, 0) == pdTRUE;
+}
+
+bool button_take_overflow(void)
+{
+    bool overflow = atomic_exchange(&s_overflow, false);
+    if (overflow && s_button_queue) xQueueReset(s_button_queue);
+    return overflow;
+}
+
+bool button_is_healthy(uint32_t now)
+{
+    int32_t elapsed = (int32_t)(now - atomic_load(&s_heartbeat));
+    return elapsed < BUTTON_HEALTH_TIMEOUT_MS;
 }
 
 /**
@@ -97,24 +117,27 @@ static void post(app_evt_type_t type, int32_t data)
  * 负责等待中断唤醒、完成去抖、统计按住时长并产生 DOWN/REPEAT/UP 事件。
  * arg：未使用的任务参数。
  * 返回值：无，本任务不返回。
- * 特殊行为：空闲时阻塞等待信号量，避免轮询浪费 CPU。
+ * 特殊行为：空闲最多等待一秒，周期健康更新并复核GPIO。
  */
 static void button_task(void *arg)
 {
     (void)arg;
     while (1) {
-        // 空闲：等待中断唤醒
-        xSemaphoreTake(s_wake, portMAX_DELAY);
+        atomic_store(&s_heartbeat, now_ms());
+        if (!btn_pressed()
+            && xSemaphoreTake(s_wake, pdMS_TO_TICKS(BUTTON_IDLE_POLL_MS)) != pdTRUE) continue;
 
         vTaskDelay(pdMS_TO_TICKS(BTN_DEBOUNCE_MS));
         if (!btn_pressed()) continue;       // 抖动/误触，回到空闲
 
         uint32_t press_start = now_ms();
+        if (++s_press_id == 0) ++s_press_id;
         post(APP_EVT_BTN_DOWN, 0);
         uint32_t last_repeat = press_start;
 
         // 按住：轮询直到释放
         while (btn_pressed()) {
+            atomic_store(&s_heartbeat, now_ms());
             uint32_t held = now_ms() - press_start;
             if (held >= SHORT_PRESS_MS &&
                 (now_ms() - last_repeat) >= BTN_AUTO_REPEAT_MS) {
@@ -133,8 +156,6 @@ static void button_task(void *arg)
 
         uint32_t held = now_ms() - press_start;
         post(APP_EVT_BTN_UP, (int32_t)held);
-        // 清掉释放沿产生的多余唤醒
-        xSemaphoreTake(s_wake, 0);
     }
 }
 
@@ -147,7 +168,12 @@ static void button_task(void *arg)
  */
 esp_err_t button_init(QueueHandle_t app_queue)
 {
-    s_app_queue = app_queue;
+    (void)app_queue;
+    s_button_queue = xQueueCreateStatic(BUTTON_EVENT_QUEUE_LEN, sizeof(button_input_t),
+                                       s_queue_storage, &s_queue_buffer);
+    if (!s_button_queue) return ESP_ERR_NO_MEM;
+    atomic_store(&s_heartbeat, now_ms());
+    atomic_store(&s_overflow, false);
     s_btn_pin = board_btn_pin();
 
     s_wake = xSemaphoreCreateBinary();

@@ -6,6 +6,7 @@
  * 失败兜底：仅在 WiFi 资源彻底无法初始化时降级为旧独占方案（停 BLE + esp_restart）。
  */
 #include "radio_ctrl.h"
+#include "recovery_guard.h"
 #include "wifi_portal.h"
 #include "captive_portal.h"
 #include "ble_bikepower.h"
@@ -267,11 +268,16 @@ bool radio_ctrl_ble_suspended(void)
  * 失败兜底：仅当 WiFi 资源彻底无法初始化时降级为旧独占方案（停 BLE + esp_restart）。
  * engine：供配网门户读写配置的功率引擎实例。
  * 返回值：无。
- * 特殊行为：本函数在已订阅 TWDT 的 app_main 任务上同步执行，WiFi/netif 初始化为长阻塞步骤，
- *           逐段喂狗避免累计耗时超过 WDT_TIMEOUT_MS 触发误复位。
+ * 特殊行为：在应用主任务同步执行，生命周期监督限制总耗时；超时复位恢复。
+ *           正常路径BLE保持在线，不因正常配网启停复位。
  */
 void radio_ctrl_enter_wifi(power_engine_t *engine)
 {
+    if (!recovery_guard_begin("WiFi启动")) {
+        ESP_LOGE(TAG, "无法启动生命周期监督，复位恢复");
+        esp_restart();
+        return;
+    }
     ESP_LOGI(TAG, "进入 WiFi 配网（共存模式）：BLE 保持在线");
 
     esp_err_t ret = radio_ctrl_start_wifi_ap();
@@ -308,11 +314,16 @@ void radio_ctrl_enter_wifi(power_engine_t *engine)
     esp_task_wdt_reset();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "HTTP 配网门户启动失败 ret=%d，关闭 WiFi 回到 BLE", ret);
-        captive_portal_stop_dns();
+        if (!captive_portal_stop_dns()) {
+            ESP_LOGE(TAG, "DNS未退出，禁止释放网络资源，复位恢复");
+            esp_restart();
+            return;
+        }
         radio_ctrl_stop_wifi_ap();
         // wifi_portal_start 失败时已通过 portal_done 的可靠完成通道通知应用层，
         // 状态机会再次调 radio_ctrl_exit_wifi 做幂等清理并恢复应有状态。
     }
+    recovery_guard_end();
 }
 
 /**
@@ -324,9 +335,19 @@ void radio_ctrl_enter_wifi(power_engine_t *engine)
  */
 void radio_ctrl_exit_wifi(void)
 {
+    if (!recovery_guard_begin("WiFi退出")) {
+        ESP_LOGE(TAG, "无法监督网络资源退出，复位恢复");
+        esp_restart();
+        return;
+    }
     ESP_LOGI(TAG, "退出 WiFi 配网：关闭 HTTP + DNS + SoftAP，射频归还 BLE");
     wifi_portal_stop();
-    captive_portal_stop_dns();
+    if (!captive_portal_stop_dns()) {
+        ESP_LOGE(TAG, "DNS未退出，禁止释放网络资源，复位恢复");
+        esp_restart();
+        return;
+    }
     radio_ctrl_stop_wifi_ap();
     s_ble_suspended = false;
+    recovery_guard_end();
 }

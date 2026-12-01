@@ -17,7 +17,8 @@
 ## 运行时约束（共存模式）
 
 - **WB-MUTEX-4**：进入配网（`radio_ctrl_enter_wifi`）时 BLE 保持在线继续通知，不停止广播、不断开现有连接、不停 NimBLE host。
-- **WB-MUTEX-5**：配网期间主循环继续生成快照推 BLE 通知，确保骑行 App 实时数据不中断。
+- **WB-MUTEX-5**：配网期间主循环继续生成快照推 BLE 通知，确保骑行 App 实时数据不中断。配网态不屏蔽既有按钮目标：模拟短按/长按、跑步配速/步频可继续；真实桥接与ERG/机器人限制保持。只忽略二次确认那次释放，不重复启动热点。
+- **WB-MUTEX-5a**：HTTP正文接收有总deadline；网络启停及BLE停用必须受生命周期监督。超时走记录并复位恢复，不强删尚持有资源的协议栈任务；正常配网退出不重启。
 - **WB-MUTEX-6**：配网结束（手动关闭或连续无操作 300s，网页用户操作通过续期接口重置；到期后留 5s 提示窗口）由 `wifi_portal` 通过 done 回调投递 `APP_EVT_WIFI_DONE`，状态机收到后调用 `radio_ctrl_exit_wifi` 关闭 HTTP + SoftAP，回到 `ST_BLE_ACTIVE`。**不重启设备**。
 - **WB-MUTEX-7**：HTTP/GATT 回调提交带 revision 的配置事务，由应用主任务统一校验、应用并落盘；回调不得直接写 NVS。主循环 50ms 更新输出快照，通知定时器每 1000ms 发送；保存成功后再发布配置 snapshot 与事务结果。
 - **WB-MUTEX-8**：唯一的 RF 开关入口是 `radio_ctrl.c`。其他模块不得直接操作 `esp_wifi_*` 与 NimBLE 启停。

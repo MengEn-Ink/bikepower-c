@@ -25,6 +25,7 @@ static unsigned s_bridge_calls;
 static bridge_runtime_snapshot_t s_bridge_snapshot;
 static int64_t s_now = 1000000;
 static bool s_expire_on_receive;
+static int64_t s_receive_delay;
 
 static void *request_malloc(size_t size)
 {
@@ -43,6 +44,7 @@ int httpd_req_recv(httpd_req_t *req, char *buffer, size_t length)
     (void)req;
     assert(!s_lock_depth);
     if (s_expire_on_receive) s_now = (int64_t)s_deadline_sec * 1000000;
+    s_now += s_receive_delay;
     if (s_timeouts) { s_timeouts--; return HTTPD_SOCK_ERR_TIMEOUT; }
     size_t left = strlen(s_input) - s_offset;
     size_t count = left < length ? left : length;
@@ -111,6 +113,7 @@ static void reset(void)
     s_deadline_sec = 0;
     s_now = 1000000;
     s_expire_on_receive = false;
+    s_receive_delay = 0;
     s_calls = 0;
     s_timeouts = 0;
     s_accept = true;
@@ -198,6 +201,12 @@ int main(void)
         assert(!submit(invalid[i], false, 0));
         assert(!s_calls && !s_transaction.pending && s_revision == 1);
     }
+    reset();
+    s_receive_delay = 1000000;
+    s_chunk = 1;
+    assert(!submit("{\"revision\":1,\"power\":300}", false, 0));
+    assert(!s_calls && !s_transaction.pending && s_offset < strlen(s_input));
+    s_chunk = 7;
     reset();
     s_expire_on_receive = true;
     assert(!submit("{\"revision\":1,\"power\":300}", false, 0));

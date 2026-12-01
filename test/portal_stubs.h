@@ -25,6 +25,7 @@ typedef esp_err_t (*http_handler_t)(httpd_req_t *);
 typedef struct { const char *uri; int method; http_handler_t handler; } httpd_uri_t;
 typedef struct {
     int server_port, max_uri_handlers, stack_size, max_open_sockets;
+    int recv_wait_timeout, send_wait_timeout;
     bool lru_purge_enable, keep_alive_enable;
 } httpd_config_t;
 #define HTTPD_DEFAULT_CONFIG() ((httpd_config_t){0})
