@@ -24,6 +24,10 @@ static int g_notify_lock=1;
 static unsigned stopped,deleted,bridge_stopped,deinits,given;
 static bool lock_ok;
 static int stop_rc;
+static unsigned guards,guard_ends;
+static bool guard_ok=true;
+static bool recovery_guard_begin(const char *name){(void)name;if(guard_ok) guards++;return guard_ok;}
+static void recovery_guard_end(void){guard_ends++;}
 static struct {uint16_t connection;} s_clients[2]={{65535},{65535}};
 static void ble_power_bridge_radio_stop(void){assert(g_stopping);bridge_stopped++;}
 static int esp_timer_stop(void *p){assert(p);stopped++;return 0;}
@@ -44,14 +48,17 @@ t.run(pre+fn+r'''
 int main(void){
  assert(!ble_bikepower_stop());
  assert(!g_stopping&&g_ready&&g_notify_timer==(void*)1&&!stopped&&!deleted&&!bridge_stopped&&!given);
- lock_ok=true;stop_rc=7;
+ lock_ok=true;guard_ok=false;assert(!ble_bikepower_stop());
+ assert(!g_stopping&&g_ready&&g_notify_timer==(void*)1&&!guards);
+ guard_ok=true;stop_rc=7;
  assert(!ble_bikepower_stop());
- assert(g_stopping&&!g_ready&&g_start_failed&&!g_notify_timer&&stopped==1&&deleted==1&&given==1&&!deinits);
+ assert(g_stopping&&!g_ready&&g_start_failed&&!g_notify_timer&&stopped==1&&deleted==1&&given==2&&!deinits);
  stop_rc=0;assert(ble_bikepower_stop());
- assert(!g_ready&&!g_start_failed&&deinits==1&&given==2);
+ assert(!g_ready&&!g_start_failed&&deinits==1&&given==3);
  g_stopping=false;g_ready=true;g_notify_timer=(void*)1;
  assert(ble_bikepower_stop());assert(deinits==2&&!g_ready&&!g_start_failed&&deleted==2);
- puts("PASS stop：锁超时保持原运行态、Host停用失败锁存、重试清理和正常释放");
+ assert(guards==3&&guard_ends==3);
+ puts("PASS stop：锁超时/监督失败保持原态、Host失败锁存和正常释放");
 }
 ''')
 app=(ROOT/'main/app_main.c').read_text(encoding='utf-8')
