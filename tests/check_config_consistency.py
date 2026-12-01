@@ -207,6 +207,8 @@ check(device_name_cfg == device_name_domain,
       f"DEVICE_NAME({device_name_cfg}) == DEVICE_NAME_DEFAULT({device_name_domain})")
 check("BIKEPOWER_GIT_SHA" in config_src or "BIKEPOWER_GIT_SHA" in read(CONFIG_H.parent / "CMakeLists.txt"),
       "构建系统必须注入 BIKEPOWER_GIT_SHA")
+check('string(TIMESTAMP BIKEPOWER_BUILD_TIME "%Y-%m-%d")' in read(CONFIG_H.parent / "CMakeLists.txt"),
+      "编译日期必须固定 yyyy-MM-dd，不包含本地时区编码")
 check("FIRMWARE_STABLE_VERSION" in build_all_src and "FIRMWARE_FIX_VERSION" in build_all_src,
       "Release 构建脚本必须读取稳定版和修复版")
 check("git -C \"$PROJECT_DIR\" rev-parse --short HEAD" in build_all_src,

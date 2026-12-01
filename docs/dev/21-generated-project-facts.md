@@ -2,12 +2,12 @@
 
 > 由 `python3 scripts/tools/doc_facts.py --write` 生成；请修改源码后重新生成，不手工编辑。
 
-- 固件版本：v4.4.2
+- 固件版本：v4.5.0
 - 配置 schema：15
 - 配网超时：300 秒，仅显式续期
 - BLE 通知周期：1000 毫秒
 - 已注册 HTTP 路由：23 个（按 method + URI 计数）
-- 板级生产模块：20 个
+- 板级生产模块：21 个
 - 领域生产模块：19 个
 
 ## HTTP 路由
@@ -56,6 +56,7 @@
 - `main/persistent_store.c`
 - `main/device_identity_store.c`
 - `main/radio_ctrl.c`
+- `main/recovery_guard.c`
 - `main/wifi_portal.c`
 - `main/captive_portal.c`
 - `components/bikepower_domain/ble_config_codec.c`
