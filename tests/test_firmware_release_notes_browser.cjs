@@ -30,7 +30,7 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
       return route.fulfill({status:404,body:''});
     });
     await page.goto('https://example.test/bikepower-c/#/flash');
-    await page.waitForFunction(()=>document.getElementById('fw-changes-title').textContent.includes('v4.4.1'));
+    await page.waitForFunction(tag=>document.getElementById('fw-changes-title').textContent.includes(tag),releases[0].tag);
     for(const theme of ['light','dark']) {
       await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
       for(const rel of releases) {
@@ -71,6 +71,6 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
     await page.evaluate(()=>{firmwareReleases=[];renderSelectedFirmware();});
     assert.equal(await page.locator('#fw-changes').isVisible(),false,'unavailable catalog hides stale version notes');
     assert.deepEqual(errors,[]);
-    console.log('PASS: seven sourced versions, two themes, 704px compact layout, full original notes, rollback protection, safe text/URLs, unknown/latest-only/empty fallbacks; no hardware');
+    console.log(`PASS: ${releases.length} sourced versions, two themes, 704px compact layout, full original notes, rollback protection, safe text/URLs, unknown/latest-only/empty fallbacks; no hardware`);
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

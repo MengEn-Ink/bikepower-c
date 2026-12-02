@@ -217,7 +217,7 @@ class WebFlashSiteTest(unittest.TestCase):
 
     def test_all_current_versions_have_sourced_categories(self):
         notes = json.loads((ROOT / "tools/web/firmware-release-notes.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(notes["releases"]), {"v4.4.1", "v4.4.0", "v4.3.3", "v4.3.0", "v4.2.1", "v4.2.0", "v4.1.3"})
+        self.assertEqual(set(notes["releases"]), {"v4.5.0", "v4.4.1", "v4.4.0", "v4.3.3", "v4.3.0", "v4.2.1", "v4.2.0", "v4.1.3"})
         for tag, item in notes["releases"].items():
             self.assertTrue(item["summary"])
             for key in ("added", "fixed", "improved", "web", "notes"):

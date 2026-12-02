@@ -1559,7 +1559,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     <h2 class="mg-h" id="mg-scenes-title">你可以这样使用。</h2>
     <div class="mg-scene-list">
       <article><h3>调试骑行数据链路</h3><p>用可配置的模拟功率、踏频和心率，检查应用的设备连接、读数与数据处理。</p></article>
-      <article><h3>桥接真实功率计</h3><p>接收功率计数据，进行固定瓦数或比例校正，再通过开发板输出。</p></article>
+      <article><h3>桥接真实功率计</h3><p>接收功率计数据，进行固定瓦数或比例校正，再通过开发板输出；断开或开发板复位后自动恢复连接。</p></article>
       <article><h3>验证跑步模式</h3><p>切换速度、步频与心率等跑步数据，测试应用对跑步传感器的读取。</p></article>
       <article><h3>排查骑行端适配</h3><p>分别采集正常第三方设备和开发板，比较服务、能力位与通知差异，定位需要补齐的功能。</p></article>
     </div>
@@ -2057,7 +2057,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <div class="toc-head">
           <span class="eyebrow">USER MANUAL</span>
           <h2 class="toc-title">BikePower C</h2>
-          <div class="toc-sub">v4.5.0 候选 · 普通用户完整手册</div>
+          <div class="toc-sub">v4.5.0 正式版 · 普通用户完整手册</div>
         </div>
         <div class="toc-progress">
           <div class="toc-ring" aria-hidden="true">
@@ -2112,7 +2112,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <p><b>手机配置：</b>连接设备热点，用 Safari / Chrome 打开 192.168.4.1。</p>
           </details>
           <div class="manual-meta">
-            <div><span>手册源码版本</span><b>v4.5.0 候选</b></div>
+            <div><span>手册源码版本</span><b>v4.5.0 正式版</b></div>
             <div><span>蓝牙名称</span><b>BP_xxxx</b></div>
             <div><span>配网地址</span><b>http://192.168.4.1</b></div>
           </div>
@@ -2468,7 +2468,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
               <li><p>核对名称和有效 DIS 字段；真实来源默认关闭心率，手动开启后心率仍为模拟。</p></li>
               <li><p>点击「<b>保存并启用桥接</b>」正式应用；查看配置来源、实际来源、连接状态以及原始与校正值。</p></li>
             </ol>
-            <div class="m-callout">真实 0 W 保持 0 W，超过 3 秒的旧样本清除。重启或断线后按最近成功设备优先定向恢复，60 秒内最多两轮；失败后完整模拟输出，每 60 秒轮转探测一台已保存设备。不会后台扫描，也不会把持久来源改回模拟。真实主备切换与 WiFi 共存仍需实物验收。</div>
+            <div class="m-callout">真实 0 W 保持 0 W，超过 3 秒的旧样本清除。开发板复位或功率计断电重连后会自动恢复，通常约 1.8 秒；重启或断线后按最近成功设备优先定向恢复，60 秒内最多两轮；失败后完整模拟输出，每 60 秒轮转探测一台已保存设备。不会后台扫描，也不会把持久来源改回模拟。真实主备切换与 WiFi 共存仍需实物验收。</div>
           </div>
         </section>
 
@@ -5609,7 +5609,7 @@ const GATT_SERVICE_CN={
   "180a":["设备信息（DIS）","厂商、型号、序列号、硬件 / 固件 / 软件版本"],
   "180d":["心率服务（HRS）","实时心率 bpm，可附带能量消耗与 RR 间期"],
   "180f":["电池服务（BAS）","剩余电量百分比"],
-  "1816":["骑行速度与踏频（CSC）","车轮 / 曲柄累计转数与事件时间，App 据此计算速度与踏频"],
+  "1816":["骑行踏频（CSC）","车轮或曲柄累计转数与事件时间；BikePower C 4.5.0 起本机只上报曲柄踏频，不再提供独立车轮速度"],
   "1818":["骑行功率（CPS）","瞬时功率（W），可附带曲柄 / 车轮转数、踏板平衡等"],
   "1814":["跑步速度与步频（RSC）","跑步速度、步频、步幅、总距离"],
   "1826":["健身器材（FTMS）","智能骑行台 / 跑步机数据、状态与 ERG 控制"],
