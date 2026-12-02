@@ -225,7 +225,8 @@ static void runtime_cases(void)
     power_bridge_receive(&bridge, &sample, 8200);
     assert(power_bridge_snapshot(&bridge, &config, 8200).valid);
     power_bridge_disconnect(&bridge);
-    assert(!power_bridge_snapshot(&bridge, &config, 8200).valid);
+    snap = power_bridge_snapshot(&bridge, &config, 8200);
+    assert(!snap.valid && snap.power_w == 0 && !snap.cadence_valid && snap.cadence_half_rpm == 0);
     sample.has_crank = false;
     power_bridge_receive(&bridge, &sample, 9000);
     power_bridge_receive(&bridge, &sample, 10000);
@@ -247,6 +248,21 @@ static void runtime_cases(void)
     sample.power_w = 0;
     power_bridge_receive(&bridge, &sample, 3100);
     snap = power_bridge_snapshot(&bridge, &config, 3100);
+    assert(snap.valid && snap.power_w == 0 && !snap.cadence_valid);
+
+    /* 0 W 但曲柄仍转动：踏频有效；停脚后同包重复则踏频归零。 */
+    power_bridge_init(&bridge);
+    sample = (cps_input_t){.power_w = 0, .has_crank = true,
+                           .crank_revolutions = 10, .crank_event_time_1024 = 100};
+    power_bridge_receive(&bridge, &sample, 100);
+    sample.crank_revolutions = 11;
+    sample.crank_event_time_1024 += 1024;
+    power_bridge_receive(&bridge, &sample, 1100);
+    snap = power_bridge_snapshot(&bridge, &config, 1100);
+    assert(snap.valid && snap.power_w == 0 && snap.raw_power_w == 0);
+    assert(snap.cadence_valid && snap.cadence_half_rpm == 120);
+    power_bridge_receive(&bridge, &sample, 1200);
+    snap = power_bridge_snapshot(&bridge, &config, 1200);
     assert(snap.valid && snap.power_w == 0 && !snap.cadence_valid);
 }
 
