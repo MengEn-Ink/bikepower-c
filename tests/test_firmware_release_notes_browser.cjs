@@ -33,6 +33,11 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
     await page.waitForFunction(tag=>document.getElementById('fw-changes-title').textContent.includes(tag),releases[0].tag);
     for(const theme of ['light','dark']) {
       await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+      await page.evaluate(()=>selectFirmwareRelease(null));
+      assert.equal(await page.locator('.fw-row').count(),1,'history is collapsed by default');
+      assert.match(await page.locator('#fw-history-toggle').textContent(),new RegExp(`展开历史版本 · ${releases.length-1}`));
+      await page.locator('#fw-history-toggle').click();
+      assert.equal(await page.locator('.fw-row').count(),releases.length,'history expands to every release');
       for(const rel of releases) {
         await page.locator(`.fw-row[data-tag="${rel.tag}"]`).click();
         assert.equal(await page.locator('#fw-changes-title').textContent(),`${rel.tag} 升级内容`);
@@ -46,6 +51,9 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
           assert.equal(await page.locator('#install-button').isVisible(),true);
         }
       }
+      await page.evaluate(()=>selectFirmwareRelease(null));
+      await page.locator('#fw-history-toggle').click();
+      assert.equal(await page.locator('.fw-row').count(),1,'history collapses back to latest only');
       await page.evaluate(()=>closeCompactFlash());
       await page.setViewportSize({width:704,height:874});
       await page.locator('#mg-flash').click();
