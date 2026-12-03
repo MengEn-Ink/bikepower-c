@@ -8,11 +8,12 @@
 ## v4.5.1 正式发布（2026-12-03）
 
 - 内容：桥接模式下真实功率 ≤0、上游断连或无有效曲柄数据时，功率与踏频同步归零，不保留旧踏频；修复全新 flash 或 NVS 整片覆盖后绑定 namespace 缺失导致首次配对永久失败；刷写页历史版本默认折叠。
-- 实板 P0 5/5 PASS：ROM 启动、配置读写 E2E、骑行 BLE（CPS/HR/CSC/FTMS 18/18/17/17，250 W ERG 后 250 W）、20 次连接/断开重连、311.5 秒/20 轮耐久（735 条通知，0 失败）。
+- 实板 P0 5/5 PASS：ROM 启动、配置读写 E2E、骑行 BLE（CPS/HR/CSC/FTMS 18/17/17/17，250 W ERG 后 251 W）、20 次连接/断开重连、306.2 秒/20 轮耐久（729 条通知，0 失败）。
 - 主机：领域 6250/0、Badcase PASS、ESP-IDF production 构建 PASS；应用 1203104 B（`0x125ba0`）。
-- 发行：`build/release/4.5.1/`，GitHub Release https://github.com/MengEn-Ink/bikepower-c/releases/tag/v4.5.1 。
+- 发行：`build/release/4.5.1/`，merged SHA256 `6e01f263490a55baed746abcdb8e8bac9adee8127adb029c3268807213d13dd1`，GitHub Release https://github.com/MengEn-Ink/bikepower-c/releases/tag/v4.5.1 。
 - P1 门户 HTTP、广播项数据面、实体按钮、WiFi 二次确认、LED、手机 Captive、配网退出、Zwift、跑步 App、跑步 BLE 仍 NOT_RUN；上游功率计物理断电与真实 BINAVI 骑行待人工确认。
 
+## v4.5.0 正式发布（2026-12-01）
 
 - 内容：桥接复位三处竞态修复、独立速度计删除、配网页信息收敛与配网调功按钮、编译日期 `yyyy-MM-dd`、WiFi/BLE 监督与按钮/DNS/HTTP 恢复。
 - 实板 P0 5/5 PASS：ROM 启动、配置读写 E2E、模拟 FTMS 骑行、3 轮含 2 次复位重连、321.8 秒/10 轮耐久；用户确认上游断电恢复与配网短按减/长按加。
