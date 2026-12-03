@@ -243,22 +243,19 @@ void power_bridge_receive(power_bridge_t *b, const cps_input_t *in, uint32_t now
         power_bridge_init(b);
     }
     if (b->valid_samples < BRIDGE_VALID_SAMPLE_COUNT) b->valid_samples++;
-    if (!in->has_crank) b->cadence_valid = false;
-    bool crank_changed = false;
+    if (!in->has_crank || in->power_w <= 0) b->cadence_valid = false;
     if (in->has_crank && b->crank_baseline) {
         uint16_t revs = (uint16_t)(in->crank_revolutions - b->input.crank_revolutions);
         uint16_t elapsed = (uint16_t)(in->crank_event_time_1024
                                      - b->input.crank_event_time_1024);
         if (revs || elapsed) {
-            crank_changed = true;
             uint32_t cadence = elapsed ? ((uint32_t)revs * 120 * 1024 + elapsed / 2) / elapsed : 0;
-            b->cadence_valid = revs && elapsed && cadence <= BRIDGE_CADENCE_HALF_RPM_MAX;
+            b->cadence_valid = revs && elapsed && cadence <= BRIDGE_CADENCE_HALF_RPM_MAX
+                                && in->power_w > 0;
             b->cadence_half_rpm = b->cadence_valid ? (uint16_t)cadence : 0;
             b->last_crank_ms = now;
         }
     }
-    /* 0 W 只代表无功率，不取消仍在上报的曲柄转动；无新曲柄事件时按停脚处理。 */
-    if (in->power_w <= 0 && !crank_changed) b->cadence_valid = false;
     b->crank_baseline = in->has_crank;
     b->input = *in;
     b->last_sample_ms = now;

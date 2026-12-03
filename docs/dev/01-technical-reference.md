@@ -4,7 +4,7 @@
 内容基于当前仓库实现撰写，重点对应 `main/`、`components/bikepower_domain/`、`tests/` 和 `docs/images/`。
 阅读顺序建议配合 [架构](../images/architecture.svg)、[主循环](../images/main-loop-flow.svg)、[按钮状态](../images/button-led-state.svg) 和 [WiFi 共存](../images/rf-wifi-flow.svg) 一起看。
 
-当前固件版本为 `v4.5.0`（源码候选，未正式发布），发行状态以 PROGRESS 为准。
+当前固件版本为 `v4.5.1`（正式发布），发行状态以 PROGRESS 为准。
 运行环境为 `ESP-IDF v5.5.4 + NimBLE + FreeRTOS`，目标芯片为 `ESP32-C3`。
 
 当前源码另提供独立只读遥测服务 `7a5a1000`：每秒统一发布内存、CPU 窗口、连接参数和发送计数，四组记录均不超过 20 字节。主任务采样，RSSI 由 NimBLE host 缓存；GATT 不同步查询 HCI。CPU 使用 FreeRTOS esp_timer 运行统计，Pages 状态页与常驻指标/窗口共用既有连接。详细布局、百分比口径和实物边界见 [设备遥测协议](36-device-telemetry-verification.md)。此功能尚未发布正式固件。
@@ -924,7 +924,7 @@ namespace 固定为：
 
 v13→v14 把原单设备绑定迁移到固定三设备表的槽位 0，其他槽位保持为空；NVS `bridge` 升为最长 125 字节的 wire v2，并继续兼容读取最长 47 字节的 wire v1。`brrecent` 只保存最近成功设备的地址类型和地址，作为下次定向连接排序提示，不复制名称或校正参数。v12→v13 仍负责补充默认桥接配置，v11→v12 的历史 ±5W→±50W 迁移继续逐级执行。v14→v15 补 `cycling_speed_x100 = 4500`（45.00 km/h）、`cycling_wheel_diameter_mm = 670`（标准公路车 700c）、`cycling_speed_float = 5`（浮动 ±0.05 km/h），CSC Feature 从 0x02（仅曲柄）升级为 0x03（轮转 + 曲柄），CSC Measurement 从 5 字节扩展到 11 字节。持久化禁止直接写入 C 结构体。
 
-桥接领域模块 `cps_input_codec` 完整跳过 CPS 可选字段后读取功率及曲柄事件；`power_bridge` 要求两份有效样本，3 秒过期、断线立即失效。校正支持 ±200W 偏移或 50.0–300.0% 总倍率（页面显示相对 −50.0% 至 +200.0%，+200% 即原值 × 3；旧固件仍只接受最高 150.0% 总倍率），输出夹紧到 0–2000W，原始功率 ≤0 时保持 0W。曲柄计数和时间差采用 16 位回绕；0 W 时若曲柄计数/事件时间仍在推进，踏频继续输出，无新曲柄事件或非法差值时不保留旧踏频。桥接无曲柄 CPS 为 4 字节，有曲柄为 8 字节；桥接 FTMS 使用 More Data 位省略速度，仅编码真实踏频、校正功率及可选模拟心率。
+桥接领域模块 `cps_input_codec` 完整跳过 CPS 可选字段后读取功率及曲柄事件；`power_bridge` 要求两份有效样本，3 秒过期、断线立即失效。校正支持 ±200W 偏移或 50.0–300.0% 总倍率（页面显示相对 −50.0% 至 +200.0%，+200% 即原值 × 3；旧固件仍只接受最高 150.0% 总倍率），输出夹紧到 0–2000W，原始功率 ≤0 时保持 0W 并同步清零踏频。曲柄计数和时间差采用 16 位回绕，非法差值或曲柄停更不会输出旧踏频。桥接无曲柄 CPS 为 4 字节，有曲柄为 8 字节；桥接 FTMS 使用 More Data 位省略速度，仅编码真实踏频、校正功率及可选模拟心率。
 
 `config_store_migrate()` 负责把旧 `schema_ver` 升级到当前版本。当前策略是：
 

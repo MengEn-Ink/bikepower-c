@@ -250,7 +250,7 @@ static void runtime_cases(void)
     snap = power_bridge_snapshot(&bridge, &config, 3100);
     assert(snap.valid && snap.power_w == 0 && !snap.cadence_valid);
 
-    /* 0 W 但曲柄仍转动：踏频有效；停脚后同包重复则踏频归零。 */
+    /* 0 W 时即使曲柄计数继续推进，踏频也必须同步归零。 */
     power_bridge_init(&bridge);
     sample = (cps_input_t){.power_w = 0, .has_crank = true,
                            .crank_revolutions = 10, .crank_event_time_1024 = 100};
@@ -260,10 +260,7 @@ static void runtime_cases(void)
     power_bridge_receive(&bridge, &sample, 1100);
     snap = power_bridge_snapshot(&bridge, &config, 1100);
     assert(snap.valid && snap.power_w == 0 && snap.raw_power_w == 0);
-    assert(snap.cadence_valid && snap.cadence_half_rpm == 120);
-    power_bridge_receive(&bridge, &sample, 1200);
-    snap = power_bridge_snapshot(&bridge, &config, 1200);
-    assert(snap.valid && snap.power_w == 0 && !snap.cadence_valid);
+    assert(!snap.cadence_valid && snap.cadence_half_rpm == 0);
 }
 
 static void snapshot_clock_race_and_wrap_cases(void)
