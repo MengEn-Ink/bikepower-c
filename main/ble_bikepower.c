@@ -125,6 +125,9 @@ static esp_err_t security_store_validate(void)
     };
     nvs_handle_t handle;
     esp_err_t err = nvs_open(BLE_BOND_NVS_NAMESPACE, NVS_READONLY, &handle);
+    // 全新 flash 或 NVS 被整片覆盖后绑定 namespace 尚不存在，应视为空绑定库；
+    // 否则 configure_session_security 会把首次配对永久判定为存储失败。
+    if (err == ESP_ERR_NVS_NOT_FOUND) return ESP_OK;
     if (err != ESP_OK) return err;
     nvs_iterator_t it = NULL;
     err = nvs_entry_find_in_handle(handle, NVS_TYPE_ANY, &it);

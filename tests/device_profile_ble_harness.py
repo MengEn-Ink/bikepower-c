@@ -19,6 +19,7 @@ from ble_config_e2e import (
     expected_firmware_name,
     reconnect,
     require,
+    reset_device,
     validate_groups,
     verify_firmware,
     verify_snapshot,
@@ -68,13 +69,19 @@ async def run_harness(args):
     cleanup_error = None
     test_rc = 1
     try:
-        await session.connect()
+        await session.connect_with_retry(delay=max(3.0, args.settle_seconds / 2))
         await verify_firmware(session, expected_firmware_name(args.board))
         meta, original = await session.read_snapshot()
         target = make_profile_groups(original, args.profile)
         response = await session.commit_all(target, meta["revision"])
         require(response["result"] == RESULT_SUCCESS, f"切换 {args.profile} 失败: {response}")
+        if response["restart_flags"] & RESTART_GATT:
+            await reconnect(session, args.settle_seconds)
         await session.disconnect()
+        if args.port:
+            # 配置提交后的 GATT 重建在部分 Windows 中央侧存在时序竞争；
+            # 通过串口硬复位保证 selftest 看到按新 mask 重建后的完整服务表。
+            await asyncio.to_thread(reset_device, args.port, "rom")
         await asyncio.sleep(args.settle_seconds)
 
         command = selftest_command(args.profile, args.duration, args.target_power)
@@ -124,6 +131,7 @@ def parse_args():
     parser.add_argument("--board", choices=("generic-c3", "m5stamp-c3"), default="")
     parser.add_argument("--device-name", default="BP_")
     parser.add_argument("--address", default="", help="首次及后续连接固定设备地址，不回退到同名设备")
+    parser.add_argument("--port", default="", help="可选串口；配置提交后硬复位，确保 GATT 完整重建")
     parser.add_argument("--scan-timeout", type=float, default=20.0)
     parser.add_argument("--settle-seconds", type=float, default=4.0)
     parser.add_argument("--duration", type=int, default=12)

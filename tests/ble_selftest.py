@@ -40,6 +40,79 @@ DIS_MODEL_UUID = "00002a24-0000-1000-8000-00805f9b34fb"
 DIS_FW_UUID = "00002a26-0000-1000-8000-00805f9b34fb"
 SERVICE_CHANGED_UUID = "00002a05-0000-1000-8000-00805f9b34fb"
 
+CPS_SERVICE_UUID = "00001818-0000-1000-8000-00805f9b34fb"
+HRS_SERVICE_UUID = "0000180d-0000-1000-8000-00805f9b34fb"
+CSC_SERVICE_UUID = "00001816-0000-1000-8000-00805f9b34fb"
+FTMS_SERVICE_UUID = "00001826-0000-1000-8000-00805f9b34fb"
+DIS_SERVICE_UUID = "0000180a-0000-1000-8000-00805f9b34fb"
+GATT_SERVICE_UUID = "00001801-0000-1000-8000-00805f9b34fb"
+DEVICE_SERVICE_UUIDS = {
+    CPS_SERVICE_UUID,
+    HRS_SERVICE_UUID,
+    CSC_SERVICE_UUID,
+    FTMS_SERVICE_UUID,
+    DIS_SERVICE_UUID,
+    GATT_SERVICE_UUID,
+}
+
+
+async def reset_windows_bluetooth_radio(delay_seconds=4.0):
+    """清理 Windows BLE GATT 缓存，避免自定义服务被标记为 AccessDenied。"""
+    if sys.platform != "win32":
+        return
+    from winrt.windows.devices.radios import Radio, RadioKind, RadioState
+
+    radios = await Radio.get_radios_async()
+    bluetooth = [radio for radio in radios if radio.kind == RadioKind.BLUETOOTH]
+    if not bluetooth:
+        raise RuntimeError("Windows 未找到蓝牙无线电")
+    radio = bluetooth[0]
+    await radio.set_state_async(RadioState.OFF)
+    await asyncio.sleep(delay_seconds)
+    await radio.set_state_async(RadioState.ON)
+    await asyncio.sleep(delay_seconds)
+
+
+async def collect_winrt_services(address):
+    """按 UUID 逐个枚举服务并包装成 Bleak 服务表。
+
+    Windows 对同一设备做全量 GATT 枚举时会把自定义服务标记为 AccessDenied；
+    按 UUID 单独查询仍可成功。返回（服务表, WinRT 设备对象），后者用于保持句柄。
+    """
+    if sys.platform != "win32":
+        return None, None
+    import uuid as uuid_module
+    from winrt.windows.devices.bluetooth import BluetoothLEDevice
+    from bleak.backends.service import BleakGATTServiceCollection, BleakGATTService
+    from bleak.backends.characteristic import BleakGATTCharacteristic
+    from bleak.backends.winrt.client import gatt_char_props_to_strs
+
+    device = await BluetoothLEDevice.from_bluetooth_address_async(
+        int(address.replace(":", ""), 16)
+    )
+    collection = BleakGATTServiceCollection()
+    for service_uuid in DEVICE_SERVICE_UUIDS:
+        result = await device.get_gatt_services_for_uuid_async(uuid_module.UUID(service_uuid))
+        if result.status != 0:
+            continue
+        for service in result.services:
+            chars = await service.get_characteristics_async()
+            if chars.status != 0:
+                continue
+            bleak_service = BleakGATTService(service, service.attribute_handle, str(service.uuid))
+            collection.add_service(bleak_service)
+            for char in chars.characteristics:
+                bleak_char = BleakGATTCharacteristic(
+                    char,
+                    char.attribute_handle,
+                    str(char.uuid),
+                    gatt_char_props_to_strs(char.characteristic_properties),
+                    lambda: 20,
+                    bleak_service,
+                )
+                collection.add_characteristic(bleak_char)
+    return collection, device
+
 def get_expected_board_name(repo_root):
     env_board = os.environ.get("BIKEPOWER_EXPECT_BOARD", "")
     if env_board:
@@ -577,13 +650,39 @@ async def scan_device_and_adv(address):
 async def main():
     print(f"扫描 {DEVICE_NAME} ...")
     address = os.environ.get("BIKEPOWER_BLE_ADDRESS", "")
-    dev, declared_services = await scan_device_and_adv(address)
-    if not dev:
-        print("未发现设备")
-        return 1
-    print(f"发现 {dev.name} {dev.address}，连接中...")
+    if sys.platform == "win32":
+        await reset_windows_bluetooth_radio()
+    if sys.platform == "win32" and address:
+        # Windows 扫描会建立带缓存的 BLEDevice，导致后续自定义服务 AccessDenied；
+        # 已知地址时直接用地址连接，不再经过扫描。
+        dev = None
+        declared_services = set()
+        target_address = address
+    else:
+        dev, declared_services = await scan_device_and_adv(address)
+        if not dev:
+            print("未发现设备")
+            return 1
+        target_address = dev.address
+    print(f"发现 {dev.name if dev else DEVICE_NAME} {target_address}，连接中...")
     print(f"广播声明的服务: {sorted(declared_services) or '无'}")
-    async with BleakClient(dev) as client:
+    winrt_collection = None
+    winrt_device = None
+    if sys.platform == "win32":
+        winrt_collection, winrt_device = await collect_winrt_services(target_address)
+        client = BleakClient(
+            target_address,
+            timeout=30,
+            winrt={"use_cached_services": False},
+        )
+    else:
+        client = BleakClient(dev)
+    async with client:
+        if sys.platform == "win32":
+            # FTMS 控制点带 WRITE_ENC；Windows 必须先完成配对/绑定才能写入。
+            await client.pair()
+            client._winrt_device = winrt_device
+            client._backend.services = winrt_collection
         print("已连接")
         found = {c.uuid for s in client.services for c in s.characteristics}
         changed = client.services.get_characteristic(SERVICE_CHANGED_UUID)

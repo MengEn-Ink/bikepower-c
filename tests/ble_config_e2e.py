@@ -7,6 +7,7 @@
 
 import argparse
 import asyncio
+import os
 import re
 import secrets
 import struct
@@ -31,8 +32,10 @@ CONFIG_GROUP_UUIDS = {
     "bridge_backup_2": "7a5a000b-4c7a-4f2a-9b3e-6d1f4a8c0b21",
 }
 CONFIG_CONTROL_UUID = "7a5a0007-4c7a-4f2a-9b3e-6d1f4a8c0b21"
+DIS_SERVICE_UUID = "0000180a-0000-1000-8000-00805f9b34fb"
 DIS_FIRMWARE_UUID = "00002a26-0000-1000-8000-00805f9b34fb"
 HR_SERVICE_UUID = "0000180d-0000-1000-8000-00805f9b34fb"
+CONNECT_SERVICE_UUIDS = {CONFIG_SERVICE_UUID, DIS_SERVICE_UUID}
 
 PROTOCOL_VERSION = 1
 GROUP_MASK_ALL = 0xFF
@@ -57,6 +60,27 @@ class ConfigE2EError(RuntimeError):
 def require(condition, message):
     if not condition:
         raise ConfigE2EError(message)
+
+
+async def reset_windows_bluetooth_radio(delay_seconds=4.0):
+    """Windows BLE GATT 缓存会在首次服务枚举后把自定义服务标记为 AccessDenied。
+
+    通过 WinRT Radio 关闭再打开蓝牙无线电可清空该缓存；不依赖管理员权限，
+    也不修改系统服务。仅在 Windows 实板配置 E2E 的连接入口调用。
+    """
+    if sys.platform != "win32":
+        return
+    from winrt.windows.devices.radios import Radio, RadioKind, RadioState
+
+    radios = await Radio.get_radios_async()
+    bluetooth = [radio for radio in radios if radio.kind == RadioKind.BLUETOOTH]
+    if not bluetooth:
+        raise ConfigE2EError("Windows 未找到蓝牙无线电，无法清理 GATT 缓存")
+    radio = bluetooth[0]
+    await radio.set_state_async(RadioState.OFF)
+    await asyncio.sleep(delay_seconds)
+    await radio.set_state_async(RadioState.ON)
+    await asyncio.sleep(delay_seconds)
 
 
 def parse_meta(data):
@@ -303,12 +327,25 @@ class DeviceSession:
 
         if self.client and self.client.is_connected:
             return
-        device = await self._find_device()
-        self.address = device.address
+        if uncached:
+            # Windows 连续枚举同一设备会把自定义 GATT 服务标记为 AccessDenied；
+            # 每次重建连接前重置无线电，只请求 Config 与 DIS 两个 UUID。
+            await reset_windows_bluetooth_radio()
+        if uncached and self.address:
+            # 已知地址时跳过扫描：扫描阶段会创建带缓存服务的 WinRT 设备对象，
+            # 后续连接会再次得到 AccessDenied。地址直连可绕开该缓存。
+            target = self.address
+        else:
+            device = await self._find_device()
+            self.address = device.address
+            target = device
         winrt = {"use_cached_services": False} if uncached else None
-        self.client = BleakClient(device, timeout=max(20.0, self.scan_timeout),
-                                  winrt=winrt) if winrt else BleakClient(
-            device, timeout=max(20.0, self.scan_timeout))
+        kwargs = {"services": CONNECT_SERVICE_UUIDS} if uncached else {}
+        # 使用地址字符串而不是扫描返回的 BLEDevice，避免 WinRT 复用扫描阶段
+        # 的缓存 BluetoothLEDevice；后者会让自定义服务再次被标记为 AccessDenied。
+        self.client = BleakClient(target, timeout=max(20.0, self.scan_timeout),
+                                  winrt=winrt, **kwargs) if winrt else BleakClient(
+            target, timeout=max(20.0, self.scan_timeout), **kwargs)
         print(f"[ble-config-e2e] 正在建立精确目标连接 uncached={uncached}", flush=True)
         await self.client.connect()
         self.responses = asyncio.Queue()
@@ -462,7 +499,7 @@ async def run_e2e(args):
     primary_error = None
     cleanup_error = None
     try:
-        await session.connect()
+        await session.connect_with_retry(delay=max(3.0, args.settle_seconds / 2))
         await verify_firmware(session, expected_firmware_name(args.board))
         meta, original = await session.read_snapshot()
         print(
