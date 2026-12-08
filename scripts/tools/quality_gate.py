@@ -429,6 +429,7 @@ STATIC_CHECKS = [
     ("tests/test_portal_recovery_browser.cjs", "门户隐藏错误定位与草稿恢复"),
     ("tests/test_pages_exceptions.py", "Pages BLE 事务异常与重试 E2E"),
     ("tests/test_bridge_session.py", "上游桥接会话与扫描 ASan/UBSan"),
+    ("tests/test_bridge_board_acceptance.py", "双板验收判据、只读轮询容错与 NVS 差异分类"),
     ("tests/check_bridge_failover_contract.py", "桥接主备恢复静态契约"),
     ("tests/test_ble_config_e2e.py", "BLE 八组配置协议"),
     ("tests/test_core_harness.py", "核心harness数值/恢复/独占负例"),

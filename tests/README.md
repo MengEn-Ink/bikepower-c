@@ -526,6 +526,10 @@ idf.py build -DPORTAL_TEST_AUTO_CONFIG=ON
 
 > `PORTAL_TEST_AUTO_CONFIG` 是 CMake option，默认 OFF。正式发版编译不带此选项，测试编译传 `-DPORTAL_TEST_AUTO_CONFIG=ON`。两者代码一致，仅测试固件多一个启动自动配网钩子。
 
+Windows 双实板免按键验收：用独立构建目录生成 `PORTAL_TEST_AUTO_CONFIG=ON` 测试镜像，保留另一份已经烧在接收板上且开关为 `OFF` 的候选镜像。用 ESP-IDF Python 运行 `tests/bridge_buttonless_windows.py --help` 查看串口、芯片 MAC、热点、上游 MAC、报告和恢复参数。脚本只写接收板应用区，临时切换本机 WiFi，默认测试 5 轮，每轮要求新扫描代次、同一上游、至少两帧合法通知及三次新鲜的非零功率/踏频观测；不保存配置，结束回刷原镜像、对比 NVS 有效载荷（不把 Blob 分块代际换位当成数据变化）并恢复网络。只读 HTTP 状态可在原阶段期限内再次读取，所有通信失败保留在报告里，不重发结果未知的写请求。不要从依赖同一无线网卡的远程终端中断脚本。只验证试验上游，不代表其他型号通过。
+
+`tests/bridge_board_acceptance.py` 也可独立对已连通的测试门户运行；脚本单测：`python tests/test_bridge_board_acceptance.py`。
+
 > 切换 option 后必须 `idf.py reconfigure` 或删 `build/CMakeCache.txt`，否则缓存不刷新。`scripts/flash_latest.sh` 已在 build 前自动执行 reconfigure，确保 `BIKEPOWER_GIT_SHA` / `BIKEPOWER_BUILD_TIME` 不沿用旧 CMake 缓存；若 `build_all.sh` 后残留 `sdkconfig.board.tmp` 缓存，脚本会先清理 `build/CMakeCache.txt` 再重新配置。
 
 ---
