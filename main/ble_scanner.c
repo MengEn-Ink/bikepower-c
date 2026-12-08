@@ -22,6 +22,7 @@ static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 static candidate_t s_candidates[BLE_SCAN_MAX_RESULTS];
 static uint32_t s_generation;
 static bool s_scanning;
+static bool s_truncated;
 
 static int scan_cb(struct ble_gap_event *event, void *arg)
 {
@@ -45,6 +46,7 @@ static int scan_cb(struct ble_gap_event *event, void *arg)
         if (s_scanning && (uint32_t)(uintptr_t)arg == s_generation) {
             int slot = -1;
             int free_slot = -1;
+            int unconfirmed = -1;
             for (int i = 0; i < BLE_SCAN_MAX_RESULTS; i++) {
                 candidate_t *item = &s_candidates[i];
                 if (item->used && item->address.type == next.address.type
@@ -52,11 +54,15 @@ static int scan_cb(struct ble_gap_event *event, void *arg)
                     slot = i;
                     break;
                 }
-                if (!item->used || !item->cps) free_slot = i;
+                if (!item->used && free_slot < 0) free_slot = i;
+                if (item->used && !item->cps && (unconfirmed < 0
+                        || item->rssi < s_candidates[unconfirmed].rssi)) unconfirmed = i;
             }
             if (slot < 0) {
-                slot = free_slot;
-                if (slot >= 0) s_candidates[slot] = next;
+                if (free_slot < 0 && (next.cps || (unconfirmed >= 0
+                        && next.rssi >= s_candidates[unconfirmed].rssi))) free_slot = unconfirmed;
+                if (free_slot >= 0) s_candidates[free_slot] = next;
+                else if (next.cps) s_truncated = true;
             } else {
                 s_candidates[slot].cps |= next.cps;
                 s_candidates[slot].rssi = next.rssi;
@@ -83,11 +89,12 @@ esp_err_t ble_scanner_start(uint32_t duration_ms)
     if (!s_generation) s_generation = 1;
     uint32_t generation = s_generation;
     memset(s_candidates, 0, sizeof(s_candidates));
+    s_truncated = false;
     s_scanning = true;
     portEXIT_CRITICAL(&s_lock);
     struct ble_gap_disc_params params = { 0 };
-    params.itvl = BLE_GAP_SCAN_ITVL_MS(60);
-    params.window = BLE_GAP_SCAN_WIN_MS(30);
+    params.itvl = BLE_GAP_SCAN_ITVL_MS(BLE_SCAN_INTERVAL_MS);
+    params.window = BLE_GAP_SCAN_WIN_MS(BLE_SCAN_WINDOW_MS);
     params.filter_duplicates = 0;
     int rc = ble_gap_disc(own_type, duration_ms, &params, scan_cb, (void *)(uintptr_t)generation);
     if (rc) {
@@ -153,9 +160,11 @@ size_t ble_scanner_serialize_results(char *out, size_t capacity)
     portENTER_CRITICAL(&s_lock);
     memcpy(items, s_candidates, sizeof(items));
     bool active = s_scanning;
+    bool truncated = s_truncated;
     uint32_t generation = s_generation;
     portEXIT_CRITICAL(&s_lock);
-    int n = snprintf(out, capacity, "{\"scanning\":%s,\"devices\":[", active ? "true" : "false");
+    int n = snprintf(out, capacity, "{\"scanning\":%s,\"truncated\":%s,\"devices\":[",
+        active ? "true" : "false", truncated ? "true" : "false");
     if (n < 0 || (size_t)n >= capacity) return 0;
     size_t used = n;
     bool first = true;

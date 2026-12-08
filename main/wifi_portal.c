@@ -276,6 +276,9 @@ static cJSON *bridge_object(const ble_bridge_status_t *status)
                             status->sample.cadence_half_rpm / 2.0);
     cJSON_AddNumberToObject(object, "age_ms", status->sample.age_ms);
     cJSON_AddNumberToObject(object, "error", status->error);
+    cJSON_AddNumberToObject(object, "failure", status->failure);
+    cJSON_AddNumberToObject(object, "test_samples", status->test_samples);
+    cJSON_AddNumberToObject(object, "invalid_samples", status->invalid_samples);
     cJSON_AddStringToObject(object, "device_name", status->device_name);
     char address[13];
     for (size_t i = 0; i < 6; i++) {

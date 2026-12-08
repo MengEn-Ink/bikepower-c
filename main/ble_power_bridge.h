@@ -18,8 +18,24 @@ typedef enum {
     BLE_BRIDGE_ERROR,
 } ble_bridge_state_t;
 
+typedef enum {
+    BLE_BRIDGE_FAILURE_NONE,
+    BLE_BRIDGE_FAILURE_CONNECT,
+    BLE_BRIDGE_FAILURE_SERVICE,
+    BLE_BRIDGE_FAILURE_MEASUREMENT,
+    BLE_BRIDGE_FAILURE_CCCD,
+    BLE_BRIDGE_FAILURE_SUBSCRIBE,
+    BLE_BRIDGE_FAILURE_NO_DATA,
+    BLE_BRIDGE_FAILURE_INVALID_DATA,
+    BLE_BRIDGE_FAILURE_INTERRUPTED,
+    BLE_BRIDGE_FAILURE_TEST_TIMEOUT,
+} ble_bridge_failure_t;
+
 typedef struct {
     ble_bridge_state_t state;
+    ble_bridge_failure_t failure;
+    uint8_t test_samples;
+    uint8_t invalid_samples;
     bridge_device_t peer;
     bridge_snapshot_t sample;
     device_identity_t identity;

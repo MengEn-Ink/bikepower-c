@@ -88,6 +88,21 @@ def main():
                 expect(page.locator("#bridgeEditor")).to_be_hidden()
                 expect(page.locator("#saveBtn")).to_be_disabled()
                 page.locator("#bridgeStartScanBtn").click()
+                if width == 390:
+                    def subscribe_failure(route):
+                        with urllib.request.urlopen(url + "/api/runtime", timeout=2) as response:
+                            data = json.load(response)
+                        if data["bridge"]["temporary"]:
+                            data["bridge"].update(state=9, failure=5, error=261,
+                                                  tested=False, valid=False, connected=False)
+                        route.fulfill(json=data)
+                    page.route("**/api/runtime", subscribe_failure)
+                    page.locator("#scanResults button").first.click()
+                    expect(page.locator("#scanStatus")).to_have_text("测试未通过：订阅失败（错误 261）")
+                    expect(page.locator("#scanResults button").first).to_be_enabled()
+                    page.unroute("**/api/runtime", subscribe_failure)
+                    page.locator("#rescanBtn").click()
+                    expect(page.locator("#scanStatus")).not_to_contain_text("测试未通过")
                 page.locator("#scanResults button").first.click()
                 expect(page.locator("#scanModal")).to_be_hidden(timeout=10000)
                 expect(page.locator("#bridgeEditor")).to_be_visible()

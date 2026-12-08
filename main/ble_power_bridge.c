@@ -43,6 +43,7 @@ typedef struct {
     uint32_t generation;
     uint32_t started_ms;
     uint32_t connected_ms;
+    uint32_t subscribed_ms;
     bool command_pending;
     bool command_stop;
     bool command_temporary;
@@ -64,13 +65,33 @@ static bool callback_current(uint16_t handle, void *arg)
     return (uint32_t)(uintptr_t)arg == s_bridge.generation && handle == s_bridge.handle;
 }
 
-static void failed(int error)
+static ble_bridge_failure_t phase_failure(void)
 {
+    switch (s_bridge.phase) {
+    case PHASE_NONE: return BLE_BRIDGE_FAILURE_CONNECT;
+    case PHASE_SERVICE: return BLE_BRIDGE_FAILURE_SERVICE;
+    case PHASE_CHARS: return BLE_BRIDGE_FAILURE_MEASUREMENT;
+    case PHASE_DESCRIPTORS: return BLE_BRIDGE_FAILURE_CCCD;
+    case PHASE_SUBSCRIBE: return BLE_BRIDGE_FAILURE_SUBSCRIBE;
+    default: return s_bridge.status.invalid_samples && !s_bridge.status.test_samples
+        ? BLE_BRIDGE_FAILURE_INVALID_DATA : BLE_BRIDGE_FAILURE_NO_DATA;
+    }
+}
+
+static void fail_with_reason(int error, ble_bridge_failure_t reason)
+{
+    if (s_bridge.status.state == BLE_BRIDGE_ERROR) return;
     s_bridge.failed_phase = (uint8_t)s_bridge.phase;
+    s_bridge.status.failure = reason;
     s_bridge.status.error = error;
     s_bridge.status.state = BLE_BRIDGE_ERROR;
     s_bridge.phase = PHASE_NONE;
     s_bridge.procedure_pending = false;
+}
+
+static void failed(int error)
+{
+    fail_with_reason(error, phase_failure());
 }
 
 /* 发现步骤结束：目标已找到则进入下一步；对端回“过程结束”却缺目标时，在同一条
@@ -159,6 +180,7 @@ static int subscribe_cb(uint16_t handle, const struct ble_gatt_error *error,
     if (callback_current(handle, arg)) {
         s_bridge.procedure_pending = false;
         if (error->status == 0) {
+            s_bridge.subscribed_ms = clock_ms();
             s_bridge.phase = PHASE_INFO_CHARS;
             s_bridge.status.state = BLE_BRIDGE_WAITING;
         } else {
@@ -260,14 +282,13 @@ static int gap_cb(struct ble_gap_event *event, void *arg)
         s_bridge.handle = BLE_HS_CONN_HANDLE_NONE;
         s_bridge.terminating = false;
         s_bridge.status.connected = false;
+        s_bridge.status.tested = false;
         power_bridge_disconnect(&s_bridge.input);
         if (s_bridge.desired) {
             s_bridge.desired = false;
-            int error = s_bridge.status.state == BLE_BRIDGE_ERROR
-                && s_bridge.status.error ? s_bridge.status.error
-                                        : event->disconnect.reason;
-            failed(error);
-        } else {
+            fail_with_reason(event->disconnect.reason, early ? BLE_BRIDGE_FAILURE_CONNECT
+                : BLE_BRIDGE_FAILURE_INTERRUPTED);
+        } else if (s_bridge.status.state != BLE_BRIDGE_ERROR) {
             s_bridge.status.error = 0;
             s_bridge.status.state = BLE_BRIDGE_IDLE;
             s_bridge.phase = PHASE_NONE;
@@ -278,10 +299,15 @@ static int gap_cb(struct ble_gap_event *event, void *arg)
     case BLE_GAP_EVENT_NOTIFY_RX:
         if (callback_current(event->notify_rx.conn_handle, arg)
                 && event->notify_rx.attr_handle == s_bridge.measurement
-                && s_bridge.phase >= PHASE_INFO_CHARS && parsed) {
-            power_bridge_receive(&s_bridge.input, &sample, now);
-            if (s_bridge.input.valid_samples >= BRIDGE_VALID_SAMPLE_COUNT) {
-                s_bridge.status.tested = true;
+                && s_bridge.phase >= PHASE_INFO_CHARS && !s_bridge.terminating) {
+            if (parsed) {
+                power_bridge_receive(&s_bridge.input, &sample, now);
+                if (s_bridge.status.test_samples < BRIDGE_VALID_SAMPLE_COUNT) {
+                    s_bridge.status.test_samples++;
+                }
+                s_bridge.status.tested = s_bridge.status.test_samples >= BRIDGE_VALID_SAMPLE_COUNT;
+            } else if (s_bridge.status.invalid_samples < UINT8_MAX) {
+                s_bridge.status.invalid_samples++;
             }
         }
         break;
@@ -337,6 +363,8 @@ static void terminate(uint16_t handle, bool connecting)
             if (s_bridge.handle == handle) {
                 s_bridge.handle = BLE_HS_CONN_HANDLE_NONE;
                 s_bridge.status.connected = false;
+                s_bridge.status.tested = false;
+                if (s_bridge.status.state == BLE_BRIDGE_ERROR) s_bridge.desired = false;
                 s_bridge.terminating = false;
             }
             portEXIT_CRITICAL(&s_lock);
@@ -397,14 +425,19 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         s_bridge.desired = false;
         stop = !s_bridge.terminating;
         s_bridge.terminating = true;
-        s_bridge.status.error = 0;
-        s_bridge.status.state = BLE_BRIDGE_IDLE;
+        s_bridge.status.tested = false;
+        fail_with_reason(BLE_HS_ETIMEOUT, BLE_BRIDGE_FAILURE_TEST_TIMEOUT);
         power_bridge_disconnect(&s_bridge.input);
     }
     if (s_bridge.desired && handle != BLE_HS_CONN_HANDLE_NONE) {
-        uint32_t last = s_bridge.input.valid_samples ? s_bridge.input.last_sample_ms : s_bridge.connected_ms;
+        bool subscribed = s_bridge.phase >= PHASE_INFO_CHARS;
+        bool has_sample = s_bridge.input.valid_samples != 0;
+        uint32_t last = has_sample ? s_bridge.input.last_sample_ms
+            : subscribed ? s_bridge.subscribed_ms : s_bridge.connected_ms;
+        uint32_t timeout = has_sample ? BLE_BRIDGE_NO_SAMPLE_MS
+            : subscribed ? BLE_BRIDGE_FIRST_SAMPLE_MS : BLE_BRIDGE_DISCOVER_MS;
         if (s_bridge.status.state == BLE_BRIDGE_ERROR
-                || (int32_t)(now - last) >= (int32_t)BLE_BRIDGE_NO_SAMPLE_MS) {
+                || (int32_t)(now - last) >= (int32_t)timeout) {
             if (s_bridge.status.state != BLE_BRIDGE_ERROR) {
                 failed(BLE_HS_ETIMEOUT);
             }
@@ -614,7 +647,9 @@ void ble_power_bridge_host_reset(void)
     s_bridge.status.connected = false;
     s_bridge.phase = PHASE_NONE;
     s_bridge.status.state = BLE_BRIDGE_ERROR;
+    s_bridge.status.failure = BLE_BRIDGE_FAILURE_INTERRUPTED;
     s_bridge.status.error = BLE_HS_ETIMEOUT;
+    s_bridge.status.tested = false;
     s_bridge.desired = false;
     power_bridge_disconnect(&s_bridge.input);
     portEXIT_CRITICAL(&s_lock);

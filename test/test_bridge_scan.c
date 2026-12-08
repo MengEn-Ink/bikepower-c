@@ -66,6 +66,14 @@ int main(void)
     advertise(8, true, "");
     assert(ble_scanner_serialize_results(text, sizeof(text)) && strstr(text, "\"name\":\"\""));
     ble_scanner_stop();
-    puts("功率计扫描：CPS筛选/无名/同名隔离/扫描回应合并/过期候选通过");
+    assert(ble_scanner_start(8000) == ESP_OK);
+    advertise(21, false, "SplitName");
+    advertise(22, false, "Background");
+    advertise(21, true, "");
+    assert(ble_scanner_serialize_results(text, sizeof(text)) && strstr(text, "SplitName"));
+    for (unsigned i = 1; i <= BLE_SCAN_MAX_RESULTS; i++) advertise(i, true, "OtherCPS");
+    assert(ble_scanner_serialize_results(text, sizeof(text)) && strstr(text, "\"truncated\":true"));
+    ble_scanner_stop();
+    puts("功率计扫描：CPS筛选/无名/同名隔离/双向分包合并/过期候选/容量提示通过");
     return 0;
 }

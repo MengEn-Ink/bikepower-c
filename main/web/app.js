@@ -33,7 +33,7 @@
     wire:null, revision:0, runtime:"normal", rawPower:0, wifiDeadline:0,
     bridgeStage:"idle", bridgeHeartInitialized:false, copyIdentity:false,
     nameSource:"board", customName:"", toastTimer:0, pacers:[], runPacers:[],
-    bridge:null, bridgeRuntime:null, output:null, testCandidate:null,
+    bridge:null, bridgeRuntime:null, output:null, testCandidate:null, scanFailure:"",
     pendingReplacementKey:null, replaceSlot:null, polling:false, closed:false,
     closeRequested:false, closeConfirmed:false, leaseVersion:0, idleSeconds:300,
     renewing:false, activityTimer:0, activityPending:false, lastRenewAt:0,
@@ -1122,6 +1122,7 @@
   });
   async function scan() {
     if (state.testCandidate !== null) return;
+    state.scanFailure = "";
     $("rescanBtn").disabled = true;
     try {
       await api("bridge/scan",{});
@@ -1134,7 +1135,9 @@
   $("rescanBtn").addEventListener("click",scan);
   function renderScan(data) {
     if (state.testCandidate !== null) return;
-    $("scanStatus").textContent = data.scanning ? "正在扫描附近 CPS 功率计…":data.devices.length ? "选择功率计并踩动曲柄进行测试":"未发现 CPS 功率计，请唤醒后重新扫描";
+    $("scanStatus").textContent = state.scanFailure || (data.scanning ? "正在扫描附近 CPS 功率计…"
+      : data.truncated ? "候选列表已满；如未见目标，请靠近功率计后重扫"
+      : data.devices.length ? "选择功率计并踩动曲柄进行测试":"未发现 CPS 功率计，请唤醒后重新扫描");
     $("scanResults").replaceChildren();
     data.devices.forEach(function(item) {
       var row = document.createElement("article"), text = document.createElement("div");
@@ -1147,12 +1150,21 @@
       button.disabled = saved;
       button.addEventListener("click",async function() {
         button.disabled = true;
+        state.scanFailure = "";
+        state.testCandidate = {address:item.address,type:item.addr_type,pending:true};
+        $("scanResults").querySelectorAll("button").forEach(function(b) { b.disabled = true; });
         try {
           await api("bridge/control",{action:"test",candidate:item.candidate});
-          state.testCandidate = {address:item.address,type:item.addr_type};
-          $("scanStatus").textContent = "正在连接；请踩动曲柄，等待两份有效通知（最长 30 秒）";
-          $("scanResults").querySelectorAll("button").forEach(function(b) { b.disabled = true; });
-        } catch (e) { button.disabled = false; $("scanStatus").textContent = e.message; }
+          if (state.testCandidate && state.testCandidate.pending) {
+            state.testCandidate.pending = false;
+            state.testCandidate.deadline = performance.now() + 33000;
+            $("scanStatus").textContent = "正在连接；请踩动曲柄，等待两份有效通知（最长 30 秒）";
+          }
+        } catch (e) {
+          state.testCandidate = null;
+          state.scanFailure = e.message;
+          renderScan(data);
+        }
       });
       row.append(text,button); $("scanResults").appendChild(row);
     });
@@ -1313,8 +1325,9 @@
       countdown(o.remaining_sec,version,startedAt);
       if (state.closed) return;
       var key = rememberBridge(o.bridge);
-      if (state.testCandidate && key === deviceKey(state.testCandidate.address,state.testCandidate.type)) {
-        if (o.bridge.tested && o.bridge.valid) {
+      if (state.testCandidate && !state.testCandidate.pending && o.bridge.temporary
+          && key === deviceKey(state.testCandidate.address,state.testCandidate.type)) {
+        if (o.bridge.tested && o.bridge.connected && ![0,8,9].includes(o.bridge.state)) {
           state.draft.device = key; state.testCandidate = null; state.bridgeStage = "tested";
           if (!state.bridgeHeartInitialized) {
             state.draft.heart.enabled = false; state.draft.broadcast.heart = false; state.bridgeHeartInitialized = true;
@@ -1340,10 +1353,20 @@
             text("scanStatus","测试通过；列表已满，请选择要替换的功率计");
           }
           renderDevice(); renderSource(); renderHeart(); edited();
-          if (!state.pendingReplacementKey) showToast("测试通过，保存后才会切换实际输出");
+          if (!state.pendingReplacementKey) showToast(o.bridge.valid
+            ? "测试通过，保存后才会切换实际输出"
+            : "已验证功率通知，但数据不够连续；骑行时请确认实时功率");
         } else if ([0,9].includes(o.bridge.state)) {
-          state.testCandidate = null; $("scanStatus").textContent = "测试未通过，请唤醒功率计后重试";
+          var reasons = ["", "连接失败", "CPS 服务发现未完成", "未找到可通知的功率特征",
+            "未找到通知描述符", "订阅失败", "未收到足够的功率通知", "功率数据格式无效", "连接中断", "测试超时"];
+          state.testCandidate = null;
+          state.scanFailure = "测试未通过：" + (reasons[o.bridge.failure] || "请唤醒功率计后重试")
+            + (o.bridge.error ? "（错误 " + o.bridge.error + "）" : "");
         }
+      }
+      if (state.testCandidate && performance.now() >= state.testCandidate.deadline) {
+        state.testCandidate = null;
+        state.scanFailure = "测试未通过：未收到设备测试结果，请重试";
       }
       if (o.revision !== state.revision && !state.busy) {
         var dirty = isDirty(); await load(dirty);

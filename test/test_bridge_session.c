@@ -345,7 +345,8 @@ static void temporary_session_stops_after_thirty_seconds(void)
     assert(s_bridge.status.connected);
     tick(130000);
     assert(!s_bridge.desired && !s_bridge.status.connected);
-    assert(s_bridge.status.state == BLE_BRIDGE_IDLE);
+    assert(s_bridge.status.state == BLE_BRIDGE_ERROR && !s_bridge.status.tested);
+    assert(s_bridge.status.failure == BLE_BRIDGE_FAILURE_TEST_TIMEOUT);
     int connects_before = s_connects;
     tick(200000);
     assert(s_connects == connects_before);
@@ -486,8 +487,30 @@ static void disconnect_before_connect_callback_is_terminal(void)
     assert(s_connects == 2 && s_bridge.connecting);
 }
 
+static void temporary_setup_and_slow_notifications_are_independent(void)
+{
+    reset_session(0x61);
+    assert(ble_power_bridge_request(&s_peer, true) == ESP_OK);
+    tick(100);
+    established();
+    for (int i = 0; i < 13; i++) tick(4100 + i);
+    assert(s_bridge.phase == PHASE_READY && s_bridge.status.connected);
+    tick(5100);
+    assert(s_bridge.status.connected && !s_bridge.status.tested);
+    notification(6100, 0);
+    tick(6100);
+    assert(!s_bridge.status.tested);
+    notification(10100, 0);
+    tick(10100);
+    assert(s_bridge.status.tested && s_bridge.status.connected);
+    assert(!ble_power_bridge_status(&s_calibration, 10100).sample.valid);
+    tick(15100);
+    assert(!s_bridge.status.connected && s_bridge.status.state == BLE_BRIDGE_ERROR);
+}
+
 int main(void)
 {
+    temporary_setup_and_slow_notifications_are_independent();
     disconnect_before_connect_callback_is_terminal();
     optional_identity_errors_do_not_break_power();
     clock_sample_ahead_of_tick_does_not_expire();

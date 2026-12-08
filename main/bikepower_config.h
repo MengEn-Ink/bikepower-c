@@ -231,8 +231,12 @@ typedef enum {
 #define BLE_NOTIFY_SUBSCRIPTION_MAX   12
 #define BLE_SCAN_DEFAULT_MS          8000   // 模板库扫描附近 BLE 设备的默认时长
 #define BLE_SCAN_MAX_RESULTS         12     // 扫描结果缓存上限，避免配网态占用过多内存
+#define BLE_SCAN_INTERVAL_MS         60
+#define BLE_SCAN_WINDOW_MS           30
 #define BLE_BRIDGE_TEST_MS           30000u
 #define BLE_BRIDGE_CONNECT_MS        8000u
+#define BLE_BRIDGE_DISCOVER_MS       10000u
+#define BLE_BRIDGE_FIRST_SAMPLE_MS   10000u
 #define BLE_BRIDGE_NO_SAMPLE_MS      5000u
 #define BLE_BRIDGE_CONN_SCAN_ITVL_MS   30   // 直连发现功率计的扫描节拍（0.625ms/单位换算在调用处）
 #define BLE_BRIDGE_CONN_SCAN_WINDOW_MS 30   // 与节拍相等 = 持续扫描，缩短已绑定设备的发现时间
