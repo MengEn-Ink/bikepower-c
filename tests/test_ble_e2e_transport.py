@@ -19,7 +19,8 @@ class TransportTests(unittest.TestCase):
         original = fixture_groups()
         current = dict(original)
         session = types.SimpleNamespace(
-            address="target", connect=AsyncMock(), disconnect=AsyncMock(),
+            address="target", connect=AsyncMock(), connect_with_retry=AsyncMock(),
+            disconnect=AsyncMock(),
             client=types.SimpleNamespace(read_gatt_char=AsyncMock(
                 return_value=config.expected_firmware_name("generic-c3").encode())),
         )
@@ -35,7 +36,8 @@ class TransportTests(unittest.TestCase):
         session.read_snapshot = read_snapshot
         session.commit_all = commit
         args = types.SimpleNamespace(device_name="BikePower", scan_timeout=1, board="generic-c3",
-                                     profile="running", settle_seconds=0, duration=3, target_power=250)
+                                     profile="running", settle_seconds=0, duration=3, target_power=250,
+                                     port="")
         with patch.object(profile, "DeviceSession", return_value=session) as factory, \
                 patch.object(profile.subprocess, "run", return_value=types.SimpleNamespace(returncode=0)) as run, \
                 patch.object(asyncio, "sleep", AsyncMock()), \
@@ -49,10 +51,24 @@ class TransportTests(unittest.TestCase):
         import ble_selftest as selftest
         scanner = types.SimpleNamespace(find_device_by_filter=AsyncMock(return_value=None),
                                         find_device_by_name=AsyncMock(), discover=AsyncMock())
+
+        class BoomClient:
+            def __init__(self, *args, **kwargs):
+                raise RuntimeError("显式地址直连被拒绝")
+
+        async def no_winrt_services(_address):
+            return set(), types.SimpleNamespace()
+
         with patch.object(selftest, "BleakScanner", scanner), \
+                patch.object(selftest, "reset_windows_bluetooth_radio", AsyncMock()), \
+                patch.object(selftest, "collect_winrt_services", no_winrt_services), \
+                patch.object(selftest, "BleakClient", BoomClient), \
                 patch.dict(os.environ, {"BIKEPOWER_BLE_ADDRESS": "target"}):
-            self.assertEqual(asyncio.run(selftest.main()), 1)
+            with self.assertRaises(RuntimeError):
+                asyncio.run(selftest.main())
+        scanner.find_device_by_filter.assert_not_awaited()
         scanner.find_device_by_name.assert_not_awaited()
+        scanner.discover.assert_not_awaited()
         scanner.discover.assert_not_awaited()
 
     def test_explicit_address_never_falls_back(self):
@@ -85,7 +101,9 @@ class TransportTests(unittest.TestCase):
             self.assertIsNone(session.client)
         with patch.dict(sys.modules, {"bleak": types.SimpleNamespace(BleakClient=factory)}):
             asyncio.run(exercise())
-        factory.assert_called_once_with(device, timeout=20.0, winrt={"use_cached_services": False})
+        factory.assert_called_once_with("target", timeout=20.0,
+                                        winrt={"use_cached_services": False},
+                                        services=config.CONNECT_SERVICE_UUIDS)
         client.disconnect.assert_awaited_once()
 
     def test_meta_fence_rejects_mixed_snapshot(self):
@@ -110,7 +128,8 @@ class TransportTests(unittest.TestCase):
     def test_cancelled_gatt_runs_original_restore_and_disconnect(self):
         args = types.SimpleNamespace(device_name="BikePower", scan_timeout=1, board="",
                                      port="COM-test", settle_seconds=0)
-        session = types.SimpleNamespace(connect=AsyncMock(), disconnect=AsyncMock(),
+        session = types.SimpleNamespace(connect=AsyncMock(), connect_with_retry=AsyncMock(),
+                                        disconnect=AsyncMock(),
                                         read_snapshot=AsyncMock(return_value=({"revision": 1, "schema": 14}, fixture_groups())),
                                         control=AsyncMock(side_effect=asyncio.CancelledError()))
         restore = AsyncMock()
