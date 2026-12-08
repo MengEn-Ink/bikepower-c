@@ -64,9 +64,13 @@ class TransportTests(unittest.TestCase):
                 patch.object(selftest, "collect_winrt_services", no_winrt_services), \
                 patch.object(selftest, "BleakClient", BoomClient), \
                 patch.dict(os.environ, {"BIKEPOWER_BLE_ADDRESS": "target"}):
-            with self.assertRaises(RuntimeError):
-                asyncio.run(selftest.main())
-        scanner.find_device_by_filter.assert_not_awaited()
+            if sys.platform == "win32":
+                # Windows 显式地址直连，不经过扫描；连不上直接抛错
+                with self.assertRaises(RuntimeError):
+                    asyncio.run(selftest.main())
+            else:
+                # 非 Windows 仍需扫描，但扫描落空即失败，不回退到名称
+                self.assertEqual(asyncio.run(selftest.main()), 1)
         scanner.find_device_by_name.assert_not_awaited()
         scanner.discover.assert_not_awaited()
         scanner.discover.assert_not_awaited()
