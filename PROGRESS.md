@@ -1,13 +1,19 @@
 # BikePower C — 项目进度
 
 > 当前行为：[技术参考](docs/dev/01-technical-reference.md)；早期重写背景见 [归档](docs/archive/01-cidf-nimble-rewrite.md)
-> 当前固件版本：v4.5.1（已发布，tag `v4.5.1`，2026-12-03，P0 5/5 PASS、P1 十项 NOT_RUN；上一正式版 `v4.5.0`（tag `v4.5.0`，2026-12-01）；C + ESP-IDF v5.5.4 + NimBLE，ESP32-C3）
+> 当前固件版本：v4.5.2（已发布，tag `v4.5.2`，2026-12-08）；上一正式版 `v4.5.1`（tag `v4.5.1`，2026-12-03）；C + ESP-IDF v5.5.4 + NimBLE，ESP32-C3
 > 主仓库：[github.com/MengEn-Ink/bikepower-c](https://github.com/MengEn-Ink/bikepower-c)
 > 发布与部署：GitHub Release + GitHub Actions + GitHub Pages（唯一链路）
 
 ## 发布后的本地候选（未发布）
 
 - 桥接候选：修复分包名称覆盖、首包等待起点、慢通知测试计数和页面失败提示；桥接主机、双主题门户、静态门禁、Windows 免按键脚本 6/6 和 ESP-IDF 构建通过。前次 BP_4F4A→BP_3AEE 实测扫描 5/5、临时测试 4/5（260–294 W、87–92 rpm）。复测首轮 0.313 秒发现，选择后 Windows WLAN 驱动断开热点，无法确认 BLE 最终结果，余下 4 轮未执行。回刷原候选、应用校验、启动和电脑网络恢复通过；NVS 有效配对密钥未变，通知订阅和射频校准记录变更。严格验收未通过，未发版。
+
+## v4.5.2 正式发布（2026-12-08）
+
+- 内容：桥接扫描分包覆盖与截断上报、发现/首包分阶段超时、临时测试样本资格解耦、配网页失败原因保留；新增 Windows 双板免按键验收脚本。
+- 实板：P0 验收见 `build/release/4.5.2/evidence/device-acceptance-generic-c3.json`；双板 BP_4F4A→BP_3AEE 扫描 5/5、临时测试 4/5（260–294 W、87–92 rpm），复测因 Windows WLAN 驱动断开中断。
+- P1 门户 HTTP、广播项数据面、实体按钮、WiFi 二次确认、LED、手机 Captive、配网退出、Zwift、跑步 App、跑步 BLE 仍 NOT_RUN；桥接多型号兼容性未取得证据。
 
 ## v4.5.1 正式发布（2026-12-03）
 
