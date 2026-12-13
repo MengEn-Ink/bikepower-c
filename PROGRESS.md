@@ -12,6 +12,8 @@
 - ② 配网页删除：删最后一台自动切模拟并提示；`renderIdentity` 空设备兜底。③ 保存：`encode`/`save` 补默认值与明确失败提示，`copy_identity`、`replace_slot` 仅在真实桥接携带。设备端 `copy_identity` 只在真实桥接生效，`addr_type` 域层校验放宽到 0–3。
 - 主机验证：领域 6251/0、`test_bridge_session.py`（桥接会话/功率计扫描含新增断言/桥接运行时）全 PASS、`test_portal_config_save.py` 新增两条用例 PASS、Badcase 门禁 PASS；`test_pages_exceptions.py` 因 worktree 缺 playwright 依赖未跑。
 - 实板验证：测试镜像（`-DPORTAL_TEST_AUTO_CONFIG=ON`，免按键进配网）扫描识别真实第三方功率计 `R200 24125`（`db189085b9cd`、`addr_type=1`、RSSI −41、`declared=true`），候选测试 `connected=true`、`tested=true`、`valid=true`、收到 2 帧 CPS 采样；功率/踏频为 0 仅因设备静止未被踩踏。证据 `tests/reports/release-4.5.2/bridge-real-meter-fix.json`，验收后已回刷正式固件并恢复电脑网络。
+- 候选包：`build/release/candidates/4.5.3/generic-c3`，merged 1,271,632 B、sha256 `485f9625d503ee7eeb28b90ec25fac46afc7a34449010db9f9d257efa404f9fe`，zip 1,490,812 B；干净构建 759 秒，freeze 与 merge 校验 PASS，endurance NOT_RUN，P0 项未复跑、沿用 4.5.2 证据。
+- 门禁：badcase PASS、常量一致性 302/0、文档质量门禁通过、pre-push 6/6；领域 6251/0、portal-config PASS、桥接会话/扫描/运行时 PASS；`test_portal_runtime.py` 本轮未复跑。已推送 `ad1f686`，未打 tag、未发布。
 - 未完成：BP_4F4A 未上电广播，未按用户设想作为第二台功率计参与本次实测；已保存设备 RPA 漂移后的按名重扫兜底未实现；P1 门户/按钮/LED/Zwift 等仍未验。
 
 ## v4.5.2 正式发布（2026-12-08）

@@ -15,7 +15,7 @@ Pages 手册分为设备按键与手机操作：手机机身内复用实际配�
 - 设备配网：参数保存到 NVS，普通配网保持 BLE 在线，默认 300 秒，可信页面操作续期；后台轮询不续期。
 - 电脑工具台：网页刷写、实时监控、设备比对、配置读写、健康检查与[设备状态](https://mengen-ink.github.io/bikepower-c/#/device-status)。含遥测的候选固件支持内存/CPU 百分比、RSSI 与独立详情窗口；手机可打开状态页面，蓝牙连接需浏览器支持 Web Bluetooth。
 
-**网页刷写只提供正式 GitHub Release。** 当前固件 v4.5.3 为通用 ESP32-C3 正式版（tag `v4.5.3`）；最新正式版可在 Releases/Pages 中核对，M5Stamp C3 保留历史版本。完整设备矩阵、三链路/WiFi峰值、SC直接指示与其他系统兼容性未取得具体证据，不宣称Bluetooth完整认证。精确构建、验收和发行状态见 [PROGRESS](PROGRESS.md)。
+**网页刷写只提供正式 GitHub Release。** 当前固件 v4.5.3 为通用 ESP32-C3 候选版（待发布）；最新正式版可在 Releases/Pages 中核对，M5Stamp C3 保留历史版本。完整设备矩阵、三链路/WiFi峰值、SC直接指示与其他系统兼容性未取得具体证据，不宣称Bluetooth完整认证。精确构建、验收和发行状态见 [PROGRESS](PROGRESS.md)。
 
 ## 硬件
 
