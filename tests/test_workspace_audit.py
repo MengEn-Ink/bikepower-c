@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """工作区审计分类规则的回归测试。"""
+import os
 import unittest
 import subprocess
 import tempfile
@@ -43,9 +44,12 @@ class GitStatusTest(unittest.TestCase):
     def test_rename_consumes_source_path_without_phantom_entry(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
+            # git hook 会把 GIT_DIR/GIT_WORK_TREE 传进子进程，必须清掉，
+            # 否则临时仓库的 init/commit 会落到真实仓库上。
+            env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
             def git(*args):
                 return subprocess.run(['git', '-C', str(root), *args],
-                                      check=True, capture_output=True)
+                                      check=True, capture_output=True, env=env)
             git('init', '-q')
             (root / 'old name.c').write_text('source\n', encoding='utf-8')
             git('add', 'old name.c')
