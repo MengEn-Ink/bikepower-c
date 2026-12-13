@@ -593,7 +593,7 @@ static bool parse_bridge_device(const char *json, bridge_device_t *device)
 {
     int type;
     if (!json || !device || !json_get_int_checked(json, "addr_type", &type)
-        || type < 0 || type > 1
+        || type < 0 || type > 3
         || !json_string_value(json, "address") || !json_string_value(json, "name")) {
         return false;
     }
@@ -638,7 +638,7 @@ static bool parse_legacy_bridge(const char *json, bridge_config_t *bridge)
     if (!json_get_int_checked(json, "bridge_bound", &bound)) return false;
     if (bound == 0) return true;
     if (bound != 1 || !json_get_int_checked(json, "bridge_addr_type", &type)
-        || type < 0 || type > 1
+        || type < 0 || type > 3
         || !json_string_value(json, "bridge_address")) {
         return false;
     }

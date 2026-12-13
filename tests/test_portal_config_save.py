@@ -171,12 +171,23 @@ def exercise(base, *, fresh=True, close_wifi=True):
     assert stale["power"] == 0
     assert stale["bridge_runtime"]["actual_source"] == "bridge_waiting"
     request_json(base + "/api/mock/fault", {})
+    # 从“连接功率计”页返回“固定功率”页：残留 copy_identity 不能阻止模拟功率保存。
+    state = request_json(base + "/api/state")
+    complete(base, request_json(base + "/api/config", {
+        "revision": state["revision"], "cycling_source": 0,
+        "bridge_devices": state["config"]["bridge_devices"],
+        "power": 233, "copy_identity": True,
+    }))
+    assert request_json(base + "/api/state")["config"]["power"] == 233
+
     state = request_json(base + "/api/state")
     complete(base, request_json(base + "/api/config", {
         "revision": state["revision"],
         "cycling_source": 0,
         "bridge_devices": [],
+        "copy_identity": True,
     }))
+    assert request_json(base + "/api/state")["config"]["bridge_devices"] == []
     before = request_json(base + "/api/state")["remaining_sec"]
     for _ in range(5):
         request_json(base + "/api/state")

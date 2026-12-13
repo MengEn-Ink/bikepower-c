@@ -300,14 +300,15 @@ def submit(body, close):
         if (not b["temporary"] or not b["tested"]
                 or device_key(b) != device_key(new_devices[0])):
             return {"ok": False, "error": "功率计尚未通过测试"}
-    if body.get("copy_identity") and not new_devices:
+    copy_identity = bool(body.get("copy_identity")) and bool(requested["cycling_source"])
+    if copy_identity and not new_devices:
         return {"ok": False, "error": "身份只能复制自本次测试的新功率计"}
     if requested["cycling_source"] and not requested["bridge_devices"]:
         return {"ok": False, "error": "未配置真实功率计"}
     sync_primary(requested)
     STATE["transaction"] += 1
     STATE.update(pending=True, next_config=requested, close_after=close, result=1,
-                 copy_identity=bool(body.get("copy_identity")),
+                 copy_identity=copy_identity,
                  complete_at=time.monotonic() + 0.1)
     return {"ok": True, "pending": True, "transaction": STATE["transaction"]}
 

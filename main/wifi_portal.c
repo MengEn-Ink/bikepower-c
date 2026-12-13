@@ -518,7 +518,11 @@ static esp_err_t submit_config(httpd_req_t *req, bool close_wifi)
     }
     if (ok && added_count > 0 && !tested_new) ok = false;
     if (ok && copy_identity) {
-        if (!tested_new) {
+        /* 只有真实桥接才复制功率计身份；模拟输出忽略残留标记，
+           避免从"连接功率计"页返回"固定功率"页后保存被误拒。 */
+        if (requested.bridge.source != BRIDGE_SOURCE_REAL) {
+            copy_identity = false;
+        } else if (!tested_new) {
             ok = false;
         } else {
             identity = bridge.session.identity;

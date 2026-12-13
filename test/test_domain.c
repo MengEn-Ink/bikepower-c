@@ -1414,7 +1414,7 @@ static void test_bridge_v14_json(void)
 
     const char *bad_type =
         "{\"schema_ver\":14,\"bridge_devices\":["
-        "{\"addr_type\":2,\"address\":\"000000000011\",\"name\":\"A\"}]}";
+        "{\"addr_type\":4,\"address\":\"000000000011\",\"name\":\"A\"}]}";
     CHECK(!config_store_deserialize(bad_type, &guard),
           "v14 拒绝非法地址类型");
 
@@ -1440,6 +1440,13 @@ static void test_bridge_v14_json(void)
         CHECK(guard.power == 321, "短地址解析失败不污染输出");
         free(short_input);
     }
+
+    /* 扫描层保留 identity 地址原始类型（2/3，RPA 场景），存储层必须接受。 */
+    const char *identity_type =
+        "{\"schema_ver\":14,\"cycling_source\":1,\"bridge_devices\":["
+        "{\"addr_type\":3,\"address\":\"000000000011\",\"name\":\"A\"}]}";
+    CHECK(config_store_deserialize(identity_type, &guard),
+          "v14 接受 identity 地址类型 3");
 }
 
 static void test_config_store(void)

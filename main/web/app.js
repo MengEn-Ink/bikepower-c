@@ -90,11 +90,12 @@
       var item = devices[key];
       return {addr_type:item.addrType,address:item.address,name:item.named ? item.name:""};
     });
-    var meter = devices[config.devices[0]] || devices[config.device];
+    var meter = devices[config.devices[0]] || devices[config.device]
+      || {addrType:0,address:"000000000000",named:false,name:""};
     Object.assign(c, {sport_profile:config.sport === "running" ? 1:0,
       cycling_source:config.source === "bridge" ? 1:0,
       bridge_devices:saved,bridge_bound:saved.length ? 1:0,bridge_address:saved.length ? meter.address:"000000000000",
-      bridge_addr_type:meter.addrType,bridge_name:saved.length ? (meter.named ? meter.name:""):c.bridge_name,
+      bridge_addr_type:saved.length ? meter.addrType:0,bridge_name:saved.length ? (meter.named ? meter.name:"") : "",
       bridge_calibration:["raw","watts","percent"].indexOf(config.calibration.mode),
       bridge_watts:config.calibration.watts,bridge_percent_x10:Math.round((100 + config.calibration.percent) * 10),
       mode:s.mode === "pacer" ? 1:0,power:s.power,cadence:s.cadence,weight:s.weight,
@@ -576,9 +577,15 @@
       row.querySelector('[data-action="delete"]').addEventListener("click",function() {
         if (!window.confirm("删除已保存功率计“" + item.name + "”？")) return;
         state.draft.devices.splice(index,1);
+        /* 删空后必须回到模拟输出：否则桥接模式没有设备，保存会被直接拦下，
+           表现为“删除记录删不掉”。 */
+        var emptied = !state.draft.devices.length;
+        if (emptied) state.draft.source = "simulation";
         state.draft.device = state.draft.devices[0] || deviceKey("000000000000",0);
         state.copyIdentity = false;
+        state.replaceSlot = null;
         renderAll(); edited();
+        if (emptied) showToast("已删除最后一台功率计，输出切换为模拟，点「保存」生效");
       });
       list.appendChild(fragment);
     });
@@ -602,7 +609,8 @@
 
   function renderIdentity() {
     var device = devices[state.draft.device] || devices[state.draft.devices[0]]
-      || devices[deviceKey("000000000000",0)];
+      || devices[deviceKey("000000000000",0)]
+      || {name:"未选择功率计",named:false,info:clone(emptyIdentity),address:"",addrType:0};
     var canCopy = testedBridgeReady();
     if (!canCopy) state.copyIdentity = false;
     $("copyIdentity").checked = state.copyIdentity;
@@ -1175,13 +1183,22 @@
       state.closeRequested = true;
       clearTimeout(state.activityTimer); state.activityTimer = 0; state.activityPending = false;
     }
-    if (!close && (!validFields() || (state.draft.source === "bridge" && !bridgeReady()))) return;
+    if (!close) {
+      if (!validFields()) { showToast("有字段未通过校验，请先修正再保存"); return; }
+      if (state.draft.source === "bridge" && !bridgeReady()) {
+        showToast("还没有可用的功率计记录。请选择「模拟」输出，或先测试一台功率计后再保存");
+        return;
+      }
+    }
     setBusy(true); state.message = ""; state.saveUncertain = false;
     var transaction = 0, confirmedFailure = false;
     try {
+      var pending = close ? null : pendingConfig();
+      var bridgeMode = !!pending && pending.source === "bridge";
       var body = close ? {revision:state.revision}:Object.assign(
-        encode(pendingConfig()),{revision:state.revision,copy_identity:state.copyIdentity});
-      if (!close && state.replaceSlot !== null) body.replace_slot = state.replaceSlot;
+        encode(pending),{revision:state.revision,
+          copy_identity:!!state.copyIdentity && bridgeMode && testedBridgeReady()});
+      if (!close && bridgeMode && state.replaceSlot !== null) body.replace_slot = state.replaceSlot;
       var accepted = await api(close ? "close-wifi":"config",body);
       transaction = accepted.transaction;
       for (var n = 0; n < 20; n++) {

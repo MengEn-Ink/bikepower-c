@@ -78,7 +78,7 @@ bool power_bridge_config_validate(bridge_config_t *c)
         bool terminated = memchr(candidate.name, '\0', sizeof(candidate.name)) != NULL;
         if (!terminated) candidate.name[BRIDGE_NAME_MAX - 1] = '\0';
         bool valid = candidate.bound == 1
-            && candidate.addr_type >= 0 && candidate.addr_type <= 1
+            && candidate.addr_type >= 0 && candidate.addr_type <= 3
             && !address_is_zero(candidate.addr) && terminated
             && device_identity_text_valid((const uint8_t *)candidate.name,
                                           strlen(candidate.name));
