@@ -1,11 +1,11 @@
 # BikePower C — 项目进度
 
 > 当前行为：[技术参考](docs/dev/01-technical-reference.md)；早期重写背景见 [归档](docs/archive/01-cidf-nimble-rewrite.md)
-> 当前固件版本：v4.5.2（已发布，tag `v4.5.2`，2026-12-08）；上一正式版 `v4.5.1`（tag `v4.5.1`，2026-12-03）；C + ESP-IDF v5.5.4 + NimBLE，ESP32-C3
+> 当前固件版本：v4.5.3（候选，2026-12-13，编译通过待发布）；上一正式版 `v4.5.2`（tag `v4.5.2`，2026-12-08）；C + ESP-IDF v5.5.4 + NimBLE，ESP32-C3
 > 主仓库：[github.com/MengEn-Ink/bikepower-c](https://github.com/MengEn-Ink/bikepower-c)
 > 发布与部署：GitHub Release + GitHub Actions + GitHub Pages（唯一链路）
 
-## 发布后的本地候选（未发布，v4.5.3 候选）
+## v4.5.3 候选（修复桥接三问题）
 
 - 用户反馈三问题：①部分型号功率计扫描识别率不足、识别到了也测试不通过；②删除已保存功率计记录有时删不掉，导致添加第二台出错；③从连接功率计页返回固定功率页后改动无法保存。三条均已在代码层修复并编译通过（正式镜像 1,205,072 B；测试镜像 1,206,304 B）。
 - ① 扫描：`main/ble_scanner.c` 广播 UUID 解析覆盖 16/32/128 位列表；地址类型放宽到 0–3 并保留原类型连接；槽位只按地址去重，CPS 候选优先顶替非 CPS 弱广播；无 CPS 时回退输出有名字设备并带 `declared` 字段；候选选择同步放宽。① 测试：`main/ble_power_bridge.c` 的 0x2A63 接受 NOTIFY/INDICATE/READ，无 CCCD 时跳过订阅直接等待首帧，新增 4 秒无帧主动读取（`BLE_BRIDGE_SAMPLE_READ_MS`）。

@@ -2,7 +2,7 @@
 
 本项目遵循 [SemVer](https://semver.org/lang/zh-CN/)。版本号格式 `vMAJOR.MINOR.PATCH`。
 
-## [4.5.3] - 待发布
+## [4.5.3] - 2026-12-13
 
 ### 变更摘要
 - 桥接扫描兼容性：广播 UUID 解析扩展到 16/32/128 位三种列表，CPS（0x1818）不再因放在 32 位或 128 位字段被漏掉；地址类型接受 0–3（含 public identity 与 random identity/RPA）并保留原始类型用于连接，不再直接丢弃。
