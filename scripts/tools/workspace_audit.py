@@ -5,6 +5,7 @@
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -20,9 +21,11 @@ GENERATED_SUFFIXES = ('.pyc', '.log')
 
 
 def git_status(root=ROOT):
+    # git hook 会带 GIT_DIR/GIT_WORK_TREE，会让 -C 失效并读到真实仓库，这里统一剔除。
+    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
     result = subprocess.run(
         ['git', '-C', str(root), 'status', '--porcelain=v1', '-z'],
-        capture_output=True, text=True, check=True,
+        capture_output=True, text=True, check=True, env=env,
     )
     entries = []
     chunks = iter(result.stdout.split('\0'))
