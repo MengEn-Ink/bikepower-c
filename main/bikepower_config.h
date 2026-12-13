@@ -316,11 +316,8 @@ typedef enum {
 #define WIFI_PASSWORD          "12345678"
 #define WIFI_AP_CHANNEL        1
 #define WIFI_PORT              80
-#ifdef PORTAL_TEST_AUTO_CONFIG
-#define WIFI_SHUTDOWN_MS       900000  // 测试镜像：RF 全量校准导致 AP 启动慢，放宽配网窗口
-#else
 #define WIFI_SHUTDOWN_MS       300000
-#endif
+// 测试镜像放宽配网窗口：RF 全量校准导致 AP 启动慢，倍数在使用处叠加，避免常量出现两个取值。
 // HTTP 任务独占同一静态序列化区，容量包含 JSON 转义和结尾空字符。
 #define WIFI_JSON_STATE_CAPACITY   8192
 #define WIFI_JSON_RUNTIME_CAPACITY 4096
@@ -375,9 +372,9 @@ typedef enum {
 #define DEVICE_SERIAL_PREFIX "BP-"
 #define DEVICE_SERIAL_MAC_LEN 6
 #define DEVICE_SERIAL_FORMAT DEVICE_SERIAL_PREFIX "%02X%02X%02X%02X%02X%02X"
-#define FIRMWARE_VERSION     "4.5.2"
+#define FIRMWARE_VERSION     "4.5.3"
 #define FIRMWARE_STABLE_VERSION "4.0.0"
-#define FIRMWARE_FIX_VERSION    "4.5.2"
+#define FIRMWARE_FIX_VERSION    "4.5.3"
 
 #ifndef BIKEPOWER_GIT_SHA
 #define BIKEPOWER_GIT_SHA "nogit"

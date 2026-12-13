@@ -20,6 +20,13 @@
 #include "web_index_html.h"
 #include "wifi_portal.h"
 
+// 配网闲置退出窗口：测试镜像把窗口放大三倍，正式镜像与常量保持一致。
+#ifdef PORTAL_TEST_AUTO_CONFIG
+#define WIFI_PORTAL_IDLE_SEC   ((WIFI_SHUTDOWN_MS / 1000) * 3)
+#else
+#define WIFI_PORTAL_IDLE_SEC   (WIFI_SHUTDOWN_MS / 1000)
+#endif
+
 static const char *TAG = "PORTAL";
 static httpd_handle_t s_httpd;
 static esp_timer_handle_t s_timer;
@@ -86,7 +93,7 @@ static bool arm_deadline(void)
     portENTER_CRITICAL(&s_lock);
     bool expired = s_deadline_sec && (int32_t)(s_deadline_sec - now) <= 0;
     bool accepted = !s_closing && !expired;
-    if (accepted) s_deadline_sec = now + WIFI_SHUTDOWN_MS / 1000;
+    if (accepted) s_deadline_sec = now + WIFI_PORTAL_IDLE_SEC;
     else if (!s_closing) {
         s_closing = true;
         s_deadline_sec = now + WIFI_PORTAL_REBOOT_DELAY_SEC;
@@ -358,7 +365,7 @@ static esp_err_t h_api_state(httpd_req_t *req)
     }
     cJSON_AddNumberToObject(object, "remaining_sec", remaining_seconds());
     cJSON_AddBoolToObject(object, "closing", portal_closing());
-    cJSON_AddNumberToObject(object, "idle_timeout_sec", WIFI_SHUTDOWN_MS / 1000);
+    cJSON_AddNumberToObject(object, "idle_timeout_sec", WIFI_PORTAL_IDLE_SEC);
     cJSON *pacers = cJSON_AddArrayToObject(object, "pacers");
     for (int i = 0; i < PACER_COUNT; i++) {
         cJSON *pacer = cJSON_CreateObject();
@@ -412,7 +419,7 @@ static esp_err_t h_api_runtime(httpd_req_t *req)
     cJSON_AddNumberToObject(object, "connections", ble_bikepower_conn_count());
     cJSON_AddNumberToObject(object, "remaining_sec", remaining_seconds());
     cJSON_AddBoolToObject(object, "closing", portal_closing());
-    cJSON_AddNumberToObject(object, "idle_timeout_sec", WIFI_SHUTDOWN_MS / 1000);
+    cJSON_AddNumberToObject(object, "idle_timeout_sec", WIFI_PORTAL_IDLE_SEC);
     cJSON_AddItemToObject(object, "bridge", bridge_object(&bridge.session));
     cJSON_AddItemToObject(object, "bridge_runtime",
                           bridge_runtime_object(&bridge));
@@ -703,7 +710,7 @@ esp_err_t wifi_portal_start(power_engine_t *engine)
     if (result == ESP_OK) result = esp_timer_create(&timer, &s_timer);
     if (result == ESP_OK) result = esp_timer_start_periodic(s_timer, WIFI_PORTAL_CHECK_INTERVAL_US);
     if (result != ESP_OK) { wifi_portal_stop(); portal_done(); }
-    else ESP_LOGI(TAG, "配网就绪：%u 秒，轮询不续期", WIFI_SHUTDOWN_MS / 1000);
+    else ESP_LOGI(TAG, "配网就绪：%u 秒，轮询不续期", (unsigned)WIFI_PORTAL_IDLE_SEC);
     return result;
 }
 
