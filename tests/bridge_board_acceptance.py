@@ -158,7 +158,7 @@ def validate(portal, address, addr_type, rounds):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--address', required=True)
-    p.add_argument('--addr-type', choices=(0, 1), type=int, default=0)
+    p.add_argument('--addr-type', choices=(0, 1, 2, 3), type=int, default=0)
     p.add_argument('--rounds', type=int, default=5, choices=range(1, 21), metavar='1..20')
     p.add_argument('--report', type=Path, required=True)
     p.add_argument('--host', default='192.168.4.1')

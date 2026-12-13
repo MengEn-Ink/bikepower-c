@@ -44,6 +44,7 @@ typedef struct {
     uint32_t started_ms;
     uint32_t connected_ms;
     uint32_t subscribed_ms;
+    uint32_t sample_read_ms;
     bool command_pending;
     bool command_stop;
     bool command_temporary;
@@ -144,7 +145,12 @@ static int char_cb(uint16_t handle, const struct ble_gatt_error *error,
                 s_bridge.descriptor_end = chr->def_handle - 1;
             }
             if (ble_uuid_u16(&chr->uuid.u) == POWER_CHAR_UUID
-                    && (chr->properties & BLE_GATT_CHR_PROP_NOTIFY)) {
+                    && (chr->properties & (BLE_GATT_CHR_PROP_NOTIFY | BLE_GATT_CHR_PROP_INDICATE))) {
+                s_bridge.measurement = chr->val_handle;
+            } else if (ble_uuid_u16(&chr->uuid.u) == POWER_CHAR_UUID
+                    && (chr->properties & BLE_GATT_CHR_PROP_READ)) {
+                /* 少数老型号只提供可读的 0x2A63（无 notify/indicate），
+                   记下句柄走主动读取，否则会被判成“找不到测量特征”。 */
                 s_bridge.measurement = chr->val_handle;
             }
         } else if (discovery_done(error->status, s_bridge.measurement != 0)) {
@@ -165,7 +171,14 @@ static int descriptor_cb(uint16_t handle, const struct ble_gatt_error *error,
         if (error->status == 0 && dsc) {
             if (ble_uuid_u16(&dsc->uuid.u) == 0x2902) s_bridge.cccd = dsc->handle;
         } else if (discovery_done(error->status, s_bridge.cccd != 0)) {
-            s_bridge.phase = PHASE_SUBSCRIBE;
+            if (s_bridge.cccd) {
+                s_bridge.phase = PHASE_SUBSCRIBE;
+            } else {
+                /* 没有 CCCD 说明该设备不推送，直接进入等待并靠主动读取取样。 */
+                s_bridge.subscribed_ms = clock_ms();
+                s_bridge.status.state = BLE_BRIDGE_WAITING;
+                s_bridge.phase = PHASE_INFO_CHARS;
+            }
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -206,6 +219,29 @@ static int info_char_cb(uint16_t handle, const struct ble_gatt_error *error,
             s_bridge.procedure_pending = false;
             s_bridge.info_service_index++;
             if (s_bridge.info_service_index >= 2) s_bridge.phase = PHASE_READ;
+        }
+    }
+    portEXIT_CRITICAL(&s_lock);
+    return 0;
+}
+
+static int sample_read_cb(uint16_t handle, const struct ble_gatt_error *error,
+                          struct ble_gatt_attr *attr, void *arg)
+{
+    uint8_t bytes[BLE_BRIDGE_CPS_INPUT_MAX];
+    int length = attr && attr->om ? OS_MBUF_PKTLEN(attr->om) : 0;
+    cps_input_t sample;
+    bool parsed = error->status == 0 && length > 0 && length <= (int)sizeof(bytes)
+        && os_mbuf_copydata(attr->om, 0, length, bytes) == 0
+        && cps_input_decode(bytes, length, &sample);
+    portENTER_CRITICAL(&s_lock);
+    if (callback_current(handle, arg)) {
+        s_bridge.procedure_pending = false;
+        s_bridge.sample_read_ms = clock_ms();
+        if (parsed) {
+            power_bridge_receive(&s_bridge.input, &sample, s_bridge.sample_read_ms);
+            if (s_bridge.status.test_samples < BRIDGE_VALID_SAMPLE_COUNT) s_bridge.status.test_samples++;
+            s_bridge.status.tested = s_bridge.status.test_samples >= BRIDGE_VALID_SAMPLE_COUNT;
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -378,6 +414,7 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
     bool connecting;
     bool stop = false;
     bool connect = false;
+    bool read_sample = false;
     bridge_phase_t phase = PHASE_NONE;
     bridge_context_t action;
 
@@ -466,6 +503,17 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
                 && s_bridge.read_index >= sizeof(s_read_uuids) / sizeof(s_read_uuids[0])) {
             s_bridge.phase = PHASE_READY;
         }
+        /* notify 迟迟不来（或设备只支持读取）时主动读一次 0x2A63，
+           让“识别到但测试不通过”的型号也能拿到首帧功率。 */
+        if (!s_bridge.terminating && !s_bridge.procedure_pending
+                && s_bridge.phase >= PHASE_INFO_CHARS
+                && s_bridge.status.test_samples == 0 && s_bridge.measurement
+                && (int32_t)(now - s_bridge.subscribed_ms) >= (int32_t)BLE_BRIDGE_SAMPLE_READ_MS
+                && (int32_t)(now - s_bridge.sample_read_ms) >= (int32_t)BLE_BRIDGE_SAMPLE_READ_MS) {
+            read_sample = true;
+            s_bridge.procedure_pending = true;
+            s_bridge.sample_read_ms = now;
+        }
         if (!s_bridge.terminating && !s_bridge.procedure_pending
                 && (int32_t)(now - s_bridge.retry_at_ms) >= 0
                 && s_bridge.phase > PHASE_NONE && s_bridge.phase < PHASE_READY) {
@@ -487,6 +535,7 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         s_bridge.info_service_index = 0;
         s_bridge.discovery_retries = 0;
         s_bridge.retry_at_ms = 0;
+        s_bridge.sample_read_ms = 0;
         s_bridge.phase = PHASE_NONE;
         s_bridge.status.state = BLE_BRIDGE_CONNECTING;
     }
@@ -610,6 +659,15 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
                 failed(rc);
                 portEXIT_CRITICAL(&s_lock);
             }
+        }
+    }
+    if (read_sample && rc == 0) {
+        rc = ble_gattc_read(handle, action.measurement, sample_read_cb, arg);
+        if (rc) {
+            portENTER_CRITICAL(&s_lock);
+            s_bridge.procedure_pending = false;
+            portEXIT_CRITICAL(&s_lock);
+            ESP_LOGW(TAG, "主动读取功率失败 rc=%d", rc);
         }
     }
 }

@@ -26,15 +26,30 @@ int ble_gap_disc_cancel(void)
     struct ble_gap_event event = { .type = BLE_GAP_EVENT_DISC_COMPLETE };
     s_callback(&event, s_arg); return 0;
 }
-static void advertise(uint8_t address, bool cps, const char *name)
+static void advertise_ex(uint8_t address, uint8_t type, int8_t rssi, bool cps, const char *name)
 {
     uint8_t bytes[32] = { cps };
     size_t length = strlen(name);
     memcpy(bytes + 1, name, length);
     struct ble_gap_event event = { .type = BLE_GAP_EVENT_DISC,
-        .disc = { .addr = { .type = 0, .val = { address } }, .rssi = -40,
+        .disc = { .addr = { .type = type, .val = { address } }, .rssi = rssi,
             .data = bytes, .length_data = length + 1 } };
     s_callback(&event, s_arg);
+}
+static void advertise(uint8_t address, bool cps, const char *name)
+{
+    advertise_ex(address, 0, -40, cps, name);
+}
+static bool find_candidate(uint8_t first_addr, bridge_device_t *out)
+{
+    for (unsigned i = 0; i < BLE_SCAN_MAX_RESULTS; i++) {
+        bridge_device_t device;
+        if (ble_scanner_candidate((s_generation << 4) | i, &device) && device.addr[0] == first_addr) {
+            if (out) *out = device;
+            return true;
+        }
+    }
+    return false;
 }
 int main(void)
 {
@@ -74,6 +89,34 @@ int main(void)
     for (unsigned i = 1; i <= BLE_SCAN_MAX_RESULTS; i++) advertise(i, true, "OtherCPS");
     assert(ble_scanner_serialize_results(text, sizeof(text)) && strstr(text, "\"truncated\":true"));
     ble_scanner_stop();
-    puts("功率计扫描：CPS筛选/无名/同名隔离/双向分包合并/过期候选/容量提示通过");
+
+    /* identity 地址（type 2/3，RPA 场景）必须进入候选并保留原始类型。 */
+    assert(ble_scanner_start(8000) == ESP_OK);
+    advertise_ex(31, 2, -60, true, "IdPub");
+    advertise_ex(32, 3, -60, true, "IdRnd");
+    assert(ble_scanner_serialize_results(text, sizeof(text)));
+    assert(strstr(text, "IdPub") && strstr(text, "IdRnd")
+        && strstr(text, "\"addr_type\":2") && strstr(text, "\"addr_type\":3"));
+    assert(find_candidate(31, NULL) && find_candidate(32, NULL));
+    ble_scanner_stop();
+
+    /* 完全没有 CPS 候选时回退列出有名字设备，declared=false，允许连接后验证。 */
+    assert(ble_scanner_start(8000) == ESP_OK);
+    advertise(41, false, "OldMeter");
+    assert(ble_scanner_serialize_results(text, sizeof(text)));
+    assert(strstr(text, "OldMeter") && strstr(text, "\"declared\":false"));
+    bridge_device_t fallback;
+    assert(find_candidate(41, &fallback) && fallback.name[0]);
+    ble_scanner_stop();
+
+    /* 12 个更强的非 CPS 噪声占满槽位后，CPS 仍要顶进列表。 */
+    assert(ble_scanner_start(8000) == ESP_OK);
+    for (unsigned i = 1; i <= BLE_SCAN_MAX_RESULTS; i++) advertise_ex(i, 0, -30, false, "Noise");
+    advertise_ex(50, 0, -90, true, "WeakMeter");
+    assert(ble_scanner_serialize_results(text, sizeof(text)));
+    assert(strstr(text, "WeakMeter") && !strstr(text, "Noise"));
+    ble_scanner_stop();
+
+    puts("功率计扫描：CPS筛选/无名/同名隔离/双向分包合并/过期候选/容量提示/identity地址/非CPS回退/弱信号抢占通过");
     return 0;
 }

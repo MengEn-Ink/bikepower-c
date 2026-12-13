@@ -238,6 +238,7 @@ typedef enum {
 #define BLE_BRIDGE_DISCOVER_MS       10000u
 #define BLE_BRIDGE_FIRST_SAMPLE_MS   10000u
 #define BLE_BRIDGE_NO_SAMPLE_MS      5000u
+#define BLE_BRIDGE_SAMPLE_READ_MS    4000u  // 订阅后迟迟无推送时，主动读 0x2A63 的间隔
 #define BLE_BRIDGE_CONN_SCAN_ITVL_MS   30   // 直连发现功率计的扫描节拍（0.625ms/单位换算在调用处）
 #define BLE_BRIDGE_CONN_SCAN_WINDOW_MS 30   // 与节拍相等 = 持续扫描，缩短已绑定设备的发现时间
 #define BLE_BRIDGE_DISCOVERY_RETRIES  4    // 同一条连接上发现服务失败后的原地重试次数，避免断开重连
@@ -315,7 +316,11 @@ typedef enum {
 #define WIFI_PASSWORD          "12345678"
 #define WIFI_AP_CHANNEL        1
 #define WIFI_PORT              80
+#ifdef PORTAL_TEST_AUTO_CONFIG
+#define WIFI_SHUTDOWN_MS       900000  // 测试镜像：RF 全量校准导致 AP 启动慢，放宽配网窗口
+#else
 #define WIFI_SHUTDOWN_MS       300000
+#endif
 // HTTP 任务独占同一静态序列化区，容量包含 JSON 转义和结尾空字符。
 #define WIFI_JSON_STATE_CAPACITY   8192
 #define WIFI_JSON_RUNTIME_CAPACITY 4096

@@ -23,6 +23,8 @@ typedef int portMUX_TYPE;
 #define ESP_LOGI(tag, ...) ((void)(tag))
 #define ESP_LOGW(tag, ...) ((void)(tag))
 #define BLE_GATT_CHR_PROP_NOTIFY 16
+#define BLE_GATT_CHR_PROP_INDICATE 32
+#define BLE_GATT_CHR_PROP_READ 2
 #define BLE_GAP_EVENT_CONNECT 1
 #define BLE_GAP_EVENT_DISCONNECT 2
 #define BLE_GAP_EVENT_NOTIFY_RX 3
@@ -34,6 +36,8 @@ typedef int portMUX_TYPE;
 
 typedef struct { uint8_t type; } ble_uuid_t;
 typedef struct { ble_uuid_t u; uint16_t value; } ble_uuid16_t;
+typedef struct { ble_uuid_t u; uint32_t value; } ble_uuid32_t;
+typedef struct { ble_uuid_t u; uint8_t value[16]; } ble_uuid128_t;
 typedef union { ble_uuid_t u; ble_uuid16_t u16; } ble_uuid_any_t;
 #define BLE_UUID16_INIT(v) { .u = { .type = 16 }, .value = (v) }
 static inline uint16_t ble_uuid_u16(const ble_uuid_t *uuid)
@@ -91,6 +95,10 @@ struct ble_hs_adv_fields {
     uint8_t name_len;
     uint8_t num_uuids16;
     ble_uuid16_t *uuids16;
+    uint8_t num_uuids32;
+    ble_uuid32_t *uuids32;
+    uint8_t num_uuids128;
+    ble_uuid128_t *uuids128;
 };
 typedef int (*gap_fn)(struct ble_gap_event *, void *);
 typedef int (*service_fn)(uint16_t, const struct ble_gatt_error *, const struct ble_gatt_svc *, void *);
