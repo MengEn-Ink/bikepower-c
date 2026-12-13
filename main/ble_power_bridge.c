@@ -31,6 +31,8 @@ typedef struct {
     uint16_t info_end[2];
     uint8_t info_service_index;
     uint8_t read_index;
+    uint8_t measurement_properties;
+    bool measurement_poll_only;
     bridge_phase_t phase;
     bool procedure_pending;
     /* 发现步骤“过程结束但目标缺失”时在同一条连接上延迟重试，避免断开重连。 */
@@ -44,6 +46,7 @@ typedef struct {
     uint32_t started_ms;
     uint32_t connected_ms;
     uint32_t subscribed_ms;
+    uint32_t last_push_ms;
     uint32_t sample_read_ms;
     bool command_pending;
     bool command_stop;
@@ -135,6 +138,15 @@ static int service_cb(uint16_t handle, const struct ble_gatt_error *error,
     return 0;
 }
 
+static void begin_measurement(bool poll_only)
+{
+    s_bridge.measurement_poll_only = poll_only;
+    s_bridge.subscribed_ms = s_bridge.last_push_ms = clock_ms();
+    s_bridge.sample_read_ms = s_bridge.subscribed_ms;
+    s_bridge.status.state = BLE_BRIDGE_WAITING;
+    s_bridge.phase = PHASE_INFO_CHARS;
+}
+
 static int char_cb(uint16_t handle, const struct ble_gatt_error *error,
                    const struct ble_gatt_chr *chr, void *arg)
 {
@@ -145,17 +157,21 @@ static int char_cb(uint16_t handle, const struct ble_gatt_error *error,
                 s_bridge.descriptor_end = chr->def_handle - 1;
             }
             if (ble_uuid_u16(&chr->uuid.u) == POWER_CHAR_UUID
-                    && (chr->properties & (BLE_GATT_CHR_PROP_NOTIFY | BLE_GATT_CHR_PROP_INDICATE))) {
+                    && (chr->properties & (BLE_GATT_CHR_PROP_NOTIFY | BLE_GATT_CHR_PROP_INDICATE
+                        | BLE_GATT_CHR_PROP_READ))) {
                 s_bridge.measurement = chr->val_handle;
-            } else if (ble_uuid_u16(&chr->uuid.u) == POWER_CHAR_UUID
-                    && (chr->properties & BLE_GATT_CHR_PROP_READ)) {
-                /* 少数老型号只提供可读的 0x2A63（无 notify/indicate），
-                   记下句柄走主动读取，否则会被判成“找不到测量特征”。 */
-                s_bridge.measurement = chr->val_handle;
+                s_bridge.measurement_properties = chr->properties;
             }
         } else if (discovery_done(error->status, s_bridge.measurement != 0)) {
             if (!s_bridge.descriptor_end) s_bridge.descriptor_end = s_bridge.service_end;
-            s_bridge.phase = PHASE_DESCRIPTORS;
+            bool can_push = s_bridge.measurement_properties & (BLE_GATT_CHR_PROP_NOTIFY | BLE_GATT_CHR_PROP_INDICATE);
+            if (can_push && s_bridge.descriptor_end > s_bridge.measurement) {
+                s_bridge.phase = PHASE_DESCRIPTORS;
+            } else if (s_bridge.measurement_properties & BLE_GATT_CHR_PROP_READ) {
+                begin_measurement(true);
+            } else {
+                fail_with_reason(BLE_HS_ENOENT, BLE_BRIDGE_FAILURE_CCCD);
+            }
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -170,15 +186,12 @@ static int descriptor_cb(uint16_t handle, const struct ble_gatt_error *error,
     if (callback_current(handle, arg)) {
         if (error->status == 0 && dsc) {
             if (ble_uuid_u16(&dsc->uuid.u) == 0x2902) s_bridge.cccd = dsc->handle;
+        } else if (error->status == BLE_HS_EDONE && !s_bridge.cccd
+                && (s_bridge.measurement_properties & BLE_GATT_CHR_PROP_READ)) {
+            s_bridge.procedure_pending = false;
+            begin_measurement(true);
         } else if (discovery_done(error->status, s_bridge.cccd != 0)) {
-            if (s_bridge.cccd) {
-                s_bridge.phase = PHASE_SUBSCRIBE;
-            } else {
-                /* 没有 CCCD 说明该设备不推送，直接进入等待并靠主动读取取样。 */
-                s_bridge.subscribed_ms = clock_ms();
-                s_bridge.status.state = BLE_BRIDGE_WAITING;
-                s_bridge.phase = PHASE_INFO_CHARS;
-            }
+            s_bridge.phase = PHASE_SUBSCRIBE;
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -193,9 +206,9 @@ static int subscribe_cb(uint16_t handle, const struct ble_gatt_error *error,
     if (callback_current(handle, arg)) {
         s_bridge.procedure_pending = false;
         if (error->status == 0) {
-            s_bridge.subscribed_ms = clock_ms();
-            s_bridge.phase = PHASE_INFO_CHARS;
-            s_bridge.status.state = BLE_BRIDGE_WAITING;
+            begin_measurement(false);
+        } else if (s_bridge.measurement_properties & BLE_GATT_CHR_PROP_READ) {
+            begin_measurement(true);
         } else {
             failed(error->status);
         }
@@ -238,10 +251,13 @@ static int sample_read_cb(uint16_t handle, const struct ble_gatt_error *error,
     if (callback_current(handle, arg)) {
         s_bridge.procedure_pending = false;
         s_bridge.sample_read_ms = clock_ms();
-        if (parsed) {
+        if (parsed && !s_bridge.terminating && s_bridge.phase >= PHASE_INFO_CHARS) {
             power_bridge_receive(&s_bridge.input, &sample, s_bridge.sample_read_ms);
             if (s_bridge.status.test_samples < BRIDGE_VALID_SAMPLE_COUNT) s_bridge.status.test_samples++;
             s_bridge.status.tested = s_bridge.status.test_samples >= BRIDGE_VALID_SAMPLE_COUNT;
+        } else if (error->status == 0 && !s_bridge.terminating
+                && s_bridge.status.invalid_samples < UINT8_MAX) {
+            s_bridge.status.invalid_samples++;
         }
     }
     portEXIT_CRITICAL(&s_lock);
@@ -337,6 +353,7 @@ static int gap_cb(struct ble_gap_event *event, void *arg)
                 && event->notify_rx.attr_handle == s_bridge.measurement
                 && s_bridge.phase >= PHASE_INFO_CHARS && !s_bridge.terminating) {
             if (parsed) {
+                s_bridge.last_push_ms = now;
                 power_bridge_receive(&s_bridge.input, &sample, now);
                 if (s_bridge.status.test_samples < BRIDGE_VALID_SAMPLE_COUNT) {
                     s_bridge.status.test_samples++;
@@ -503,12 +520,12 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
                 && s_bridge.read_index >= sizeof(s_read_uuids) / sizeof(s_read_uuids[0])) {
             s_bridge.phase = PHASE_READY;
         }
-        /* notify 迟迟不来（或设备只支持读取）时主动读一次 0x2A63，
-           让“识别到但测试不通过”的型号也能拿到首帧功率。 */
+        // 可读设备在推送停顿时补采样；推送恢复后自动让出 GATT 时隙。
         if (!s_bridge.terminating && !s_bridge.procedure_pending
                 && s_bridge.phase >= PHASE_INFO_CHARS
-                && s_bridge.status.test_samples == 0 && s_bridge.measurement
-                && (int32_t)(now - s_bridge.subscribed_ms) >= (int32_t)BLE_BRIDGE_SAMPLE_READ_MS
+                && (s_bridge.measurement_properties & BLE_GATT_CHR_PROP_READ)
+                && (s_bridge.measurement_poll_only ||
+                    (int32_t)(now - s_bridge.last_push_ms) >= (int32_t)BLE_BRIDGE_PUSH_GRACE_MS)
                 && (int32_t)(now - s_bridge.sample_read_ms) >= (int32_t)BLE_BRIDGE_SAMPLE_READ_MS) {
             read_sample = true;
             s_bridge.procedure_pending = true;
@@ -529,6 +546,8 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
         s_bridge.generation++;
         s_bridge.service_start = s_bridge.service_end = s_bridge.measurement = 0;
         s_bridge.descriptor_end = s_bridge.cccd = s_bridge.read_index = 0;
+        s_bridge.measurement_properties = 0;
+        s_bridge.measurement_poll_only = false;
         memset(s_bridge.info_handles, 0, sizeof(s_bridge.info_handles));
         memset(s_bridge.info_start, 0, sizeof(s_bridge.info_start));
         memset(s_bridge.info_end, 0, sizeof(s_bridge.info_end));
@@ -635,7 +654,11 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
             rc = ble_gattc_disc_all_dscs(handle, action.measurement, action.descriptor_end, descriptor_cb, arg);
             break;
         case PHASE_SUBSCRIBE: {
-            static const uint8_t enable[2] = { 1, 0 };
+            const uint8_t enable[2] = {
+                (action.measurement_properties & BLE_GATT_CHR_PROP_NOTIFY)
+                    ? BLE_BRIDGE_CCCD_NOTIFY : BLE_BRIDGE_CCCD_INDICATE,
+                0,
+            };
             rc = ble_gattc_write_flat(handle, action.cccd, enable, sizeof(enable), subscribe_cb, arg);
             break;
         }
@@ -654,6 +677,7 @@ void ble_power_bridge_tick(const bridge_config_t *calibration, uint32_t now)
             struct ble_gatt_error error = { .status = rc };
             if (phase == PHASE_READ) read_cb(handle, &error, NULL, arg);
             else if (phase == PHASE_INFO_CHARS) info_char_cb(handle, &error, NULL, arg);
+            else if (phase == PHASE_SUBSCRIBE) subscribe_cb(handle, &error, NULL, arg);
             else {
                 portENTER_CRITICAL(&s_lock);
                 failed(rc);

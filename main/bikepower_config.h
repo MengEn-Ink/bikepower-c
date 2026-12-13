@@ -238,7 +238,11 @@ typedef enum {
 #define BLE_BRIDGE_DISCOVER_MS       10000u
 #define BLE_BRIDGE_FIRST_SAMPLE_MS   10000u
 #define BLE_BRIDGE_NO_SAMPLE_MS      5000u
-#define BLE_BRIDGE_SAMPLE_READ_MS    4000u  // 订阅后迟迟无推送时，主动读 0x2A63 的间隔
+// 订阅无新样本时启用可读测量的兜底，轮询间隔必须短于样本有效期。
+#define BLE_BRIDGE_PUSH_GRACE_MS     4000u
+#define BLE_BRIDGE_SAMPLE_READ_MS    1000u
+#define BLE_BRIDGE_CCCD_NOTIFY       0x01u
+#define BLE_BRIDGE_CCCD_INDICATE     0x02u
 #define BLE_BRIDGE_CONN_SCAN_ITVL_MS   30   // 直连发现功率计的扫描节拍（0.625ms/单位换算在调用处）
 #define BLE_BRIDGE_CONN_SCAN_WINDOW_MS 30   // 与节拍相等 = 持续扫描，缩短已绑定设备的发现时间
 #define BLE_BRIDGE_DISCOVERY_RETRIES  4    // 同一条连接上发现服务失败后的原地重试次数，避免断开重连

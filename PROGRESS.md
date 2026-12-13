@@ -8,13 +8,13 @@
 ## v4.5.3 候选（修复桥接三问题）
 
 - 用户反馈三问题：①部分型号功率计扫描识别率不足、识别到了也测试不通过；②删除已保存功率计记录有时删不掉，导致添加第二台出错；③从连接功率计页返回固定功率页后改动无法保存。三条均已在代码层修复并编译通过（正式镜像 1,205,072 B；测试镜像 1,206,304 B）。
-- ① 扫描：`main/ble_scanner.c` 广播 UUID 解析覆盖 16/32/128 位列表；地址类型放宽到 0–3 并保留原类型连接；槽位只按地址去重，CPS 候选优先顶替非 CPS 弱广播；无 CPS 时回退输出有名字设备并带 `declared` 字段；候选选择同步放宽。① 测试：`main/ble_power_bridge.c` 的 0x2A63 接受 NOTIFY/INDICATE/READ，无 CCCD 时跳过订阅直接等待首帧，新增 4 秒无帧主动读取（`BLE_BRIDGE_SAMPLE_READ_MS`）。
+- ① 扫描：兼容广播中 16/32/128 位 CPS 声明和 identity 地址；同地址空间合并分包，CPS 不会替换其他已展示的 CPS 槽位，无 CPS 时仅在扫描结束后展示有名字的未确认设备。① 测试：根据测量属性写入 Notify/Indicate 订阅位；只读或不可订阅时以 1 秒间隔持续读取，混合设备 4 秒无有效推送才启用读取兜底；主机会话回归覆盖无踏频的非零功率样本。
 - ② 配网页删除：删最后一台自动切模拟并提示；`renderIdentity` 空设备兜底。③ 保存：`encode`/`save` 补默认值与明确失败提示，`copy_identity`、`replace_slot` 仅在真实桥接携带。设备端 `copy_identity` 只在真实桥接生效，`addr_type` 域层校验放宽到 0–3。
 - 主机验证：领域 6251/0、`test_bridge_session.py`（桥接会话/功率计扫描含新增断言/桥接运行时）全 PASS、`test_portal_config_save.py` 新增两条用例 PASS、Badcase 门禁 PASS；`test_pages_exceptions.py` 因 worktree 缺 playwright 依赖未跑。
-- 实板验证：测试镜像（`-DPORTAL_TEST_AUTO_CONFIG=ON`，免按键进配网）扫描识别真实第三方功率计 `R200 24125`（`db189085b9cd`、`addr_type=1`、RSSI −41、`declared=true`），候选测试 `connected=true`、`tested=true`、`valid=true`、收到 2 帧 CPS 采样；功率/踏频为 0 仅因设备静止未被踩踏。证据 `tests/reports/release-4.5.2/bridge-real-meter-fix.json`，验收后已回刷正式固件并恢复电脑网络。
-- 候选包：`build/release/candidates/4.5.3/generic-c3`，merged 1,271,632 B、sha256 `485f9625d503ee7eeb28b90ec25fac46afc7a34449010db9f9d257efa404f9fe`，zip 1,490,812 B；干净构建 759 秒，freeze 与 merge 校验 PASS，endurance NOT_RUN，P0 项未复跑、沿用 4.5.2 证据。
-- 门禁：badcase PASS、常量一致性 302/0、文档质量门禁通过、pre-push 6/6；领域 6251/0、portal-config PASS、桥接会话/扫描/运行时 PASS；`test_portal_runtime.py` 本轮未复跑。已推送 `ad1f686`，未打 tag、未发布。
-- 未完成：BP_4F4A 未上电广播，未按用户设想作为第二台功率计参与本次实测；已保存设备 RPA 漂移后的按名重扫兜底未实现；P1 门户/按钮/LED/Zwift 等仍未验。
+- 前一测试镜像（免按键进配网）识别并连接 R200 24125，收到 2 帧有效 CPS，但功率与踏频均为 0；仅验证接通和解析，不作为动态数据或当前镜像的放行证据。
+- 前一候选包基于 `ad1f686`，已被本次复核修正替代，不能用于发版。本次主机领域 6251/0，桥接会话/扫描/运行时及配置保存回归通过。新版正式镜像的 P0 必须重新采集，4.5.2 的证据不可沿用。
+- 复核构建实板：应用区烧录校验与启动通过；骑行 ERG 目标 250 W、实测约 247 W；八组配置与 NVS 持久化、原配置恢复通过。双次重连初测第二次 WinRT 服务发现不可达，独立复测通过；耐久 322.7 秒、10 轮、156 条 CPS 通知，无失败。
+- 免按键双板：BP_4F4A 连续 3/3 轮通过，每轮 3 次新鲜非零功率/踏频观测（285–302 W、92–94 rpm），配置未变，生产模式镜像回刷校验通过；Windows 网络恢复首次轮询超时，后续读回确认已在线。删除与固定功率保存已过主机配置和浏览器回归，未作实板持久化专项；不宣称所有第三方型号或 RPA 重连场景已覆盖。
 
 ## v4.5.2 正式发布（2026-12-08）
 

@@ -80,11 +80,11 @@ static int scan_cb(struct ble_gap_event *event, void *arg)
             int slot = -1;
             int free_slot = -1;
             int weakest_other = -1;
-            int weakest_cps = -1;
             for (int i = 0; i < BLE_SCAN_MAX_RESULTS; i++) {
                 candidate_t *item = &s_candidates[i];
-                /* 同地址即同一台设备，避免 public/identity 两种类型各占一个槽。 */
-                if (item->used && memcmp(item->address.val, next.address.val, 6) == 0) {
+                // public 与 random 是独立地址空间；只合并同类基础地址与 identity。
+                if (item->used && (item->address.type & 1u) == (next.address.type & 1u)
+                        && memcmp(item->address.val, next.address.val, 6) == 0) {
                     slot = i;
                     break;
                 }
@@ -96,23 +96,15 @@ static int scan_cb(struct ble_gap_event *event, void *arg)
                     if (weakest_other < 0 || item->rssi < s_candidates[weakest_other].rssi) {
                         weakest_other = i;
                     }
-                } else if (weakest_cps < 0 || item->rssi < s_candidates[weakest_cps].rssi) {
-                    weakest_cps = i;
                 }
             }
             if (slot < 0) {
                 if (free_slot >= 0) {
                     s_candidates[free_slot] = next;
                 } else if (next.cps) {
-                    /* 功率计候选优先：先顶替最弱的非功率计广播，再顶替最弱功率计；
-                       未被顶替的功率计不会因为噪声设备占满槽位而被整批丢弃。 */
-                    int victim = weakest_other >= 0 ? weakest_other : weakest_cps;
-                    if (victim >= 0) {
-                        s_candidates[victim] = next;
-                        if (weakest_other < 0) s_truncated = true;
-                    } else {
-                        s_truncated = true;
-                    }
+                    // 保留已展示的 CPS 槽位，避免同一个候选号在测试前被换成另一台功率计。
+                    if (weakest_other >= 0) s_candidates[weakest_other] = next;
+                    else s_truncated = true;
                 }
             } else {
                 s_candidates[slot].cps |= next.cps;
@@ -190,7 +182,8 @@ bool ble_scanner_candidate(uint32_t candidate, bridge_device_t *out)
         if (s_candidates[i].used && s_candidates[i].cps) has_cps = true;
     }
     bool valid = generation == s_generation && slot < BLE_SCAN_MAX_RESULTS
-        && s_candidates[slot].used && (!has_cps || s_candidates[slot].cps);
+        && s_candidates[slot].used
+        && (s_candidates[slot].cps || (!s_scanning && !has_cps && s_candidates[slot].name[0]));
     candidate_t item = valid ? s_candidates[slot] : (candidate_t) { 0 };
     portEXIT_CRITICAL(&s_lock);
     if (!valid) return false;
@@ -235,7 +228,7 @@ size_t ble_scanner_serialize_results(char *out, size_t capacity)
         if (!items[i].used) continue;
         /* 有功率计候选时只列功率计；一个都没有时才回退列出有名字的设备，
            由用户连接后验证（老型号可能完全不广播 0x1818）。 */
-        if (has_cps ? !items[i].cps : !items[i].name[0]) continue;
+        if (has_cps ? !items[i].cps : (active || !items[i].name[0])) continue;
         char name[BRIDGE_NAME_MAX * 2];
         escape_name(items[i].name, name);
         n = snprintf(out + used, capacity - used,

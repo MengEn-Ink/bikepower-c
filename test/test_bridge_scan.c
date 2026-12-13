@@ -51,8 +51,26 @@ static bool find_candidate(uint8_t first_addr, bridge_device_t *out)
     }
     return false;
 }
+static void extended_cps_uuids(void)
+{
+    ble_uuid32_t uuid32 = {.value = POWER_SERVICE_UUID};
+    ble_uuid128_t uuid128 = {.value = {
+        0xfb, 0x34, 0x9b, 0x5f, 0x80, 0, 0, 0x80, 0, 0x10, 0, 0, 0x18, 0x18, 0, 0,
+    }};
+    struct ble_hs_adv_fields fields = {.num_uuids32 = 1, .uuids32 = &uuid32};
+    assert(adv_declares_cps(&fields));
+    uuid32.value |= 0x00010000;
+    assert(!adv_declares_cps(&fields));
+    fields.num_uuids128 = 1;
+    fields.uuids128 = &uuid128;
+    assert(adv_declares_cps(&fields));
+    uuid128.value[0] ^= 1;
+    assert(!adv_declares_cps(&fields));
+}
+
 int main(void)
 {
+    extended_cps_uuids();
     assert(ble_scanner_start(8000) == ESP_OK);
     advertise(1, true, "");
     advertise(2, false, "Heart");
@@ -88,6 +106,7 @@ int main(void)
     assert(ble_scanner_serialize_results(text, sizeof(text)) && strstr(text, "SplitName"));
     for (unsigned i = 1; i <= BLE_SCAN_MAX_RESULTS; i++) advertise(i, true, "OtherCPS");
     assert(ble_scanner_serialize_results(text, sizeof(text)) && strstr(text, "\"truncated\":true"));
+    assert(find_candidate(21, NULL) && !find_candidate(BLE_SCAN_MAX_RESULTS, NULL));
     ble_scanner_stop();
 
     /* identity 地址（type 2/3，RPA 场景）必须进入候选并保留原始类型。 */
@@ -103,6 +122,9 @@ int main(void)
     /* 完全没有 CPS 候选时回退列出有名字设备，declared=false，允许连接后验证。 */
     assert(ble_scanner_start(8000) == ESP_OK);
     advertise(41, false, "OldMeter");
+    assert(ble_scanner_serialize_results(text, sizeof(text)) && !strstr(text, "OldMeter"));
+    assert(!find_candidate(41, NULL));
+    ble_scanner_stop();
     assert(ble_scanner_serialize_results(text, sizeof(text)));
     assert(strstr(text, "OldMeter") && strstr(text, "\"declared\":false"));
     bridge_device_t fallback;

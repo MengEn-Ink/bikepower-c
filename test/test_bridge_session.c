@@ -8,6 +8,10 @@ static uint32_t s_now;
 static int s_connects;
 static int s_terminates;
 static int s_reads;
+static int s_measurement_reads;
+static int s_subscriptions;
+static uint8_t s_measurement_properties;
+static bool s_has_cccd;
 static bool s_info_missing;
 static bool s_info_error;
 static bool s_read_error;
@@ -116,7 +120,7 @@ int ble_gattc_disc_all_chrs(uint16_t handle, uint16_t first, uint16_t last,
     struct ble_gatt_chr chr = {
         .def_handle = 11,
         .val_handle = 12,
-        .properties = BLE_GATT_CHR_PROP_NOTIFY,
+        .properties = s_measurement_properties,
         .uuid.u16 = BLE_UUID16_INIT(0x2a63),
     };
     struct ble_gatt_error ok = {0};
@@ -136,7 +140,7 @@ int ble_gattc_disc_all_dscs(uint16_t handle, uint16_t first, uint16_t last,
     };
     struct ble_gatt_error ok = {0};
     struct ble_gatt_error done = {BLE_HS_EDONE};
-    cb(handle, &ok, first, &dsc, arg);
+    if (s_has_cccd) cb(handle, &ok, first, &dsc, arg);
     cb(handle, &done, first, NULL, arg);
     return 0;
 }
@@ -144,7 +148,10 @@ int ble_gattc_disc_all_dscs(uint16_t handle, uint16_t first, uint16_t last,
 int ble_gattc_write_flat(uint16_t handle, uint16_t attr, const void *data,
                          int length, attr_fn cb, void *arg)
 {
-    assert(attr == 13 && length == 2 && ((const uint8_t *)data)[0] == 1);
+    const uint8_t *bytes = data;
+    assert(attr == 13 && length == 2 && bytes[1] == 0);
+    assert(bytes[0] == ((s_measurement_properties & BLE_GATT_CHR_PROP_NOTIFY) ? 1 : 2));
+    s_subscriptions++;
     struct ble_gatt_error ok = {0};
     cb(handle, &ok, NULL, arg);
     return 0;
@@ -159,6 +166,15 @@ int ble_gattc_read_by_uuid(uint16_t handle, uint16_t first, uint16_t last,
 
 int ble_gattc_read(uint16_t handle, uint16_t attr_handle, attr_fn cb, void *arg)
 {
+    if (attr_handle == 12) {
+        assert(s_measurement_properties & BLE_GATT_CHR_PROP_READ);
+        s_measurement_reads++;
+        struct os_mbuf om = {.data = {0, 0, 210, 0}, .length = 4};
+        struct ble_gatt_attr attr = {&om};
+        struct ble_gatt_error ok = {0};
+        cb(handle, &ok, &attr, arg);
+        return 0;
+    }
     static const uint16_t handles[] = {3, 32, 34, 36, 38, 40, 42};
     assert(attr_handle == handles[s_reads % 7]);
     s_reads++;
@@ -176,7 +192,9 @@ static void reset_session(uint8_t tail)
     s_now = 0;
     s_connects = 0;
     s_terminates = 0;
-    s_reads = 0;
+    s_reads = s_measurement_reads = s_subscriptions = 0;
+    s_measurement_properties = BLE_GATT_CHR_PROP_NOTIFY;
+    s_has_cccd = true;
     s_info_missing = false;
     s_info_error = false;
     s_read_error = false;
@@ -508,8 +526,45 @@ static void temporary_setup_and_slow_notifications_are_independent(void)
     assert(!s_bridge.status.connected && s_bridge.status.state == BLE_BRIDGE_ERROR);
 }
 
+static void indication_only_uses_indication_cccd(void)
+{
+    reset_session(0x62);
+    s_measurement_properties = BLE_GATT_CHR_PROP_INDICATE;
+    assert(ble_power_bridge_request(&s_peer, true) == ESP_OK);
+    tick(100);
+    connected();
+    assert(s_subscriptions == 1);
+    notification(1000, 215);
+    notification(2000, 220);
+    ble_bridge_status_t status = ble_power_bridge_status(&s_calibration, 2000);
+    assert(status.tested && status.sample.valid && status.sample.power_w == 220);
+    assert(!status.sample.cadence_valid && s_measurement_reads == 0);
+}
+
+static void readable_meter_supplies_continuous_samples(void)
+{
+    // 分别验证纯 READ、无 CCCD 的混合设备、订阅成功但不推送的可读设备。
+    for (int variant = 0; variant < 3; ++variant) {
+        reset_session(0x63);
+        s_measurement_properties = BLE_GATT_CHR_PROP_READ;
+        if (variant > 0) s_measurement_properties |= BLE_GATT_CHR_PROP_NOTIFY;
+        s_has_cccd = variant == 2;
+        assert(ble_power_bridge_request(&s_peer, false) == ESP_OK);
+        tick(100);
+        established();
+        for (uint32_t now = 150; now <= 14000; now += 50) tick(now);
+        ble_bridge_status_t status = ble_power_bridge_status(&s_calibration, 14000);
+        assert(s_subscriptions == (variant == 2 ? 1 : 0));
+        assert(s_measurement_reads >= 3 && s_terminates == 0);
+        assert(status.connected && status.tested && status.sample.valid);
+        assert(status.sample.power_w == 210 && !status.sample.cadence_valid);
+    }
+}
+
 int main(void)
 {
+    indication_only_uses_indication_cccd();
+    readable_meter_supplies_continuous_samples();
     temporary_setup_and_slow_notifications_are_independent();
     disconnect_before_connect_callback_is_terminal();
     optional_identity_errors_do_not_break_power();
@@ -522,6 +577,6 @@ int main(void)
     generation_and_promotion_are_isolated();
     discovery_retries_in_place();
     discovery_retry_exhaustion_fails();
-    puts("桥接会话：单候选终态/通知门槛/过期/临时测试/代次隔离/发现原地重试通过");
+    puts("桥接会话：通知/指示订阅、连续主动读取、不带踏频、过期、临时测试与代次隔离通过");
     return 0;
 }
