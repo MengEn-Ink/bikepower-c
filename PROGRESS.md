@@ -91,11 +91,12 @@
 
 ## Pages 主题与体验完善（2026-12-17）
 
-- 连接门：手册页连接成功进入使用手册并按勾选启动导览，深链工具页返回原页；背景 `inert` + 焦点循环 + 关闭恢复焦点；倒计时与“立即进入”恢复可点击。
+- 连接门：连接成功后解锁蓝牙工具并停留在当前页；未连接 BLE 深链先回首页，连接后再进入目标工具；背景 `inert` + 焦点循环 + 关闭恢复焦点；倒计时与“立即进入”恢复可点击。
+- 最简首页与渐进披露：默认停留首页，只保留固件刷写与功能介绍；未连接隐藏全部 BLE 导航、工具页和状态栏，连接后才显示，断开后回首页；FAQ 页面及入口隐藏，故障排查保留在手册第 14 章；移动端仅保留功能介绍、四步操作说明与电脑端指引，移除刷写和蓝牙连接入口；设备按钮交互演示撤出，保留文字与状态图，后续改视频演示；导航补 GitHub 图标外链。
 - 视觉与布局：桌面恢复 264px 左侧目录、灰底画框与 `border-x` 主面板；卡片统一 9px 圆角并移除卡片投影/装饰渐变；手册长文用 Source Serif 4；平台条压缩、章节分组与说明；操作演示板改石墨/金色。
 - 短屏与状态页：1366×768 首访默认收起底部面板且监控不被遮挡；刷写页“下载并准备固件”移到升级说明前；设备状态页去重复主题按钮、未连接隐藏空指标、空图表显示空状态。
 - 性能与可达性：MyWhoosh 151 KB → 18 KB；手机演示源码按需加载；补 OG/Twitter/canonical、noscript、skip link、唯一 h1、粗指针 44px；亮暗 `--faint` 等对比度达 AA；部署不再复制内部 `device-status-mobile.html` 原型。
-- 验证：完整 20 浏览器入口、96 Node、17 站点生成、BLE 监控静态门禁、离线手册同步、Badcase 0、Markdown 102 文档 0 错误、docs 门禁 80 PASS/2 WARN/0 FAIL；详见 [docs/dev/74-pages-aihero-refinement.md](docs/dev/74-pages-aihero-refinement.md)。真机蓝牙/串口/手机分享未执行；未改固件、BLE、NVS 与版本号。
+- 验证：完整 20 浏览器入口、96 Node、17 站点生成、BLE 监控静态门禁、离线手册同步、Badcase 0、Markdown 102 文档 0 错误、docs 门禁 80 PASS/2 WARN/0 FAIL；`operation_gate --level quick` 的 Pages/BLE 监控/门户/站点生成等 Web 相关项全部通过，本地整包另有两个非 Web 环境项失败（Python 3.9 asyncio 0.02 秒超时、macOS 缺 `openssl/sha.h`）；详见 [docs/dev/74-pages-aihero-refinement.md](docs/dev/74-pages-aihero-refinement.md)。真机蓝牙/串口/手机分享未执行；未改固件、BLE、NVS 与版本号。
 
 ## Pages 通用文案与配图（2026-11-15，本地待上线）
 

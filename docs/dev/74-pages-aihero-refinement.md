@@ -12,9 +12,17 @@
 
 ### 连接门与无障碍
 
-- `gateReturnMode` 在打开连接门时按当前模式确定：手册页连接成功后进入使用手册，并按勾选状态启动 6 步导览（已完成过导览时不重复）；深链到工具页则返回原工具页。
+- 默认停留最简首页，不自动弹出连接门；未连接时 BLE 深链先回首页并记录目标模式，连接成功后再进入对应工具；普通连接成功后停留在当前页并解锁工具导航。
 - 连接门打开时对背景设置 `inert`，Tab/Shift+Tab 在门内循环，关闭或连接完成后恢复焦点；飞入动画结束后重新显示倒计时卡片，`立即进入 →` 可点击。
-- 同步 `GATE_COPY` 的“正在打开使用手册 / 正在返回工具页”文案。
+
+### 最简首页与渐进披露（2026-12-18 收口）
+
+- 桌面默认停留最简首页，首页只保留固件刷写与功能介绍（含支持平台与能力边界）；移除首页工具卡、解锁提示、三步引导与 FAQ 等次要模块。
+- 首页不展示工具卡；未连接时隐藏全部 BLE 导航、具体工具页和状态栏，仅保留右上角“连接蓝牙设备”；连接后才显示工具导航、工具页和状态栏，断开后回到首页并隐藏。
+- FAQ 页面及入口下线；手册保留 16 章，连接异常分类留在第 14 章“故障排查”。
+- 移动端只展示功能介绍、四步操作说明与电脑端指引，不提供固件刷写和蓝牙连接操作。
+- 设备按钮交互演示撤出，手册第 3 章保留操作表与按钮 / LED 状态图；后续生成视频演示讲解，不提前放占位内容。
+- 导航补充 GitHub 仓库 logo 图标外链。
 
 ### 金色预算与主题骨架
 
@@ -44,6 +52,7 @@
 - `npm test --prefix tests/web-flash`：96 项 Node 测试全部 PASS，遥测专项 PASS。
 - `python3 tests/check_ble_monitor.py`：PASS；`python3 tests/test_prepare_web_flash_site.py`：17 项 OK；`python3 scripts/tools/sync_user_docs.py --check`：离线手册一致。
 - `python3 scripts/tools/badcase_gate.py`：PASS 0 错误；`python3 scripts/tools/check_markdown_links.py`：102 份文档 0 错误；`python3 scripts/tools/quality_gate.py --level docs --no-build`：80 PASS / 2 WARN / 0 FAIL。
-- 专项复核：连接门 12 次 Tab 全部留在门内；手册页连接成功后进入手册并启动导览，深链 `#/monitor` 返回实时监控；设备比对 primary 随采集步骤从第三方→开发板→分析切换；1366×768 首次访问默认收起底部面板且监控主区不被遮挡；`pointer: coarse` 下状态栏与主要按钮为 44px；320–1600px 全路由无横向溢出，每页仅 1 个可见 h1。
+- 专项复核：连接门 12 次 Tab 全部留在门内；默认首页不自动跳转或弹门；未连接 `#/monitor` 回首页且不展示工具/状态栏，连接后首页仍只保留刷写与功能介绍并显示工具导航，断开回首页；手册 16 章且第 3 章无交互演示、第 14 章保留故障排查；320–1600px 全路由无横向溢出，每页仅 1 个可见 h1。
+- `python3 tests/operation_gate.py --level quick`：Pages/BLE 监控/门户/站点生成等 Web 相关项全部 PASS；本地 macOS 整包另有两个非 Web 环境项失败（Python 3.9 `test_virtual_observation.py` 0.02 秒 asyncio 超时、`test_ble_bond_cache.py` 缺 `openssl/sha.h`），本轮未改固件或 C 代码。
 - 首屏资源：本地实测资源请求 24 项 / 289 KB（未压缩），`phone-portal-source.js` 不再首屏加载，MyWhoosh 标识 151 KB → 17.6 KB。
 - 真机蓝牙、串口刷写与手机真机分享未执行；本轮只改网页与部署工作流，不改变固件、BLE、NVS 与配网门户。
