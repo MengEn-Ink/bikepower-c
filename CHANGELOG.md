@@ -2,6 +2,15 @@
 
 本项目遵循 [SemVer](https://semver.org/lang/zh-CN/)。版本号格式 `vMAJOR.MINOR.PATCH`。
 
+## [未发布] - 2026-12-17
+
+### 变更摘要
+- Pages 连接门：手册页连接成功后按承诺进入使用手册并按勾选启动导览，深链工具页返回原工具页；打开时背景 `inert`、Tab 焦点锁定、关闭恢复焦点，飞入动画结束后倒计时卡片与“立即进入”恢复可点击。
+- 主题与骨架：桌面 ≥1240px 恢复 264px 左侧目录（含阅读进度），900px+ 增加 `--page-bg` 灰底与 1320px `border-x` 主面板；手册页隐藏 IDE 状态栏，未连接隐藏顶栏空指标；卡片圆角统一 9px，移除卡片投影与装饰渐变，长文段落启用 Source Serif 4。
+- 金色预算与短屏：设备比对按步骤只保留一个 primary；1366×768 首次访问默认收起底部面板并修正监控网格高度；刷写页“下载并准备固件”移到升级说明前；设备状态页移除重复主题按钮并补空图表状态。
+- 对比度与性能：亮色 `--faint`/`--accent`/`--amber` 与暗色 `--faint` 提升到 AA；MyWhoosh 标识 151 KB 压到 18 KB；`phone-portal-source.js` 改为打开手机演示时按需加载；补 OG/Twitter/canonical、`<noscript>`、skip link、每页唯一 h1 与粗指针 44px 目标；Pages 不再发布 `device-status-mobile.html` 内部原型。
+- 验证：完整 20 浏览器入口、96 Node 测试、17 站点生成测试、BLE 监控静态门禁、离线手册同步、Badcase 0、Markdown 102 文档 0 错误、docs 质量门禁 80 PASS/2 WARN/0 FAIL。
+
 ## [4.5.3] - 2026-12-13
 
 ### 变更摘要
