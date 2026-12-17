@@ -14,13 +14,14 @@
 .telemetry-metric[data-warning="true"]{--metric-color:var(--err)}
 .telemetry-page{max-width:1180px;margin:28px auto 40px}
 .telemetry-heading,.telemetry-controls,.telemetry-window-head{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.telemetry-heading h2{font-size:28px;color:var(--strong);margin:0}
+.telemetry-heading h1{font-size:28px;color:var(--strong);margin:0}
 .telemetry-page p{color:var(--muted);line-height:1.65;max-width:75ch;margin:12px 0}
 .telemetry-controls{justify-content:flex-start;margin:24px 0 12px}
 .telemetry-controls label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
 .telemetry-controls select,.telemetry-window select{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:8px}
 .telemetry-state{color:var(--muted);font-size:13px;line-height:1.6}
 .telemetry-chart{width:100%;height:auto;min-height:180px;display:block;border-bottom:1px solid var(--line);margin:12px 0 24px}
+.telemetry-chart-empty{min-height:200px;display:grid;place-items:center;border-bottom:1px solid var(--line);margin:12px 0 24px;color:var(--muted);font-size:13px}
 .telemetry-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px}
 .telemetry-detail{font-size:13px;min-width:0}
 .telemetry-detail h3{font-size:16px;color:var(--strong);margin:0 0 12px}
@@ -32,7 +33,7 @@
 .telemetry-cpu-row .telemetry-track{clear:both;margin-top:7px}
 .telemetry-cpu-row i{background:var(--tm-cpu)}
 .telemetry-note{font-size:12px}
-.telemetry-window{position:fixed;z-index:250;left:max(12px,calc(50% - 300px));top:16vh;width:600px;max-width:calc(100vw - 24px);max-height:78vh;min-width:300px;min-height:180px;resize:both;overflow:auto;background:var(--panel);border-radius:12px;box-shadow:0 16px 60px #0005;padding:20px;animation:telemetry-enter .3s ease-out}
+.telemetry-window{position:fixed;z-index:250;left:max(12px,calc(50% - 300px));top:16vh;width:600px;max-width:calc(100vw - 24px);max-height:78vh;min-width:300px;min-height:180px;resize:both;overflow:auto;background:var(--panel);border-radius:var(--radius);box-shadow:0 12px 40px rgba(0,0,0,calc(.28*var(--shadow-k)));padding:20px;animation:telemetry-enter .3s ease-out}
 .telemetry-window-head{cursor:move;touch-action:none;flex-wrap:nowrap;gap:8px}
 .telemetry-window-head h3{margin:0;font-size:17px;color:var(--strong);flex:1}
 .telemetry-window-head button{padding:6px 8px;font-size:12px}
@@ -60,7 +61,7 @@
   .telemetry-metric strong{font-size:11px}
   .telemetry-metric span{font-size:10px;margin-right:3px}
   .telemetry-metric small{font-size:10px}
-  .telemetry-heading h2{font-size:25px}
+  .telemetry-heading h1{font-size:25px}
   .telemetry-grid{grid-template-columns:1fr;gap:28px}
   .telemetry-window{top:10vh;left:12px!important;width:calc(100vw - 24px);padding:14px;resize:none;min-width:0}
   .telemetry-window-head h3{font-size:15px}

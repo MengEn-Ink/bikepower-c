@@ -44,6 +44,7 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
         assert.equal(await page.locator('.fw-change-summary').textContent(),rel.changes.summary);
         assert.equal(await page.locator('#fw-notes').textContent(),rel.notes_full,'full notes must not truncate after 900 characters');
         for(const key of ['added','fixed','notes']) assert.equal(await page.locator(`.fw-change-group[data-group="${key}"]`).isVisible(),true);
+        assert.equal(await page.locator('#firmware-preparation').evaluate(el=>el.compareDocumentPosition(document.getElementById('fw-changes')) & Node.DOCUMENT_POSITION_FOLLOWING),4,'下载准备在主操作之前');
         assert.equal(await page.locator('#fw-changes').evaluate(el=>el.compareDocumentPosition(document.getElementById('flash-activate')) & Node.DOCUMENT_POSITION_FOLLOWING),4,'notes must precede install action');
         if(!rel.latest) {
           assert.equal(await page.locator('#install-button').isVisible(),false,'version notes do not bypass rollback acknowledgment');

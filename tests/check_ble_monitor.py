@@ -505,6 +505,8 @@ if (safeSitePath("firmware/../x") !== null) throw new Error("路径穿越必须�
         check(action in pages_workflow, f"Pages 工作流使用 {action}", failures)
     check("pages: write" in pages_workflow and "id-token: write" in pages_workflow,
           "Pages 工作流声明部署所需最小写权限", failures)
+    check("device-status-mobile.html" not in pages_workflow,
+          "Pages 工作流不再发布内部设备状态原型", failures)
     check("OP-BLE-003" in op_doc and "ble-monitor.html" in op_doc,
           "操作覆盖矩阵记录 BLE 监控客户端门禁", failures)
     check("OP-WEB-004" in op_doc and "test_prepare_web_flash_site.py" in op_doc,

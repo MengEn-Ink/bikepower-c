@@ -31,6 +31,9 @@ assert.ok(fs.existsSync(path.join(root,"device-status.js")),"缺少设备状态�
       const gate=page.locator("#connect-gate");
       if(await gate.isVisible())await gate.getByRole("button",{name:"稍后连接",exact:true}).click();
       assert.match(await page.locator("#telemetry-state").textContent(),/未连接/);
+      assert.equal(await page.locator("#telemetry-bar").isVisible(),false,"未连接时不显示空指标条");
+      assert.equal(await page.locator("#telemetry-theme").count(),0,"页头不重复主题按钮");
+      assert.match(await page.locator("#telemetry-page-chart").textContent(),/连接后显示/,"空图表显示明确空状态");
       await page.evaluate(async()=>{
         const chars=Array.from({length:5},()=>new EventTarget());
         const meta=new Uint8Array([1,15,232,3,1,0,0,0,4,2,1,0,1,97,98,99,100,101,102,103]);

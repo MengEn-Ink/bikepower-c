@@ -41,6 +41,14 @@
     el("analyze").disabled=!board||!reference||busy;
     for(const side of ["board","reference"]){el("collect-"+side).disabled=busy;el("export-"+side).disabled=!(side==="board"?board:reference);}
     el("connection-mode").disabled=busy;el("clear-snapshots").disabled=busy;el("capture").disabled=busy;el("import").disabled=busy;
+    syncPrimaryActions();
+  }
+  function syncPrimaryActions(){
+    const refDone=!!reference,boardDone=!!board;
+    const set=(id,primary)=>{const button=el(id);if(!button)return;button.classList.toggle("primary",primary);button.classList.toggle("alt",!primary);};
+    set("collect-reference",!refDone);
+    set("collect-board",refDone&&!boardDone);
+    set("analyze",refDone&&boardDone);
   }
   function clearResults(){el("results").replaceChildren();}
   function analyze(){

@@ -11,6 +11,7 @@ const brands = [
   ['顽鹿', 'https://www.onelap.cn/index.html', 'onelap.png'],
   ['骑鬥', 'https://www.weqidou.com/', 'qidou.png']
 ];
+assert.ok(fs.statSync(path.join(root, 'tools/web/platform-logos/mywhoosh.png')).size < 30000, 'MyWhoosh 标识需压缩后再发布');
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
 (async () => {
   fs.mkdirSync(screenshots, { recursive: true });

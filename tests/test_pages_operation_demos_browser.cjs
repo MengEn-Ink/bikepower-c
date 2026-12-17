@@ -14,6 +14,8 @@ fs.mkdirSync(screenshots, { recursive: true });
       for (const width of [320, 390, 900, 1280]) {
         const page = await browser.newPage({ viewport: { width, height: 960 }, colorScheme: theme });
         const errors = [];
+        const requested = [];
+        page.on('request', request => requested.push(new URL(request.url()).pathname));
         page.on('pageerror', error => errors.push(error.message));
         await page.route('**/*', route => {
           const url = new URL(route.request().url());
@@ -36,6 +38,7 @@ fs.mkdirSync(screenshots, { recursive: true });
           } });
         }, theme);
         await page.goto('https://example.test/');
+        assert.equal(requested.some(p => p.endsWith('phone-portal-source.js')), false, '手机演示源码首屏按需加载');
         const scope = page.locator(width < 900 ? '.mobile-guide' : '#mode-manual');
         await scope.locator('[data-operation-tabs], .operation-tabs').waitFor();
         assert.equal(await page.locator('#connect-gate').isVisible(), false, '首次手册不弹出连接门');
@@ -66,6 +69,7 @@ fs.mkdirSync(screenshots, { recursive: true });
         assert.match(await suite.locator('.phone-entry-note').textContent(), /192\.168\.4\.1/);
         assert.equal(await demo.getAttribute('data-playing'), 'false', '切换场景暂停隐藏演示');
         await suite.locator('.phone-demo[data-ready="true"]').waitFor();
+        assert.equal(requested.some(p => p.endsWith('phone-portal-source.js')), true, '打开手机演示后才加载源码');
         const screen = suite.frameLocator('iframe');
         await suite.locator('[data-phone-next]').click();
         await screen.locator('#simPower').waitFor();

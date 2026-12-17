@@ -45,6 +45,20 @@
   scenes.overview = scenes.exit;
   const portalGuides = new Set(Object.keys(scenes));
   let active = null, frame = null, token = "", sequence = 0, pending = new Map();
+  let sourcePromise = null;
+  function ensureSource() {
+    if (window.BikePowerPhoneSource) return Promise.resolve(window.BikePowerPhoneSource);
+    if (!sourcePromise) {
+      sourcePromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "./phone-portal-source.js";
+        script.onload = () => window.BikePowerPhoneSource ? resolve(window.BikePowerPhoneSource) : reject(Error("手机演示资源不可用"));
+        script.onerror = () => { sourcePromise = null; reject(Error("手机演示资源加载失败，请重试")); };
+        document.head.append(script);
+      });
+    }
+    return sourcePromise;
+  }
   let observer;
   function shell() {
     return `<div class="phone-stage"><div class="phone-fit"><div class="phone-body">
@@ -115,7 +129,7 @@
     observer = new ResizeObserver(fit);
     observer.observe(frame.closest(".phone-stage"));
     const loaded = new Promise(resolve => frame.addEventListener("load", resolve, { once: true }));
-    frame.srcdoc = window.BikePowerPhoneSource;
+    frame.srcdoc = await ensureSource();
     await loaded;
     if (frame !== created) throw Error("已切换演示");
     await command({ kind: "ready" });

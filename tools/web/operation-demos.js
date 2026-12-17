@@ -2,7 +2,6 @@
 (function () {
   "use strict";
   const boardSource = "https://wiki.luatos.com/chips/esp32c3/board.html";
-  let boardSequence = 0;
   const clamp = value => Math.max(0, Math.min(2000, Math.round(Number(value) || 0)));
   function practice(previous, event, time) {
     const s = { power: 200, baseline: 200, mode: "ble", pressed: false, start: 0, deadline: 0, ...previous };
@@ -63,34 +62,33 @@
     return s;
   }
   function boardMarkup() {
-    const halo = "operation-led-" + (++boardSequence);
     const pads = Array.from({ length: 16 }, (_, i) => {
       const y = 84 + i * 18;
-      return `<path d="M76 ${y}h10a5 5 0 0 1 0 10H76M224 ${y}h-10a5 5 0 0 0 0 10h10" fill="#d8bb77"/><circle cx="81" cy="${y + 5}" r="2.7" fill="#1a405c"/><circle cx="219" cy="${y + 5}" r="2.7" fill="#1a405c"/>`;
+      return `<path d="M76 ${y}h10a5 5 0 0 1 0 10H76M224 ${y}h-10a5 5 0 0 0 0 10h10" fill="#d8bb77"/><circle cx="81" cy="${y + 5}" r="2.7" fill="#15130f"/><circle cx="219" cy="${y + 5}" r="2.7" fill="#15130f"/>`;
     }).join("");
     return `<svg class="luatos-board" viewBox="0 0 320 440" role="img" aria-label="设备正面示意：左侧复位键，右侧操作键，底部供电，右下指示灯">
-      <defs><radialGradient id="${halo}"><stop stop-color="#fff5e5"/><stop offset=".16" stop-color="#ffb7a0" stop-opacity=".95"/><stop offset=".42" stop-color="#ff5940" stop-opacity=".65"/><stop offset="1" stop-color="#ff5940" stop-opacity="0"/></radialGradient></defs>
-      <rect x="76" y="25" width="148" height="359" rx="5" fill="#0865a0" stroke="#084a79" stroke-width="2"/>
-      <path d="M98 80V35h18v16h17V35h17v16h17V35h25v44" fill="none" stroke="#83b9d8" stroke-width="5"/>
-      <path d="M105 163v45l28 20v64m64-129v45l-22 20v65m-56-180H96v133m89-133h18v133" fill="none" stroke="#64a4ca" stroke-width="1.5"/>
+      <rect x="76" y="25" width="148" height="359" rx="5" fill="#26231f" stroke="#15130f" stroke-width="2"/>
+      <path d="M98 80V35h18v16h17V35h17v16h17V35h25v44" fill="none" stroke="#9d978c" stroke-width="5"/>
+      <path d="M105 163v45l28 20v64m64-129v45l-22 20v65m-56-180H96v133m89-133h18v133" fill="none" stroke="#6f6a61" stroke-width="1.5"/>
       ${pads}
       <g fill="#ebd6aa"><path d="M118 129h66v4h-66m0 58h66v4h-66"/><path d="M115 137v48h4v-48m66 0v48h4v-48"/></g>
-      <rect x="120" y="136" width="62" height="52" rx="2" fill="#25292e" stroke="#d0d4d6"/>
-      <text x="151" y="163" text-anchor="middle" fill="#b8c1c7" font-size="9">BikePower</text>
+      <rect x="120" y="136" width="62" height="52" rx="2" fill="#14120f" stroke="#8c877d"/>
+      <text x="151" y="163" text-anchor="middle" fill="#e8e5df" font-size="9">BikePower</text>
       <rect x="183" y="195" width="14" height="25" rx="2" fill="#d8d6c6"/>
-      <rect x="126" y="224" width="50" height="33" fill="#232930" stroke="#c1c7cc"/>
+      <rect x="126" y="224" width="50" height="33" fill="#14120f" stroke="#8c877d"/>
       <g fill="#d0c1a0"><path d="M122 225v30m58-30v30" stroke="#d0c1a0" stroke-width="4"/></g>
-      <g fill="#d3dde3" font-size="8"><text x="96" y="276">RST</text><text x="176" y="276">BOOT</text></g>
-      <g><rect x="96" y="282" width="26" height="29" rx="2" fill="#a5a9a3"/><circle cx="109" cy="296" r="9" fill="#ece3c6" stroke="#7c7768"/></g>
-      <g class="board-boot"><rect x="177" y="282" width="26" height="29" rx="2" fill="#a5a9a3"/><circle cx="190" cy="296" r="9" fill="#ece3c6" stroke="#7c7768"/></g>
+      <g fill="#cfc9bd" font-size="8"><text x="96" y="276">RST</text><text x="176" y="276">BOOT</text></g>
+      <g><rect x="96" y="282" width="26" height="29" rx="2" fill="#8c877d"/><circle cx="109" cy="296" r="9" fill="#ece3c6" stroke="#7c7768"/></g>
+      <g class="board-boot"><rect x="177" y="282" width="26" height="29" rx="2" fill="#8c877d"/><circle cx="190" cy="296" r="9" fill="#ece3c6" stroke="#7c7768"/></g>
       <circle class="board-press-ring" cx="190" cy="296" r="22" fill="none" stroke="#f5c451" stroke-width="3"/>
-      <g fill="#232930" stroke="#b0bac2"><rect x="132" y="285" width="12" height="17"/><rect x="150" y="285" width="16" height="17"/><rect x="101" y="315" width="10" height="18"/></g>
+      <g fill="#14120f" stroke="#8c877d"><rect x="132" y="285" width="12" height="17"/><rect x="150" y="285" width="16" height="17"/><rect x="101" y="315" width="10" height="18"/></g>
       <rect x="98" y="354" width="8" height="15" rx="1" fill="#dae2e5"/>
       <rect x="194" y="354" width="8" height="15" rx="1" fill="#e6e6df"/><rect data-board-led x="195" y="357" width="6" height="9" fill="#edf1f3"/>
       <rect x="120" y="346" width="60" height="47" rx="4" fill="#b8b7aa" stroke="#f1e9cd" stroke-width="2"/>
-      <rect x="125" y="357" width="50" height="24" rx="8" fill="#243238" stroke="#e3ddc4" stroke-width="2"/>
+      <rect x="125" y="357" width="50" height="24" rx="8" fill="#1b1916" stroke="#e3ddc4" stroke-width="2"/>
       <rect x="136" y="367" width="28" height="4" rx="1" fill="#969c98"/>
-      <circle data-led-halo cx="198" cy="361" r="80" fill="url(#${halo})" pointer-events="none"/>
+      <circle data-led-halo cx="198" cy="361" r="80" fill="#f5c451" fill-opacity=".12" pointer-events="none"/>
+      <circle cx="198" cy="361" r="38" fill="#f5c451" fill-opacity=".18" pointer-events="none"/>
       <rect class="board-led-core" x="195" y="357" width="6" height="9" rx="2" fill="#fff8ed"/>
       <g class="board-callouts" fill="none" stroke="currentColor" stroke-width="1"><path d="M190 296h51v-26h15M109 296H44m154 66h40v28h17"/></g>
       <g class="board-labels" fill="currentColor" font-size="14"><text x="240" y="259">操作键</text><text x="9" y="287">复位</text><text x="242" y="410">指示灯</text><text x="150" y="432" text-anchor="middle" font-size="12">底部接电</text></g>
@@ -267,7 +265,7 @@
       <div class="guide-animation-head"><span>模拟演示</span><span data-guide-counter>1 / ${guide.frames.length}</span></div>
       <div class="guide-animation-stage" data-guide-stage>${guideScreen(name, 0)}</div>
       <p class="guide-animation-caption" data-guide-caption role="status" aria-live="polite">${guide.frames[0][0]}</p>
-      <div class="guide-animation-controls"><button type="button" class="btn primary" data-guide-play aria-pressed="false">播放演示</button><button type="button" class="btn" data-guide-next>下一步</button><button type="button" class="btn ghost" data-guide-reset>重播</button></div>
+      <div class="guide-animation-controls"><button type="button" class="btn alt" data-guide-play aria-pressed="false">播放演示</button><button type="button" class="btn" data-guide-next>下一步</button><button type="button" class="btn ghost" data-guide-reset>重播</button></div>
       <p class="operation-caution"><b>注意</b>${guide.note}</p></div>`;
   }
   const api = { practice, configuration, correctedPower, handoff, boardMarkup, boardSource, suiteMarkup, guides, guideMarkup };
@@ -475,18 +473,29 @@
     if (!content) return;
     const chapters = ['install', 'connect', 'button', 'hotspot', 'cycling', 'running',
       'profile', 'device', 'step', 'lights', 'upstream', 'about', 'exit', 'troubleshoot', 'overview', 'compare'];
+    const groups = {0:"01 · 上手与连接",3:"02 · 设备配网",9:"03 · 参数与日常",13:"04 · 排障与网页工具"};
     content.querySelectorAll(".ch").forEach((old, index) => {
       const name = chapters[index], node = document.createElement("details");
       node.className = "ch manual-chapter";
       node.id = old.id;
-      node.innerHTML = `<summary><h2>${name === "button" ? "按钮日常操作" : guides[name].title}</h2></summary>` +
+      const chapterTitle = name === "button" ? "按钮日常操作" : guides[name].title;
+      const desc = old.querySelector(".ch-desc") ? old.querySelector(".ch-desc").textContent.trim() : "";
+      node.innerHTML = `<summary><span class="manual-chapter-num">${String(index+1).padStart(2,"0")}</span><span class="manual-chapter-text"><h2>${chapterTitle}</h2><span class="manual-chapter-desc"></span></span></summary>` +
         (name === "button" ? `<div class="operation-demos">${buttonMarkup()}</div><p class="operation-caution"><b>注意</b>配网时先松开，再确认。</p>` :
           `<div data-operation-guide="${name}"></div>`);
+      node.querySelector(".manual-chapter-desc").textContent = desc;
+      node.querySelectorAll(".btn.primary").forEach(button => { button.classList.remove("primary"); button.classList.add("alt"); });
       if(name === "troubleshoot"){
         const recovery=old.querySelector("#ble-troubleshooting");
         if(recovery)node.append(recovery);
       }
       old.replaceWith(node);
+      if(groups[index]){
+        const heading = document.createElement("h3");
+        heading.className = "manual-group-title" + (index === 0 ? " first" : "");
+        heading.textContent = groups[index];
+        node.before(heading);
+      }
     });
     const hero = content.querySelector(".manual-hero");
     const operations = content.querySelector("#operations");
@@ -517,8 +526,7 @@
     if (toc) {
       const directory = document.createElement("details");
       directory.className = "home-directory";
-      directory.innerHTML = "<summary>查找具体操作 · 详细目录</summary>";
-      directory.append(toc);
+      directory.innerHTML = "<summary>查找具体操作 · 详细目录</summary><ol class=\"toc-list toc-clone\" data-toc-clone></ol>";
       title.after(directory);
     }
     content.querySelectorAll('a[href^="#ch"]').forEach(link => link.addEventListener("click", () => {

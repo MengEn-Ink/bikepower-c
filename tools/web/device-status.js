@@ -17,7 +17,7 @@
   const select=(id)=>`<label>指标 <select id="${id}"><option value="memory">内存</option><option value="cpu">CPU</option><option value="link">蓝牙</option></select></label>`;
   const range=(id)=>`<label>时间 <select id="${id}"><option value="60000">最近 1 分钟</option><option value="300000">最近 5 分钟</option></select></label>`;
   host.classList.add("telemetry-page");
-  host.innerHTML=`<div class="telemetry-heading"><h2>设备状态</h2><div class="actions"><button class="btn primary" id="telemetry-connect">连接设备</button><button class="btn ghost" id="telemetry-release">释放网页连接</button><button class="btn ghost" id="telemetry-theme">切换主题</button></div></div>
+  host.innerHTML=`<div class="telemetry-heading"><h1>设备状态</h1><div class="actions"><button class="btn primary" id="telemetry-connect">连接设备</button><button class="btn ghost" id="telemetry-release">释放网页连接</button></div></div>
     <p>观察开发板的内存余量、CPU 百分比与蓝牙链路。与本站其他工具共用连接；连接骑行 App 或码表前，请释放网页连接。</p>
     <div id="telemetry-state" class="telemetry-state" role="status">未连接 · 点击连接设备</div>
     <div class="telemetry-controls">${select("telemetry-page-kind")}${range("telemetry-page-range")}<button class="btn ghost sm" id="telemetry-page-pause">暂停画面</button><button class="btn ghost sm" id="telemetry-export">导出真实采样</button></div>
@@ -82,6 +82,10 @@
   function render(){
     if(!session)return;
     const p=snapshot(pageFrozen),s=p.sample;
+    bar.classList.toggle("hidden",!s);
+    const active=session.state==="live"||session.state==="waiting";
+    $("telemetry-release").classList.toggle("hidden",!active);
+    $("telemetry-connect").textContent=active?"切换设备":"连接设备";
     [["memory",s?kib(s.free):"—",s?pct(s.freePercent)+" 空闲":"—"],
       ["cpu",s?pct(s.cpu):"—",s&&s.cpu!==null?pct(100-s.cpu)+" 空闲":"—"],
       ["link",s?.rssi!=null?s.rssi+" dBm":"—",s?s.interval+" ms":"—"]].forEach(([key,value,sub])=>{
@@ -93,7 +97,7 @@
       });
     bar.querySelector('[data-telemetry-open="memory"]').dataset.warning=String(!!s&&s.free<81920);
     $("telemetry-state").textContent=status()+(pageFrozen?" · 画面已暂停":"");
-    $("telemetry-page-chart").innerHTML=chart(pageKey,p.history,pageRange,host.clientWidth||900);
+    $("telemetry-page-chart").innerHTML=s?chart(pageKey,p.history,pageRange,host.clientWidth||900):'<div class="telemetry-chart-empty"><span>连接后显示内存 / CPU / 信号趋势</span></div>';
     $("telemetry-page-detail").innerHTML=detail(pageKey,s);
     const meta=session.model.meta;
     $("telemetry-session").innerHTML="<h3>设备与会话</h3>"+rows(meta?[["真实构建版本",meta.firmware],["板型",meta.board],["源码版本",meta.git],["设备启动会话",meta.boot],["重启原因（ESP-IDF）",meta.reset],["运行时间",s?s.uptime+" s":"—"],["快照序号",s?.sequence??"—"],["历史样本",p.history.length]]:[["遥测能力","等待连接"]]);
@@ -124,7 +128,6 @@
   });
   $("telemetry-connect").onclick=()=>{if(compatibilityHandoffActive())setCompatibilityHandoff(false);connectAnyDevice();};
   $("telemetry-release").onclick=()=>{setCompatibilityHandoff(true);detach();};
-  $("telemetry-theme").onclick=()=>toggleTheme();
   $("telemetry-page-kind").onchange=e=>{pageKey=e.target.value;render();};
   $("telemetry-window-kind").onchange=e=>{windowKey=e.target.value;render();};
   $("telemetry-page-range").onchange=e=>{pageRange=Number(e.target.value);render();};
