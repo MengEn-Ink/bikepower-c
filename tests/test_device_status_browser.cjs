@@ -27,9 +27,15 @@ assert.ok(fs.existsSync(path.join(root,"device-status.js")),"缺少设备状态�
         sessionStorage.setItem("bikepower.linkgate.skip.v1","1");
       },theme);
       await page.goto("https://example.test/#/device-status");
+      await page.locator("#mode-home").waitFor({state:"attached"});
+      await page.waitForFunction(()=>typeof refreshBleVisibility==="function"&&typeof switchMode==="function");
+      await page.evaluate(()=>{
+        singleDevice={device:{name:"协议测试设备",id:"fixture"},server:{connected:true},services:[],info:{}};
+        refreshBleVisibility();
+        switchMode("device-status",{fromRoute:true});
+      });
       await page.locator("#mode-device-status").waitFor({state:"visible"});
-      const gate=page.locator("#connect-gate");
-      if(await gate.isVisible())await gate.getByRole("button",{name:"稍后连接",exact:true}).click();
+      assert.equal(await page.locator("#connect-gate").isVisible(),false,"连接后不弹连接门");
       assert.match(await page.locator("#telemetry-state").textContent(),/未连接/);
       assert.equal(await page.locator("#telemetry-bar").isVisible(),false,"未连接时不显示空指标条");
       assert.equal(await page.locator("#telemetry-theme").count(),0,"页头不重复主题按钮");

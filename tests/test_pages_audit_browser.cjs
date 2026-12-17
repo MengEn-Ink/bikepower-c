@@ -16,7 +16,7 @@ for(const theme of ['light','dark']){
   const crank=(flags,wheel,revs,time)=>{const b=new Uint8Array(flags===3?11:5),v=new DataView(b.buffer);b[0]=flags;let o=1;if(flags&1){v.setUint32(o,wheel,true);v.setUint16(o+4,1000,true);o+=6;}v.setUint16(o,revs,true);v.setUint16(o+2,time,true);return v;};
   const rec0={};parseCsc(rec0,crank(3,100,10,1000));const combined=parseCsc(rec0,crank(3,101,11,2000));
   const rec1={};parseCsc(rec1,crank(2,0,65535,65500));const rollover=parseCsc(rec1,crank(2,0,0,1000));
-  const rec={device:{name:'固定 FTMS 回归设备',id:'fixture'},server:{connected:true},latest:{power:null,ftmsPower:null,cadence:null,hr:null,speed:null},history:[],notifyTimes:{},subscriptions:{ftms:true},services:[],sessionStartedAt:Date.now()};singleDevice=rec;
+  const rec={device:{name:'固定 FTMS 回归设备',id:'fixture'},server:{connected:true},latest:{power:null,ftmsPower:null,cadence:null,hr:null,speed:null},history:[],notifyTimes:{},subscriptions:{ftms:true},services:[],sessionStartedAt:Date.now()};singleDevice=rec;refreshBleVisibility();switchMode('connect',{fromRoute:true});
   const bike=(speed,cadence,power)=>{const b=new Uint8Array(8),v=new DataView(b.buffer);v.setUint16(0,0x44,true);v.setUint16(2,speed*100,true);v.setUint16(4,cadence*2,true);v.setInt16(6,power,true);return v;};
   handleNotify(rec,'ftms',{target:{value:bike(10,80,200)}});handleNotify(rec,'ftms',{target:{value:bike(15,90,250)}});
   const display={speed:document.getElementById('m-speed').textContent,cadence:document.getElementById('m-cadence').textContent,power:document.getElementById('m-power').textContent};

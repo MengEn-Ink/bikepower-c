@@ -39,11 +39,13 @@ const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript
             } });
           }, theme);
           await page.goto(offline ? 'https://platform.test/docs/user/pages-mobile-guide.html' : 'https://platform.test/tools/web/ble-monitor.html');
-          if (!offline && width >= 900) await page.evaluate(() => switchMode('manual'));
-          const hero = page.locator(offline || width < 900 ? '.mg-hero' : '.manual-hero');
-          const support = hero.locator('.platform-support');
+          const mobileView = offline || width < 900;
+          if (!offline && width >= 900) await page.evaluate(() => switchMode('home'));
+          const hero = page.locator(mobileView ? '.mg-hero' : '#mode-home');
+          const support = mobileView ? hero.locator('.platform-support') : hero.locator('.home-strip');
           await support.waitFor();
-          assert.equal(await support.getByRole('heading', { name: '支持骑行平台' }).count(), 1);
+          if (mobileView) assert.equal(await support.getByRole('heading', { name: '支持骑行平台' }).count(), 1);
+          else assert.equal(await support.locator('.strip-label').textContent(), '支持平台');
           assert.equal(await support.locator('li').count(), 4);
           for (const [name, href, file] of brands) {
             const link = support.getByRole('link', { name: `${name} 官方网站（新窗口）`, exact: true });
@@ -52,11 +54,11 @@ const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript
             assert.equal(await link.getAttribute('target'), '_blank');
             assert.ok((await link.locator('img').getAttribute('src')).endsWith('/' + file));
           }
-          await page.waitForFunction(selector => [...document.querySelectorAll(selector + ' .platform-list img')].every(img => img.complete && img.naturalWidth > 0), offline || width < 900 ? '.mg-hero' : '.manual-hero');
+          await page.waitForFunction(selector => [...document.querySelectorAll(selector + ' img')].every(img => img.complete && img.naturalWidth > 0), mobileView ? '.mg-hero .platform-support' : '#mode-home .home-strip');
           const layout = await support.evaluate(node => {
-            const links = [...node.querySelectorAll('a')];
+            const links = [...node.querySelectorAll('.platform-list a,.strip-platforms a')];
             const rects = links.map(link => link.getBoundingClientRect());
-            const notes = node.querySelector('.platform-note');
+            const notes = node.querySelector('.platform-note,.home-strip-note');
             return {
               firstRow: rects.filter(r => Math.abs(r.top - rects[0].top) < 1).length,
               touch: rects.every(r => r.width >= 44 && r.height >= 44),

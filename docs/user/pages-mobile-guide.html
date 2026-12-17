@@ -143,8 +143,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .mode-btn.active{background:var(--ink);color:var(--bg);font-weight:900}
 .mode-btn .ico,.mode-btn .mode-desc{display:none}
 .mode-btn .mode-title{font-size:13px;font-weight:800;white-space:nowrap}
-.mode-btn[data-mode="flash"] .mode-title::after{content:" · USB";color:var(--faint);font:700 10px/1 var(--mono)}
-.mode-btn.active[data-mode="flash"] .mode-title::after{color:var(--line)}
+.cluster-menu .mode-btn[data-mode="flash"] .mode-title::after{content:" · USB";color:var(--faint);font:700 10px/1 var(--mono)}
+.cluster-menu .mode-btn.active[data-mode="flash"] .mode-title::after{color:var(--line)}
 
 /* ===== 右上角常驻蓝牙连接胶囊（主连接 = BLE） ===== */
 .link-capsule{position:relative}
@@ -689,14 +689,6 @@ kbd{display:inline-block;min-width:24px;padding:2px 8px;border:1px solid var(--l
 .m-fig-cap ul li:last-child{border-bottom:0}
 .m-fig-cap ul li::before{content:counter(annot);counter-increment:annot;display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--accent);color:var(--accent);font:800 11px/1 var(--mono)}
 
-.m-faq details{border-bottom:1px solid var(--line-soft);padding:14px 0}
-.m-faq summary{cursor:pointer;display:flex;align-items:center;gap:14px;color:var(--strong);font-weight:800;font-size:15px;list-style:none}
-.m-faq summary::-webkit-details-marker{display:none}
-.m-faq summary .q{color:var(--accent);font:600 20px/1 var(--display);min-width:36px;letter-spacing:-.02em}
-.m-faq summary .plus{color:var(--accent);font:12px var(--mono);margin-left:auto}
-.m-faq details[open] summary .plus::before{content:"−"}
-.m-faq details:not([open]) summary .plus::before{content:"+"}
-.m-faq .a{margin-top:12px;padding-left:50px;color:var(--ink);font-size:14.5px;line-height:1.7}
 
 .m-tldr{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:10px}
 .m-tldr>div{padding:22px 20px;border:1px solid var(--line);background:var(--panel);min-height:170px;display:flex;flex-direction:column}
@@ -1286,7 +1278,7 @@ body{letter-spacing:-.005em;font-feature-settings:"ss01","cv11"}
 .mode-btn.active{background:rgba(245,196,81,.14);color:var(--accent);font-weight:700;box-shadow:inset 0 0 0 1px rgba(245,196,81,.32)}
 .mode-btn .mode-title{font-weight:600;letter-spacing:-.01em}
 .mode-btn.active .mode-title{font-weight:700}
-.mode-btn.active[data-mode="flash"] .mode-title::after{color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.cluster-menu .mode-btn.active[data-mode="flash"] .mode-title::after{color:color-mix(in srgb,var(--accent) 60%,transparent)}
 
 /* ---- 连接胶囊：未连接时只用金色薄底，不与页面主按钮争抢 ---- */
 .cap-btn{min-height:40px;border-radius:var(--radius)}
@@ -1709,10 +1701,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
 .guide-note strong{color:var(--strong)}
 .guide-list{padding-left:22px;font-size:14px;line-height:1.85;color:var(--ink)}
 .guide-list li{padding:5px 0}
-.guide-list b,.guide-faq b{color:var(--strong)}
-.guide-faq{border-bottom:1px solid var(--line-soft);padding:12px 0}
-.guide-faq summary{font-size:14px;font-weight:600;color:var(--strong);cursor:pointer;line-height:1.7}
-.guide-faq p{font-size:13px;color:var(--ink);line-height:1.85;margin:12px 0 4px}
+.guide-list b{color:var(--strong)}
 .guide-checks{display:flex;flex-direction:column;gap:14px}
 .guide-checks label{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink);line-height:1.8}
 .guide-checks input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent);flex-shrink:0}
@@ -1933,7 +1922,7 @@ body{font-family:var(--sans);line-height:1.65}
 .mg-sec{padding:32px 20px 24px;border:0}
 .mg-h{font-size:25px;line-height:1.35;letter-spacing:-.03em}
 .mg-sec .operation-demos{margin:18px 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
-.mg-sec .guide-intro,.guide-faq p,.guide-checks label{font-size:14px;line-height:1.8}
+.mg-sec .guide-intro,.guide-checks label{font-size:14px;line-height:1.8}
 .mg-desk{margin:24px 20px;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-2)}
 .mg-about>p{font-size:15px;line-height:1.85;color:var(--ink);margin:16px 0;max-width:42em}
 .mg-about .mg-scope{font-size:13px;color:var(--muted);line-height:1.7}
@@ -2048,6 +2037,124 @@ body{font-family:var(--sans);line-height:1.65}
   .fw-history-toggle button{min-height:44px}
   .telemetry-metric{min-height:44px}
 }
+
+/* ===== 最简首页 / 手册 / Swap 刷写 / BLE 渐进披露 ===== */
+.nav-link{white-space:nowrap}
+.nav-github{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 auto;border-radius:var(--radius);color:var(--muted);text-decoration:none}
+.nav-github:hover{color:var(--strong);background:var(--panel-2)}
+.nav-github svg{width:17px;height:17px;fill:currentColor}
+body.ble-locked .nav-ble{display:none!important}
+body.ble-locked .ble-connected-only{display:none!important}
+
+.home-page{max-width:var(--site-width);margin:0 auto;padding:0 var(--site-gutter) 56px}
+.home-hero{padding:40px 0 26px}
+.home-hero-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:28px;align-items:center;text-align:left}
+.home-hero h1{margin:12px 0 0;font-size:clamp(36px,4.4vw,56px);line-height:1.08;letter-spacing:-.035em;color:var(--strong);font-weight:700}
+.home-hero .lead{max-width:52ch;margin:16px 0 0;color:var(--muted);font-size:15px;line-height:1.75}
+.home-hero .home-actions{justify-content:flex-start;margin-top:22px}
+.home-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip-label{font:700 11px/1 var(--mono);letter-spacing:.08em;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:6px;white-space:nowrap}
+.strip-platforms{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.strip-platforms a{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px;border-radius:7px;color:var(--strong);text-decoration:none;font-size:12.5px;font-weight:600}
+.strip-platforms a:hover{background:var(--panel-2)}
+.strip-platforms .platform-mark{flex:0 0 28px;width:28px;height:22px;padding:2px;border-radius:5px}
+.strip-platforms .platform-mark img{max-height:18px}
+.strip-chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.strip-chips span{font:600 10.5px/1 var(--mono);color:var(--muted);padding:5px 7px;border:1px solid var(--line-soft);border-radius:5px}
+.home-strip-note{flex-basis:100%;margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
+.home-section{padding-top:36px}
+.home-section .section-head{text-align:center;margin-bottom:18px}
+.home-section .section-head h2{margin:8px 0 0;font-size:28px;letter-spacing:-.03em;color:var(--strong)}
+.home-section .section-head p{margin:8px 0 0;color:var(--muted);font-size:13.5px}
+.fe-preview{padding:18px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--panel-2);display:flex;flex-direction:column;gap:6px}
+.fe-preview .m-k{font:700 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
+.fe-preview b{font:700 34px/1.1 var(--sans);letter-spacing:-.03em;color:var(--strong)}
+.fe-preview .m-sub{font-size:12px;color:var(--muted)}
+.fe-bar{height:4px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0}
+.fe-bar i{display:block;width:72%;height:100%;background:var(--accent-fill)}
+.feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.feature-grid article{padding:18px;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--panel)}
+.feature-grid h3{margin:0 0 8px;font-size:16px;color:var(--strong)}
+.feature-grid p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.manual-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:28px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.manual-intro h1{margin:8px 0 0;font-size:32px;letter-spacing:-.03em;color:var(--strong)}
+.manual-intro p{margin:6px 0 0;color:var(--muted);font-size:13px}
+#mode-manual .manual-more{margin-top:12px;border-top:0;padding-top:0}
+#mode-manual .manual-more h2{font-size:20px;margin:0 0 6px}
+.manual-button-instructions{margin-top:16px}
+
+.swap-page{max-width:1180px;margin:0 auto;padding:26px var(--site-gutter) 56px}
+.swap-head{text-align:center;padding:6px 0 22px}
+.swap-head h1{margin:8px 0 0;font-size:34px;letter-spacing:-.03em;color:var(--strong)}
+.swap-head .page-lead{margin:8px auto 0;max-width:56ch}
+.swap-grid{display:grid;grid-template-areas:"card notes";grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}
+.swap-card{grid-area:card;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:18px}
+.swap-notes{grid-area:notes;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:18px}
+.swap-top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.swap-tabs{display:flex;gap:4px}
+.swap-tab{height:34px;padding:0 13px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.swap-tab.is-active{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-fill) 32%,transparent)}
+.swap-status{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--mono);color:var(--muted)}
+.swap-status i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.swap-status.ok{color:var(--green)}.swap-status.ok i{background:var(--green)}
+.swap-status.warn{color:var(--amber)}.swap-status.warn i{background:var(--amber)}
+.swap-panel{border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--panel-2);padding:14px}
+.swap-panel-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font:700 11px/1.3 var(--mono);letter-spacing:.06em;margin-bottom:10px}
+.swap-row{display:flex;align-items:center;gap:12px}
+.swap-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--muted)}
+.swap-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+.swap-device{min-width:0;flex:1}
+.swap-device b{display:block;font-size:15px;color:var(--strong);overflow-wrap:anywhere}
+.swap-device span{display:block;margin-top:3px;font-size:12px;color:var(--muted);line-height:1.5}
+.swap-now{text-align:right;flex:0 0 auto}
+.swap-now span{display:block;font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+.swap-now b{display:block;margin-top:3px;font:700 18px/1.2 var(--mono);color:var(--strong)}
+.swap-version-pick select{min-height:36px;padding:6px 28px 6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--strong);font-size:12.5px;max-width:170px}
+.swap-board-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.swap-board-row label{font-size:12px;color:var(--muted)}
+.swap-board-row select{min-height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--strong);font-size:12.5px}
+.swap-arrow{display:grid;place-items:center;width:30px;height:30px;margin:-6px auto;position:relative;z-index:1;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--muted)}
+.swap-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.swap-links{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.link-btn{border:0;background:none;padding:4px 0;color:var(--accent);font:700 12.5px/1.4 var(--sans);cursor:pointer;text-decoration:none}
+.link-btn:hover{text-decoration:underline}
+.swap-options{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;padding:10px 0;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.swap-options>div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.swap-options b{color:var(--strong);font-weight:600}
+.swap-options b.ok{color:var(--green)}
+.swap-options .badge{margin:0}
+.swap-note{margin:12px 0 0;font-size:12px;line-height:1.65;color:var(--muted)}
+.swap-notes-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.swap-notes .fw-changes{border:0;padding:0;margin:0 0 12px;background:transparent}
+.swap-notes .fw-changes h3{font-size:20px;margin:0 0 10px;color:var(--strong)}
+.swap-notes .fw-change-summary{font-size:13px;line-height:1.7;color:var(--muted)}
+.swap-notes .fw-change-group h4{font-size:12px;color:var(--strong);margin:14px 0 6px}
+.swap-notes .fw-change-group ul{padding-left:18px;margin:0;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.swap-notes .flash-details{border-top:1px solid var(--line-soft);padding:10px 0}
+.swap-notes .flash-details summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--strong)}
+.swap-notes .fw-notes{white-space:pre-wrap;font:11.5px/1.6 var(--mono);color:var(--muted);max-height:220px;overflow:auto;margin:8px 0 0}
+.swap-notes .flash-warning{margin:12px 0 0;padding:12px 14px;border-left:3px solid var(--amber);background:var(--amber-soft);font-size:12px;line-height:1.7;color:var(--ink)}
+.swap-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.swap-steps li{padding:12px 16px;border-right:1px solid var(--line-soft);font-size:12.5px;color:var(--muted)}
+.swap-steps li:last-child{border-right:0}
+.swap-steps b{font:700 11px/1 var(--mono);color:var(--accent);margin-right:8px}
+.swap-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--muted)}
+
+@media(max-width:1100px){
+  .masthead .mode-select{flex-wrap:wrap}
+  .home-hero-split{grid-template-columns:1fr}
+  .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .swap-grid{grid-template-areas:"card" "notes";grid-template-columns:1fr}
+  .strip-chips{margin-left:0}
+}
+@media(max-width:700px){
+  .feature-grid{grid-template-columns:1fr}
+  .swap-row{flex-wrap:wrap}
+  .swap-now{text-align:left}
+  .swap-version-pick select{max-width:none;width:100%}
+  .swap-steps{grid-template-columns:1fr}
+  .swap-steps li{border-right:0;border-bottom:1px solid var(--line-soft)}
+}
 /* 与现有 Pages 色板一致的移动端文案面板。 */
 .mg-bar .listing-share-trigger{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--strong);cursor:pointer}
 .listing-share-trigger svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -2147,17 +2254,13 @@ body{font-family:var(--sans);line-height:1.65}
   </section>
 
   <nav class="guide-index" aria-label="移动首页导航">
-    <a href="#mg-about-title">项目介绍</a><a href="#mg-button-title">按钮演示</a><a href="#mg-scenes-title">使用场景</a><a href="#mg-desk-title">电脑工具</a>
+    <a href="#mg-about-title">项目介绍</a><a href="#mg-scenes-title">使用场景</a><a href="#mg-howto-title">操作说明</a><a href="#mg-facts-title">基本信息</a>
   </nav>
   <section class="mg-sec mg-about" aria-labelledby="mg-about-title">
     <h2 class="mg-h" id="mg-about-title">一个设备，连接运动与调试。</h2>
     <p>可设置骑行和跑步数据，也可连接真实功率计。手机连上设备 Wi-Fi 即可修改设置，电脑可查看实时数据、对比设备和排查连接问题。</p>
     <div class="mg-capabilities" aria-label="项目能力"><span>骑行 / 跑步</span><span>真实功率桥接</span><span>手机配置</span><span>蓝牙适配排查</span></div>
     <p class="mg-scope">模拟数据用于体验、开发与测试，不是实际运动测量；真实来源以功率计数据为准。</p>
-  </section>
-  <section class="mg-sec" aria-labelledby="mg-button-title">
-    <h2 class="mg-h" id="mg-button-title">设备按键，手机操作</h2>
-    <div class="operation-demos" data-operation-demos><p>正在准备操作演示…</p></div>
   </section>
   <section class="mg-sec mg-scenes" aria-labelledby="mg-scenes-title">
     <h2 class="mg-h" id="mg-scenes-title">你可以这样使用。</h2>
@@ -2168,12 +2271,20 @@ body{font-family:var(--sans);line-height:1.65}
       <article><h3>排查骑行端适配</h3><p>分别采集正常第三方设备和开发板，比较服务、能力位与通知差异，定位需要补齐的功能。</p></article>
     </div>
   </section>
+  <section class="mg-sec mg-howto" aria-labelledby="mg-howto-title">
+    <h2 class="mg-h" id="mg-howto-title">操作说明</h2>
+    <ol class="mg-steps">
+      <li><b>上电与连接</b><p>通电后等待 LED 慢闪，在骑行 App 里搜索 <code>BP_xxxx</code> 并连接。</p></li>
+      <li><b>按钮调功</b><p>短按减少一个步进（默认 20 W）；按住 0.5 秒后继续按住可逐步增加。</p></li>
+      <li><b>进入 WiFi 配网</b><p>长按超过 2 秒后松开，看到快闪后在 3 秒内再按一次；手机连接 <code>BPW_XXXX</code>（密码 <code>12345678</code>），打开 <code>192.168.4.1</code>。</p></li>
+      <li><b>保存并退出</b><p>修改参数后点击「保存并应用」，确认成功后再关闭 WiFi。</p></li>
+    </ol>
+  </section>
   <section class="mg-desk" aria-labelledby="mg-desk-title">
-    <div class="mg-desk-head"><div><h2 id="mg-desk-title">需要采集或刷写？到电脑端。</h2><p>实时监控、蓝牙信息比对与固件刷写，使用电脑 Chrome 或 Edge。</p></div></div>
+    <div class="mg-desk-head"><div><h2 id="mg-desk-title">电脑端功能</h2><p>实时监控、设备比对与固件刷写请在电脑 Chrome / Edge 上使用。</p></div></div>
     <code class="mg-url" id="mg-url">https://mengen-ink.github.io/bikepower-c/</code>
     <div class="mg-actions">
       <button class="btn primary big" id="mg-copy" type="button" onclick="mgCopyLink()">复制桌面端链接</button>
-      <button class="btn big hidden" id="mg-flash" type="button" onclick="openCompactFlash()">在此窗口打开串口刷写</button>
       <button class="btn big hidden" id="mg-share" type="button" onclick="mgShareLink()">发送到电脑</button>
     </div>
     <p class="mg-copied" id="mg-copied" role="status" aria-live="polite"></p>
@@ -2904,7 +3015,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
     if (!content) return;
     const chapters = ['install', 'connect', 'button', 'hotspot', 'cycling', 'running',
       'profile', 'device', 'step', 'lights', 'upstream', 'about', 'exit', 'troubleshoot', 'overview', 'compare'];
-    const groups = {0:"01 · 上手与连接",3:"02 · 设备配网",9:"03 · 参数与日常",13:"04 · 排障与网页工具"};
+    const groups = {0:"01 · 上手与连接",3:"02 · 设备配网",9:"03 · 参数与日常",13:"04 · 排障与工具"};
     content.querySelectorAll(".ch").forEach((old, index) => {
       const name = chapters[index], node = document.createElement("details");
       node.className = "ch manual-chapter";
@@ -2912,14 +3023,17 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       const chapterTitle = name === "button" ? "按钮日常操作" : guides[name].title;
       const desc = old.querySelector(".ch-desc") ? old.querySelector(".ch-desc").textContent.trim() : "";
       node.innerHTML = `<summary><span class="manual-chapter-num">${String(index+1).padStart(2,"0")}</span><span class="manual-chapter-text"><h2>${chapterTitle}</h2><span class="manual-chapter-desc"></span></span></summary>` +
-        (name === "button" ? `<div class="operation-demos">${buttonMarkup()}</div><p class="operation-caution"><b>注意</b>配网时先松开，再确认。</p>` :
-          `<div data-operation-guide="${name}"></div>`);
+        (name === "button" ? "" : `<div data-operation-guide="${name}"></div>`);
       node.querySelector(".manual-chapter-desc").textContent = desc;
-      node.querySelectorAll(".btn.primary").forEach(button => { button.classList.remove("primary"); button.classList.add("alt"); });
-      if(name === "troubleshoot"){
-        const recovery=old.querySelector("#ble-troubleshooting");
-        if(recovery)node.append(recovery);
+      if (name === "button") {
+        const body = old.querySelector(".ch-body");
+        if (body) { body.classList.add("manual-button-instructions"); node.append(body); }
       }
+      if (name === "troubleshoot") {
+        const recovery = old.querySelector("#ble-troubleshooting");
+        if (recovery) node.append(recovery);
+      }
+      node.querySelectorAll(".btn.primary").forEach(button => { button.classList.remove("primary"); button.classList.add("alt"); });
       old.replaceWith(node);
       if(groups[index]){
         const heading = document.createElement("h3");
@@ -2928,38 +3042,6 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
         node.before(heading);
       }
     });
-    const hero = content.querySelector(".manual-hero");
-    const operations = content.querySelector("#operations");
-    const tools = document.createElement("details");
-    tools.className = "manual-tools";
-    tools.innerHTML = "<summary>准备动手？打开电脑工具</summary>";
-    ["#manual-linkbar", "#onboarding-entry", "#tool-launchpad"].forEach(selector => {
-      const node = content.querySelector(selector);
-      if (node) tools.append(node);
-    });
-    hero.after(operations);
-    operations.after(tools);
-    const tasks = hero.querySelector(".task-start");
-    if (tasks) { tasks.classList.add("home-tasks"); operations.after(tasks); }
-    const information = document.createElement("details");
-    information.className = "home-information";
-    information.innerHTML = "<summary>浏览器支持与设备基础信息</summary>";
-    [".platform-guide", ".manual-meta", ".operation-caution"].forEach(selector => {
-      const node = hero.querySelector(selector);
-      if (node) information.append(node);
-    });
-    tools.after(information);
-    const title = document.createElement("div");
-    title.className = "manual-more";
-    title.innerHTML = "<h2>其他步骤，展开看演示</h2>";
-    information.after(title);
-    const toc = document.querySelector(".manual-toc");
-    if (toc) {
-      const directory = document.createElement("details");
-      directory.className = "home-directory";
-      directory.innerHTML = "<summary>查找具体操作 · 详细目录</summary><ol class=\"toc-list toc-clone\" data-toc-clone></ol>";
-      title.after(directory);
-    }
     content.querySelectorAll('a[href^="#ch"]').forEach(link => link.addEventListener("click", () => {
       const target = document.getElementById(link.hash.slice(1));
       if (target && target.tagName === "DETAILS") target.open = true;

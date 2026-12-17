@@ -34,17 +34,13 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
     for(const theme of ['light','dark']) {
       await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
       await page.evaluate(()=>selectFirmwareRelease(null));
-      assert.equal(await page.locator('.fw-row').count(),1,'history is collapsed by default');
-      assert.match(await page.locator('#fw-history-toggle').textContent(),new RegExp(`展开历史版本 · ${releases.length-1}`));
-      await page.locator('#fw-history-toggle').click();
-      assert.equal(await page.locator('.fw-row').count(),releases.length,'history expands to every release');
+      assert.equal(await page.locator('#fw-version-select option').count(),releases.length,'版本下拉框包含最新与全部历史版本');
       for(const rel of releases) {
-        await page.locator(`.fw-row[data-tag="${rel.tag}"]`).click();
+        await page.locator('#fw-version-select').selectOption(rel.tag);
         assert.equal(await page.locator('#fw-changes-title').textContent(),`${rel.tag} 升级内容`);
         assert.equal(await page.locator('.fw-change-summary').textContent(),rel.changes.summary);
         assert.equal(await page.locator('#fw-notes').textContent(),rel.notes_full,'full notes must not truncate after 900 characters');
         for(const key of ['added','fixed','notes']) assert.equal(await page.locator(`.fw-change-group[data-group="${key}"]`).isVisible(),true);
-        assert.equal(await page.locator('#firmware-preparation').evaluate(el=>el.compareDocumentPosition(document.getElementById('fw-changes')) & Node.DOCUMENT_POSITION_FOLLOWING),4,'下载准备在主操作之前');
         assert.equal(await page.locator('#fw-changes').evaluate(el=>el.compareDocumentPosition(document.getElementById('flash-activate')) & Node.DOCUMENT_POSITION_FOLLOWING),4,'notes must precede install action');
         if(!rel.latest) {
           assert.equal(await page.locator('#install-button').isVisible(),false,'version notes do not bypass rollback acknowledgment');
@@ -53,12 +49,10 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
         }
       }
       await page.evaluate(()=>selectFirmwareRelease(null));
-      await page.locator('#fw-history-toggle').click();
-      assert.equal(await page.locator('.fw-row').count(),1,'history collapses back to latest only');
-      await page.evaluate(()=>closeCompactFlash());
+      assert.equal(await page.locator('#fw-version-select').inputValue(),releases[0].tag,'回到最新');
       await page.setViewportSize({width:704,height:874});
-      await page.locator('#mg-flash').click();
-      assert.equal(await page.locator('#fw-changes').isVisible(),true);
+      assert.equal(await page.locator('.mobile-guide').isVisible(),true,'窄屏进入只读手机引导');
+      assert.equal(await page.locator('#mg-flash').count(),0,'移动端不提供刷写入口');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       await page.setViewportSize({width:1280,height:900});
       await page.evaluate(()=>selectFirmwareRelease(null));
@@ -80,6 +74,6 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
     await page.evaluate(()=>{firmwareReleases=[];renderSelectedFirmware();});
     assert.equal(await page.locator('#fw-changes').isVisible(),false,'unavailable catalog hides stale version notes');
     assert.deepEqual(errors,[]);
-    console.log(`PASS: ${releases.length} sourced versions, two themes, 704px compact layout, full original notes, rollback protection, safe text/URLs, unknown/latest-only/empty fallbacks; no hardware`);
+    console.log(`PASS: ${releases.length} sourced versions, two themes, dropdown history, mobile read-only, full original notes, rollback protection, safe text/URLs, unknown/latest-only/empty fallbacks; no hardware`);
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

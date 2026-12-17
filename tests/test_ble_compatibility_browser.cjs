@@ -25,6 +25,12 @@ const root = path.join(__dirname, '..');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('https://compatibility.test/#/compare');
+    await page.locator('#mode-home').waitFor({ state: 'visible' });
+    await page.evaluate(() => {
+      singleDevice = { device: { name: '已连接设备', id: 'fixture' }, server: { connected: true }, services: [], info: {} };
+      refreshBleVisibility();
+      switchMode('compare', { fromRoute: true });
+    });
     assert.equal(await page.locator('#compatibility-diagnosis').count(), 1, '生产页面缺少兼容性诊断入口');
     await page.locator('.compat-context > summary').click();
     await page.locator('.compat-existing > summary').click();

@@ -169,8 +169,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .mode-btn.active{background:var(--ink);color:var(--bg);font-weight:900}
 .mode-btn .ico,.mode-btn .mode-desc{display:none}
 .mode-btn .mode-title{font-size:13px;font-weight:800;white-space:nowrap}
-.mode-btn[data-mode="flash"] .mode-title::after{content:" · USB";color:var(--faint);font:700 10px/1 var(--mono)}
-.mode-btn.active[data-mode="flash"] .mode-title::after{color:var(--line)}
+.cluster-menu .mode-btn[data-mode="flash"] .mode-title::after{content:" · USB";color:var(--faint);font:700 10px/1 var(--mono)}
+.cluster-menu .mode-btn.active[data-mode="flash"] .mode-title::after{color:var(--line)}
 
 /* ===== 右上角常驻蓝牙连接胶囊（主连接 = BLE） ===== */
 .link-capsule{position:relative}
@@ -715,14 +715,6 @@ kbd{display:inline-block;min-width:24px;padding:2px 8px;border:1px solid var(--l
 .m-fig-cap ul li:last-child{border-bottom:0}
 .m-fig-cap ul li::before{content:counter(annot);counter-increment:annot;display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--accent);color:var(--accent);font:800 11px/1 var(--mono)}
 
-.m-faq details{border-bottom:1px solid var(--line-soft);padding:14px 0}
-.m-faq summary{cursor:pointer;display:flex;align-items:center;gap:14px;color:var(--strong);font-weight:800;font-size:15px;list-style:none}
-.m-faq summary::-webkit-details-marker{display:none}
-.m-faq summary .q{color:var(--accent);font:600 20px/1 var(--display);min-width:36px;letter-spacing:-.02em}
-.m-faq summary .plus{color:var(--accent);font:12px var(--mono);margin-left:auto}
-.m-faq details[open] summary .plus::before{content:"−"}
-.m-faq details:not([open]) summary .plus::before{content:"+"}
-.m-faq .a{margin-top:12px;padding-left:50px;color:var(--ink);font-size:14.5px;line-height:1.7}
 
 .m-tldr{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:10px}
 .m-tldr>div{padding:22px 20px;border:1px solid var(--line);background:var(--panel);min-height:170px;display:flex;flex-direction:column}
@@ -1312,7 +1304,7 @@ body{letter-spacing:-.005em;font-feature-settings:"ss01","cv11"}
 .mode-btn.active{background:rgba(245,196,81,.14);color:var(--accent);font-weight:700;box-shadow:inset 0 0 0 1px rgba(245,196,81,.32)}
 .mode-btn .mode-title{font-weight:600;letter-spacing:-.01em}
 .mode-btn.active .mode-title{font-weight:700}
-.mode-btn.active[data-mode="flash"] .mode-title::after{color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.cluster-menu .mode-btn.active[data-mode="flash"] .mode-title::after{color:color-mix(in srgb,var(--accent) 60%,transparent)}
 
 /* ---- 连接胶囊：未连接时只用金色薄底，不与页面主按钮争抢 ---- */
 .cap-btn{min-height:40px;border-radius:var(--radius)}
@@ -1493,7 +1485,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
 <link rel="stylesheet" href="./listing-share.css">
 <script defer src="./listing-share.js"></script>
 </head>
-<body>
+<body class="ble-locked">
 <a class="skip-link" href="#main-content">跳到正文</a>
 <noscript><div class="noscript-note">此页面需要 JavaScript 才能运行蓝牙与刷写工具。可在 <a href="https://github.com/MengEn-Ink/bikepower-c">GitHub 仓库</a> 查看源码与手册。</div></noscript>
 <!-- ============ 移动端引导页：手机只读，引导到桌面端操作（< 900px 显示） ============ -->
@@ -1556,17 +1548,13 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
   </section>
 
   <nav class="guide-index" aria-label="移动首页导航">
-    <a href="#mg-about-title">项目介绍</a><a href="#mg-button-title">按钮演示</a><a href="#mg-scenes-title">使用场景</a><a href="#mg-desk-title">电脑工具</a>
+    <a href="#mg-about-title">项目介绍</a><a href="#mg-scenes-title">使用场景</a><a href="#mg-howto-title">操作说明</a><a href="#mg-facts-title">基本信息</a>
   </nav>
   <section class="mg-sec mg-about" aria-labelledby="mg-about-title">
     <h2 class="mg-h" id="mg-about-title">一个设备，连接运动与调试。</h2>
     <p>可设置骑行和跑步数据，也可连接真实功率计。手机连上设备 Wi-Fi 即可修改设置，电脑可查看实时数据、对比设备和排查连接问题。</p>
     <div class="mg-capabilities" aria-label="项目能力"><span>骑行 / 跑步</span><span>真实功率桥接</span><span>手机配置</span><span>蓝牙适配排查</span></div>
     <p class="mg-scope">模拟数据用于体验、开发与测试，不是实际运动测量；真实来源以功率计数据为准。</p>
-  </section>
-  <section class="mg-sec" aria-labelledby="mg-button-title">
-    <h2 class="mg-h" id="mg-button-title">设备按键，手机操作</h2>
-    <div class="operation-demos" data-operation-demos><p>正在准备操作演示…</p></div>
   </section>
   <section class="mg-sec mg-scenes" aria-labelledby="mg-scenes-title">
     <h2 class="mg-h" id="mg-scenes-title">你可以这样使用。</h2>
@@ -1577,12 +1565,20 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
       <article><h3>排查骑行端适配</h3><p>分别采集正常第三方设备和开发板，比较服务、能力位与通知差异，定位需要补齐的功能。</p></article>
     </div>
   </section>
+  <section class="mg-sec mg-howto" aria-labelledby="mg-howto-title">
+    <h2 class="mg-h" id="mg-howto-title">操作说明</h2>
+    <ol class="mg-steps">
+      <li><b>上电与连接</b><p>通电后等待 LED 慢闪，在骑行 App 里搜索 <code>BP_xxxx</code> 并连接。</p></li>
+      <li><b>按钮调功</b><p>短按减少一个步进（默认 20 W）；按住 0.5 秒后继续按住可逐步增加。</p></li>
+      <li><b>进入 WiFi 配网</b><p>长按超过 2 秒后松开，看到快闪后在 3 秒内再按一次；手机连接 <code>BPW_XXXX</code>（密码 <code>12345678</code>），打开 <code>192.168.4.1</code>。</p></li>
+      <li><b>保存并退出</b><p>修改参数后点击「保存并应用」，确认成功后再关闭 WiFi。</p></li>
+    </ol>
+  </section>
   <section class="mg-desk" aria-labelledby="mg-desk-title">
-    <div class="mg-desk-head"><div><h2 id="mg-desk-title">需要采集或刷写？到电脑端。</h2><p>实时监控、蓝牙信息比对与固件刷写，使用电脑 Chrome 或 Edge。</p></div></div>
+    <div class="mg-desk-head"><div><h2 id="mg-desk-title">电脑端功能</h2><p>实时监控、设备比对与固件刷写请在电脑 Chrome / Edge 上使用。</p></div></div>
     <code class="mg-url" id="mg-url">https://mengen-ink.github.io/bikepower-c/</code>
     <div class="mg-actions">
       <button class="btn primary big" id="mg-copy" type="button" onclick="mgCopyLink()">复制桌面端链接</button>
-      <button class="btn big hidden" id="mg-flash" type="button" onclick="openCompactFlash()">在此窗口打开串口刷写</button>
       <button class="btn big hidden" id="mg-share" type="button" onclick="mgShareLink()">发送到电脑</button>
     </div>
     <p class="mg-copied" id="mg-copied" role="status" aria-live="polite"></p>
@@ -1612,29 +1608,21 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <span class="sub">固件刷写 · 蓝牙设备信息采集 · 多设备一比一比对</span>
       </div>
     </div>
-    <nav class="mode-select" data-tour="nav" aria-label="工具模式">
-      <details class="tool-cluster" data-nav-cluster="guide">
-        <summary>使用指南</summary>
-        <div class="cluster-menu">
-          <button class="mode-btn mode-home" data-mode="manual" onclick="switchMode('manual')"><span class="mode-title">使用手册</span><span class="mode-desc">先看演示，再亲手操作</span></button>
-        </div>
-      </details>
-      <details class="tool-cluster" data-nav-cluster="device">
-        <summary>设备工具</summary>
-        <div class="cluster-menu">
-          <button class="mode-btn" data-mode="flash" onclick="switchMode('flash')"><span class="mode-title">固件刷写</span><span class="mode-desc">通过 USB 安装或更新固件</span></button>
-          <button class="mode-btn" data-mode="connect" onclick="switchMode('connect')"><span class="mode-title">实时监控</span><span class="mode-desc">查看信号、配置与设备信息</span></button>
-          <button class="mode-btn" data-mode="compare" onclick="switchMode('compare')"><span class="mode-title">设备比对</span><span class="mode-desc">采集两侧蓝牙信息并分析差异</span></button>
-        </div>
-      </details>
-      <details class="tool-cluster" data-nav-cluster="diagnostics">
+    <nav class="mode-select" data-tour="nav" aria-label="主导航">
+      <button class="mode-btn nav-link" data-mode="home" onclick="switchMode('home')"><span class="mode-title">首页</span></button>
+      <button class="mode-btn nav-link" data-mode="flash" onclick="switchMode('flash')"><span class="mode-title">固件刷写</span></button>
+      <button class="mode-btn nav-link nav-ble" data-mode="connect" onclick="switchMode('connect')"><span class="mode-title">实时监控</span></button>
+      <details class="tool-cluster nav-ble" data-nav-cluster="diagnostics">
         <summary>诊断</summary>
         <div class="cluster-menu">
+          <button class="mode-btn" data-mode="compare" onclick="switchMode('compare')"><span class="mode-title">设备比对</span><span class="mode-desc">采集两侧蓝牙信息并分析差异</span></button>
           <button class="mode-btn" data-mode="device-status" onclick="switchMode('device-status')"><span class="mode-title">设备状态</span><span class="mode-desc">内存、CPU 与蓝牙链路</span></button>
           <button class="mode-btn" data-mode="inspector" onclick="switchMode('inspector')"><span class="mode-title">通知检查器</span><span class="mode-desc">原始通知与协议解析</span></button>
           <button class="mode-btn" data-mode="health" onclick="switchMode('health')"><span class="mode-title">健康检查</span><span class="mode-desc">逐步诊断并导出报告</span></button>
         </div>
       </details>
+      <button class="mode-btn nav-link" data-mode="manual" onclick="switchMode('manual')"><span class="mode-title">使用手册</span></button>
+      <a class="nav-github" href="https://github.com/MengEn-Ink/bikepower-c" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库（新窗口）" title="GitHub 仓库"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
     </nav>
     <div class="masthead-right">
       <button class="theme-btn" id="theme-btn" type="button" data-theme-toggle data-source="system" aria-label="切换亮 / 暗主题" title="切换亮 / 暗主题" onclick="toggleTheme()"><svg class="ti-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ti-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -1646,7 +1634,8 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
           <button class="help-item" type="button" role="menuitem" data-theme-follow onclick="closeHelpMenu();followSystemTheme()"><b>主题跟随系统</b><span id="help-theme-state">当前：<em>暗色</em> · 跟随系统</span></button>
           <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();startOnboardingTour()"><b>重新开始新手引导</b><span>6 步界面导览 · 约 40 秒</span></button>
           <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();switchMode('flash');openFlashGuide()"><b>打开刷写向导</b><span>插线 → 选串口 → 刷写 → 连蓝牙</span></button>
-          <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();openGate({force:true})"><b>显示欢迎卡 / 连接蓝牙</b><span>首次进站时看到的连接说明</span></button>
+          <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();openGate({force:true})"><b>连接蓝牙设备</b><span>已授权设备与选择新设备</span></button>
+          <a class="help-item" href="https://github.com/MengEn-Ink/bikepower-c" target="_blank" rel="noopener noreferrer" role="menuitem" onclick="closeHelpMenu()"><b>GitHub 仓库</b><span>MengEn-Ink/bikepower-c</span></a>
           <div class="help-keys"><span>Ctrl+B</span><span>收起侧栏</span><span>Ctrl+J</span><span>展开底部面板</span><span>← → / Esc</span><span>引导翻页 / 退出</span></div>
           <div class="help-foot"><span id="help-ob-status">引导 v1 · 未开始</span><button type="button" role="menuitem" onclick="closeHelpMenu();resetOnboarding()">重置引导状态</button></div>
         </div>
@@ -1679,7 +1668,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
       <div class="gate-body">
         <div class="gate-eyebrow"><span id="gate-step">STEP 0 / 连接</span><b id="gate-tag">BLE · 主连接</b></div>
         <h2 id="gate-title">先连上你的<em>骑行设备</em>。</h2>
-        <p class="gate-desc" id="gate-desc">蓝牙是本工具台的主连接：实时监控、设备比对与模板写入、通知检查、健康检查都共用这条 BLE 链路。连接后会打开使用手册，带你一步步操作。</p>
+        <p class="gate-desc" id="gate-desc">蓝牙是本工具台的主连接：实时监控、设备比对与模板写入、通知检查、健康检查都共用这条 BLE 链路。连接后会解锁蓝牙工具并显示设备状态。</p>
         <div id="gate-recovery" class="ble-recovery hidden" aria-live="polite"></div>
         <div class="gate-known hidden" id="gate-known"></div>
         <div class="gate-env" id="gate-env" aria-label="环境检测">
@@ -1692,9 +1681,6 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <div class="gate-actions">
           <button class="btn primary big" id="gate-connect" type="button" onclick="gateConnectPicker()">连接蓝牙设备</button>
           <button class="btn ghost hidden" id="gate-repick" type="button" onclick="setGate('choose')">改为选择其他设备</button>
-        </div>
-        <div class="gate-withtour">
-          <label><input type="checkbox" id="gate-with-tour" checked> 看手册时顺便带我认识界面（6 步 · 约 40 秒）</label>
         </div>
         <div class="gate-alt">
           <button class="gate-link" type="button" onclick="gateToFlash()">新板子 / 要更新？去刷写 →<small>USB 串口仅用于刷写</small></button>
@@ -1709,137 +1695,161 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     <b>只读模式</b>当前浏览器不支持 Web Bluetooth API。请使用桌面版 Chrome / Edge，并通过 HTTPS 页面打开；手册与固件信息仍可正常查看。
   </div>
 
-  <!-- ============ 模式一：刷机（左：版本时间轴 / 右：主窗口） ============ -->
+  <!-- ============ 模式零：最简首页 ============ -->
+  <section id="mode-home" class="hidden">
+    <div class="home-page">
+      <header class="home-hero home-hero-split">
+        <div class="home-hero-copy">
+          <span class="eyebrow">ESP32-C3 · BLE 5.0 · USB-C</span>
+          <h1>固件刷写与功能介绍</h1>
+          <p class="lead">桌面端通过 USB 串口刷写固件；实时监控、设备比对等蓝牙工具在连接设备后显示。</p>
+          <div class="home-actions">
+            <button class="btn primary big" type="button" onclick="switchMode('flash')">打开固件刷写</button>
+          </div>
+        </div>
+        <div class="fe-preview" aria-label="最新固件">
+          <span class="m-k">TARGET FIRMWARE</span>
+          <b id="home-fw-version">v4.5.3</b>
+          <span class="m-sub" id="home-fw-meta">最新版本 · SHA256 已校验</span>
+          <div class="fe-bar"><i></i></div>
+          <span class="m-sub">当前设备 → 目标固件</span>
+        </div>
+      </header>
+      <div class="home-strip" aria-label="支持平台与能力">
+        <span class="strip-label">支持平台</span>
+        <ul class="strip-platforms">
+          <li><a href="https://www.zwift.com/" target="_blank" rel="noopener noreferrer" aria-label="Zwift 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/zwift.svg" width="26" height="25" alt="" decoding="async"></span><span>Zwift</span></a></li>
+          <li><a href="https://www.mywhoosh.com/" target="_blank" rel="noopener noreferrer" aria-label="MyWhoosh 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/mywhoosh.png" width="240" height="100" alt="" decoding="async"></span><span>MyWhoosh</span></a></li>
+          <li><a href="https://www.onelap.cn/index.html" target="_blank" rel="noopener noreferrer" aria-label="顽鹿 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/onelap.png" width="264" height="80" alt="" decoding="async"></span><span>顽鹿</span></a></li>
+          <li><a href="https://www.weqidou.com/" target="_blank" rel="noopener noreferrer" aria-label="骑鬥 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/qidou.png" width="228" height="86" alt="" decoding="async"></span><span>骑鬥</span></a></li>
+        </ul>
+        <span class="strip-chips"><span>BLE 5.0</span><span>CPS</span><span>HRS</span><span>CSC</span><span>FTMS</span><span>USB-C</span></span>
+        <p class="home-strip-note">通过蓝牙连接，具体功能以平台与设备模式为准。骑鬥同屏心率需独立心率带；非官方认证或合作。</p>
+      </div>
+      <section class="home-section home-features" aria-labelledby="home-features-title">
+        <div class="section-head">
+          <span class="eyebrow">FEATURES</span>
+          <h2 id="home-features-title">功能介绍</h2>
+          <p>一个设备，连接运动与调试。</p>
+        </div>
+        <div class="feature-grid">
+          <article><h3>模拟骑行 / 跑步</h3><p>可配置的功率、踏频、心率与跑步数据，用于检查 App 连接、读数与数据处理。</p></article>
+          <article><h3>真实功率计桥接</h3><p>接收功率计数据，固定瓦数或比例校正后由开发板输出；断开或复位后自动恢复。</p></article>
+          <article><h3>蓝牙适配排查</h3><p>分别采集第三方设备与开发板，比较服务、能力位与通知差异，定位需要补齐的功能。</p></article>
+          <article><h3>手机配置</h3><p>长按进入配网热点，在手机浏览器修改骑行、跑步、用户资料与设备信息。</p></article>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ 模式一：固件刷写（Swap 单卡） ============ -->
   <section id="mode-flash" class="hidden">
-    <div class="fw-ide">
-      <aside class="fw-rail" data-tour="releases" aria-label="固件版本">
-        <div class="pane-title"><span>RELEASES · 固件版本</span><b id="fw-count">--</b></div>
-        <ol class="fw-timeline" id="fw-timeline" aria-label="可刷写的固件版本，默认最新">
-          <li class="fw-loading">正在读取版本索引…</li>
-        </ol>
-        <i class="fw-head" id="fw-head" aria-hidden="true"></i>
-        <p class="fw-rail-note">版本来自 GitHub Releases。部署时逐个校验 SHA256，并镜像为本站同源文件，浏览器才能直接刷写历史版本。</p>
-      </aside>
-
-      <main class="fw-main">
-        <div class="card-head fw-headline">
-          <div><h1>固件刷写</h1><p class="page-lead">选择版本，连接 USB 数据线，按提示完成安装与校验。</p></div>
-          <span class="fw-head-actions">
-            <button class="btn alt sm" type="button" onclick="openFlashGuide()">刷写向导 · 一步步来</button>
-            <span class="badge warn" id="firmware-status">正在获取最新版本</span>
-          </span>
-        </div>
-
-        <div class="serial-scope" id="serial-scope">
-          <div><b>USB 串口只在这一页使用。</b>刷写走 Web Serial。刷完可以拔掉数据线，其余工具都通过蓝牙连接开发板。</div>
-          <button class="btn alt sm" type="button" onclick="openGate()">刷完了，用蓝牙连接 →</button>
-        </div>
-
-        <div class="fw-pick" id="fw-pick" data-kind="latest">
-          <div class="fw-pick-ver">
-            <span class="fw-pick-k" id="fw-pick-k">即将写入 · 最新版本</span>
-            <b id="fw-pick-version">v--</b>
-            <span class="fw-pick-meta" id="fw-pick-meta">--</span>
+    <div class="swap-page">
+      <header class="swap-head">
+        <span class="eyebrow">FIRMWARE · USB SERIAL</span>
+        <h1>固件刷写</h1>
+        <p class="page-lead">选择版本，连接 USB 数据线，按提示完成安装与校验。</p>
+      </header>
+      <div class="swap-grid">
+        <aside class="swap-notes" aria-label="版本说明">
+          <div class="swap-notes-head"><span class="eyebrow">RELEASE NOTES</span><span class="badge muted" id="fw-notes-tag">--</span></div>
+          <section class="fw-changes hidden" id="fw-changes" aria-labelledby="fw-changes-title">
+            <h3 id="fw-changes-title">版本升级内容</h3>
+            <div id="fw-changes-body"></div>
+          </section>
+          <details class="flash-details" id="fw-notes-wrap">
+            <summary>完整 Release 原文</summary>
+            <pre class="fw-notes" id="fw-notes">--</pre>
+          </details>
+          <details class="flash-details">
+            <summary>固件详情</summary>
+            <dl class="spec" style="margin-top:10px">
+              <div class="row"><span>所选版本</span><span id="firmware-version">--</span></div>
+              <div class="row"><span>发布时间</span><span id="firmware-published">--</span></div>
+              <div class="row"><span>固件文件</span><span id="firmware-filename">--</span></div>
+              <div class="row"><span>SHA256</span><span class="flash-sha" id="firmware-sha256">--</span></div>
+              <div class="row"><span>Release</span><span><a class="release-link hidden" id="firmware-release" href="#" target="_blank" rel="noopener">查看发布说明</a><span id="firmware-release-empty">--</span></span></div>
+            </dl>
+          </details>
+          <details class="flash-details">
+            <summary>找不到串口怎么办？</summary>
+            <div class="hint">先确认开发板插在这台电脑上；换一根确定能传数据的 USB 线（只能充电的线插上后看不到任何串口，这是最常见原因）；关闭可能占用串口的 Arduino IDE、串口助手等工具；直连电脑接口，先不经过扩展坞；拔插开发板后重试。串口选择窗口由浏览器提供，所以外观和系统一致。</div>
+          </details>
+          <details class="flash-details">
+            <summary>macOS：串口列表里该选哪一项？</summary>
+            <div class="hint">选 “USB JTAG/serial debug unit”，底层设备名是 /dev/cu.usbmodem*（ESP32-C3 内置 USB 串口）或 /dev/cu.usbserial-*（外接 CP210x / CH340 转串口芯片），授权过的条目可能带 “- Paired / 已配对”，括号里的数字每台电脑不同。不要选 cu.Bluetooth-Incoming-Port（Mac 自带的蓝牙虚拟串口）、cu.debug-console、cu.wlan-debug，它们和开发板无关。请使用支持数据传输的 USB 线。</div>
+          </details>
+          <details class="flash-details">
+            <summary>Windows：串口列表里该选哪一项？</summary>
+            <div class="hint">选插上开发板后<b>新出现</b>的 COM 口，常见显示为 “USB JTAG/serial debug unit (COMx)” 或 “USB 串行设备 / USB Serial Device (COMx)”；CP210x 板显示 “Silicon Labs CP210x USB to UART Bridge (COMx)”，CH340 板显示 “USB-SERIAL CH340 (COMx)”。COM 后面的数字每台电脑不同，最可靠的识别方法是拔插前后对比列表。不要选一直都在的 “通信端口 (COM1)” 或 “蓝牙链接上的标准串行”。CH340 板若完全不出现，需要先安装 CH340 驱动。请使用支持数据传输的 USB 线。</div>
+          </details>
+          <div class="flash-warning"><b>重要：</b>当前全量合并固件从 0x0 写入，会覆盖 NVS 配置与蓝牙绑定；不勾 Erase 也不能保留。更新前先导出配置。刷后曾系统配对但连不上，请仅忽略/删除 BP_xxxx 的旧配对，再回本站重新选择。刷写期间不要拔线、刷新或关闭页面。</div>
+        </aside>
+        <div class="swap-card">
+          <div class="swap-top">
+            <div class="swap-tabs" role="tablist" aria-label="刷写模式">
+              <button class="swap-tab is-active" type="button" role="tab" aria-selected="true" data-swap-tab="flash" onclick="setSwapTab('flash')">刷写</button>
+              <button class="swap-tab" type="button" role="tab" aria-selected="false" data-swap-tab="rollback" onclick="setSwapTab('rollback')">回滚</button>
+              <button class="swap-tab" type="button" role="tab" aria-selected="false" data-swap-tab="guide" onclick="setSwapTab('guide')">向导</button>
+            </div>
+            <span class="swap-status" id="fw-serial-status"><i></i><span>Web Serial 检测中</span></span>
           </div>
-          <div class="fw-pick-side">
-            <label class="fw-board-label hidden" id="firmware-board-wrap" for="firmware-board">板型</label>
-            <select id="firmware-board" class="hidden" onchange="renderSelectedFirmware()">
-              <option value="generic-c3" selected>通用 ESP32-C3</option>
-            </select>
-            <button class="btn ghost sm hidden" id="fw-back-latest" type="button" onclick="selectFirmwareRelease(null)">回到最新版本</button>
+          <div class="swap-panel swap-from">
+            <div class="swap-panel-head"><span>当前设备</span><span class="swap-panel-meta">USB 自动检测</span></div>
+            <div class="swap-row">
+              <span class="swap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>
+              <div class="swap-device"><b id="fw-from-board">ESP32-C3 通用板</b><span id="fw-from-port">USB JTAG / 串口未选择</span></div>
+              <div class="swap-now"><span>当前固件</span><b id="fw-current-version">未读取</b></div>
+            </div>
+            <div class="swap-board-row"><label for="firmware-board" id="firmware-board-wrap">板型</label><select id="firmware-board" onchange="renderSelectedFirmware()"><option value="generic-c3" selected>通用 ESP32-C3</option></select></div>
           </div>
+          <div class="swap-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+          <div class="swap-panel swap-to" id="fw-pick" data-kind="latest">
+            <div class="swap-panel-head"><span>目标固件</span><span class="swap-panel-meta" id="fw-pick-k">即将写入 · 最新版本</span></div>
+            <div class="swap-row">
+              <span class="swap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.4-8 8-4.6-.6-8-3.5-8-8V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
+              <div class="swap-device"><b id="fw-pick-version">v--</b><span id="fw-pick-meta">--</span></div>
+              <label class="swap-version-pick" data-tour="releases"><span class="sr-only">选择固件版本</span><select id="fw-version-select" aria-label="选择固件版本" onchange="selectFirmwareRelease(this.value)"></select></label>
+            </div>
+            <div class="swap-links">
+              <button class="link-btn" type="button" id="fw-notes-jump" onclick="focusFirmwareNotes()">查看升级内容 →</button>
+              <button class="btn ghost sm hidden" id="fw-back-latest" type="button" onclick="selectFirmwareRelease(null)">回到最新版本</button>
+            </div>
+          </div>
+          <div class="fw-rollback hidden" id="fw-rollback" role="alert">
+            <b>你选的是历史版本，这会把设备降级。</b>
+            <p id="fw-rollback-text">旧固件可能读不懂新版本保存的配置。建议刷写时在弹窗里选择 Erase（清除数据），刷完后重新设置参数。</p>
+            <label class="check-line"><input type="checkbox" id="fw-rollback-ack" onchange="renderSelectedFirmware()">我了解风险，确认回滚到这个版本</label>
+          </div>
+          <div class="swap-options">
+            <div><span>写入范围</span><b>全量写入 0x0</b></div>
+            <div><span>校验</span><b class="ok">SHA256 已校验</b></div>
+            <div><span>状态</span><b id="firmware-status" class="badge warn">正在获取最新版本</b></div>
+          </div>
+          <div class="firmware-prep" id="firmware-preparation" data-stage="idle">
+            <p class="hint" data-prep-status role="status" aria-live="polite">请手动下载固件，校验通过后再连接串口；页面不会自动下载。</p>
+            <progress data-prep-progress max="100" value="0" aria-label="固件下载进度"></progress>
+            <div class="prep-meta" data-prep-meta>尚未下载</div>
+            <div class="prep-actions"><button type="button" class="btn primary" data-prep-download onclick="downloadSelectedFirmware()">下载并准备固件</button><button type="button" class="btn hidden" data-prep-cancel onclick="firmwarePreparation.cancel()">取消下载</button></div>
+          </div>
+          <div class="flash-cta" data-tour="flash-start">
+            <esp-web-install-button id="install-button" class="hidden">
+              <button class="btn primary big" id="flash-activate" slot="activate" type="button">开始刷写（选择串口）</button>
+              <span class="hidden" slot="unsupported">当前浏览器不支持 Web Serial，请改用桌面版 Chrome / Edge。</span>
+              <span class="hidden" slot="not-allowed">网页刷写只能在 HTTPS 或 localhost 页面使用。</span>
+            </esp-web-install-button>
+            <button class="btn" id="install-unavailable" disabled>暂无可刷写固件</button>
+            <a class="btn alt hidden" id="firmware-download" href="#" download>另存固件到电脑</a>
+          </div>
+          <div class="hint" id="flash-message" role="status" aria-live="polite">正在读取 Release 固件信息。</div>
+          <button class="btn hidden" id="flash-cancel" type="button" onclick="flashSession&&flashSession.cancel()">取消准备（尚未写入）</button>
+          <p class="swap-note" id="serial-scope"><b>USB 串口只在这一页使用。</b>刷写走 Web Serial；刷完拔掉数据线，其余工具都通过蓝牙连接。</p>
         </div>
-
-        <div class="fw-rollback hidden" id="fw-rollback" role="alert">
-          <b>你选的是历史版本，这会把设备降级。</b>
-          <p id="fw-rollback-text">旧固件可能读不懂新版本保存的配置。建议刷写时在弹窗里选择 Erase（清除数据），刷完后重新设置参数。</p>
-          <label class="check-line"><input type="checkbox" id="fw-rollback-ack" onchange="renderSelectedFirmware()">我了解风险，确认回滚到这个版本</label>
-        </div>
-
-        <div class="firmware-prep" id="firmware-preparation" data-stage="idle">
-          <p class="hint" data-prep-status role="status" aria-live="polite">请手动下载固件，校验通过后再连接串口；页面不会自动下载。</p>
-          <progress data-prep-progress max="100" value="0" aria-label="固件下载进度"></progress>
-          <div class="prep-meta" data-prep-meta>尚未下载</div>
-          <div class="prep-actions"><button type="button" class="btn primary" data-prep-download onclick="downloadSelectedFirmware()">下载并准备固件</button><button type="button" class="btn hidden" data-prep-cancel onclick="firmwarePreparation.cancel()">取消下载</button></div>
-        </div>
-
-        <section class="fw-changes hidden" id="fw-changes" aria-labelledby="fw-changes-title">
-          <h3 id="fw-changes-title">版本升级内容</h3>
-          <div id="fw-changes-body"></div>
-        </section>
-
-        <div class="flash-cta" data-tour="flash-start">
-          <esp-web-install-button id="install-button" class="hidden">
-            <button class="btn primary big" id="flash-activate" slot="activate" type="button">开始刷写（选择串口）</button>
-            <span class="hidden" slot="unsupported">当前浏览器不支持 Web Serial，请改用桌面版 Chrome / Edge。</span>
-            <span class="hidden" slot="not-allowed">网页刷写只能在 HTTPS 或 localhost 页面使用。</span>
-          </esp-web-install-button>
-          <button class="btn" id="install-unavailable" disabled>暂无可刷写固件</button>
-          <a class="btn alt hidden" id="firmware-download" href="#" download>另存固件到电脑</a>
-        </div>
-        <button class="btn hidden" id="flash-compact-back" type="button" onclick="closeCompactFlash()">返回使用首页</button>
-        <div class="hint" id="flash-message" role="status" aria-live="polite">正在读取 Release 固件信息。</div>
-        <button class="btn hidden" id="flash-cancel" type="button" onclick="flashSession&&flashSession.cancel()">取消准备（尚未写入）</button>
-
-        <figure class="flash-anim" data-tour="flash-diagram" aria-label="刷写过程示意：电脑经 USB 数据线把固件写入开发板">
-          <svg viewBox="0 0 640 150" role="img" aria-hidden="true">
-            <g class="fa-laptop"><rect x="18" y="26" width="128" height="80"/><rect x="30" y="38" width="104" height="56" class="fa-screen"/><path d="M6 114h152l-10 10H16z"/>
-              <rect x="40" y="52" width="64" height="5" class="fa-bar-bg"/><rect x="40" y="52" width="64" height="5" class="fa-bar"/><text x="40" y="78">merged.bin</text></g>
-            <path class="fa-cable" d="M146 96C240 96 250 40 330 40S430 98 500 98"/>
-            <path class="fa-flow" d="M146 96C240 96 250 40 330 40S430 98 500 98"/>
-            <g class="fa-board"><rect x="500" y="58" width="122" height="80"/><rect x="532" y="76" width="44" height="44" class="fa-chip"/><text x="540" y="102">C3</text>
-              <circle cx="604" cy="72" r="4" class="fa-led"/><rect x="490" y="88" width="10" height="20"/></g>
-            <text x="22" y="146" class="fa-cap">CHROME · WEB SERIAL</text><text x="300" y="26" class="fa-cap">USB 数据线 · 0x0 起写入</text><text x="520" y="52" class="fa-cap">ESP32-C3</text>
-          </svg>
-          <figcaption>
-            <span class="fa-step" style="--i:0"><b>01</b>插数据线</span>
-            <span class="fa-step" style="--i:1"><b>02</b>选择串口</span>
-            <span class="fa-step" style="--i:2"><b>03</b>写入并校验</span>
-          </figcaption>
-        </figure>
-
-        <div class="flash-guide">
-          <article class="flash-step guide-step"><span class="step-number">STEP 1 / 插线</span><b>把开发板接到电脑</b><p>必须使用能传数据的 USB 线。只能充电的线接上后，电脑会找不到串口。</p></article>
-          <article class="flash-step guide-step fw-step-shot"><span class="step-number">STEP 2 / 选串口</span><b>认准开发板那一项</b><p>弹窗由浏览器提供，网页不能替你自动选择，这是 Web Serial 的安全限制。macOS 选 “USB JTAG/serial debug unit”（底层 /dev/cu.usbmodem* 或 /dev/cu.usbserial-*，可能带 “- Paired / 已配对”），不要选 Bluetooth-Incoming-Port；Windows 选插拔后新出现的 “USB JTAG/serial debug unit (COMx)” 或 “USB 串行设备 / USB Serial Device (COMx)”，CP210x / CH340 板显示对应芯片名加 COM 口号。两种系统都要用<b>支持数据传输</b>的 USB 线。拿不准就拔插对比，消失又出现的那一项就是开发板。</p>
-            <button class="fw-shot" type="button" onclick="openManualLightbox('manual-images/web-flash-serial-port.jpg','浏览器串口选择弹窗')"><img src="manual-images/web-flash-serial-port.jpg" alt="浏览器串口选择弹窗截图" loading="lazy"><span>真实截图 · 点击放大</span></button></article>
-          <article class="flash-step guide-step"><span class="step-number">STEP 3 / 等完成</span><b>保持页面可见，不要拔线</b><p>看到 Installing 或 Wrapping up 属于正常过程，出现 Installation complete 才算完成。</p></article>
-        </div>
-
-        <div class="flash-expect">
-          <strong>英文状态对照</strong>
-          <div class="flash-terms"><div class="flash-term"><b>INSTALL / ERASE</b>确认安装；Erase 表示先清除旧数据再安装</div><div class="flash-term"><b>INSTALLING</b>正在写入，保持页面打开</div><div class="flash-term"><b>WRAPPING UP / COMPLETE</b>正在收尾 / 已经完成</div></div>
-        </div>
-        <div class="flash-warning"><b>重要：</b>当前全量合并固件从 0x0 写入，会覆盖 NVS 配置与蓝牙绑定；不勾 Erase 也不能保留。更新前先导出配置。刷后曾系统配对但连不上，请仅忽略/删除 BP_xxxx 的旧配对，再回本站重新选择。刷写期间不要拔线、刷新或关闭页面。</div>
-
-        <details class="flash-details" id="fw-notes-wrap">
-          <summary>完整 Release 原文</summary>
-          <pre class="fw-notes" id="fw-notes">--</pre>
-        </details>
-        <details class="flash-details">
-          <summary>弹窗里找不到串口怎么办？</summary>
-          <div class="hint">先确认开发板插在这台电脑上；换一根确定能传数据的 USB 线（只能充电的线插上后看不到任何串口，这是最常见原因）；关闭可能占用串口的 Arduino IDE、串口助手等工具；直连电脑接口，先不经过扩展坞；拔插开发板后重试。串口选择窗口由浏览器提供，所以外观和系统一致。</div>
-        </details>
-        <details class="flash-details">
-          <summary>macOS：串口列表里该选哪一项？</summary>
-          <div class="hint">选 “USB JTAG/serial debug unit”，底层设备名是 /dev/cu.usbmodem*（ESP32-C3 内置 USB 串口）或 /dev/cu.usbserial-*（外接 CP210x / CH340 转串口芯片），授权过的条目可能带 “- Paired / 已配对”，括号里的数字每台电脑不同。不要选 cu.Bluetooth-Incoming-Port（Mac 自带的蓝牙虚拟串口）、cu.debug-console、cu.wlan-debug，它们和开发板无关。请使用支持数据传输的 USB 线。</div>
-        </details>
-        <details class="flash-details">
-          <summary>Windows：串口列表里该选哪一项？</summary>
-          <div class="hint">选插上开发板后<b>新出现</b>的 COM 口，常见显示为 “USB JTAG/serial debug unit (COMx)” 或 “USB 串行设备 / USB Serial Device (COMx)”；CP210x 板显示 “Silicon Labs CP210x USB to UART Bridge (COMx)”，CH340 板显示 “USB-SERIAL CH340 (COMx)”。COM 后面的数字每台电脑不同，最可靠的识别方法是拔插前后对比列表。不要选一直都在的 “通信端口 (COM1)” 或 “蓝牙链接上的标准串行”。CH340 板若完全不出现，需要先安装 CH340 驱动。请使用支持数据传输的 USB 线。</div>
-        </details>
-        <details class="flash-details">
-          <summary>固件详情</summary>
-          <dl class="spec" style="margin-top:10px">
-            <div class="row"><span>所选版本</span><span id="firmware-version">--</span></div>
-            <div class="row"><span>发布时间</span><span id="firmware-published">--</span></div>
-            <div class="row"><span>固件文件</span><span id="firmware-filename">--</span></div>
-            <div class="row"><span>SHA256</span><span class="flash-sha" id="firmware-sha256">--</span></div>
-            <div class="row"><span>Release</span><span><a class="release-link hidden" id="firmware-release" href="#" target="_blank" rel="noopener">查看发布说明</a><span id="firmware-release-empty">--</span></span></div>
-          </dl>
-        </details>
-
-        <div class="hint" style="margin-top:16px"><b>环境要求：</b>只支持电脑端 Chrome / Edge、HTTPS 页面和能传数据的 USB 线。网页不能替你自动选择串口，这是 Web Serial 的安全限制。</div>
-      </main>
+      </div>
+      <ol class="swap-steps" data-tour="flash-diagram" aria-label="刷写流程">
+        <li><b>01</b>插数据线</li><li><b>02</b>选择串口</li><li><b>03</b>写入并校验</li>
+      </ol>
+      <div class="swap-foot"><button class="link-btn" type="button" onclick="openGate({force:true})">刷完了，用蓝牙连接 →</button><span>只支持电脑端 Chrome / Edge、HTTPS 和能传数据的 USB 线</span></div>
     </div>
   </section>
 
@@ -2100,110 +2110,17 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
 
       <!-- 中：正文 -->
       <article class="manual-content" id="manual-content">
-        <section class="manual-hero">
-          <h1>先看动作，再亲手操作。</h1>
-          <p class="lead">设备按键、手机配置、电脑工具，跟着演示完成每一步。</p>
-          <div class="platform-support" role="group" aria-labelledby="home-platform-title">
-            <h2 id="home-platform-title">支持骑行平台</h2>
-            <ul class="platform-list">
-              <li><a href="https://www.zwift.com/" target="_blank" rel="noopener noreferrer" aria-label="Zwift 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/zwift.svg" width="26" height="25" alt="" decoding="async"></span><span>Zwift</span></a></li>
-              <li><a href="https://www.mywhoosh.com/" target="_blank" rel="noopener noreferrer" aria-label="MyWhoosh 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/mywhoosh.png" width="240" height="100" alt="" decoding="async"></span><span>MyWhoosh</span></a></li>
-              <li><a href="https://www.onelap.cn/index.html" target="_blank" rel="noopener noreferrer" aria-label="顽鹿 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/onelap.png" width="264" height="80" alt="" decoding="async"></span><span>顽鹿</span></a></li>
-              <li><a href="https://www.weqidou.com/" target="_blank" rel="noopener noreferrer" aria-label="骑鬥 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/qidou.png" width="228" height="86" alt="" decoding="async"></span><span>骑鬥</span></a></li>
-            </ul>
-            <p class="platform-note">通过蓝牙连接，具体功能以平台与设备模式为准。<br>骑鬥同屏心率需独立心率带；非官方认证或合作。</p>
+        <header class="manual-intro">
+          <div>
+            <span class="eyebrow">USER MANUAL · v4.5.3</span>
+            <h1>使用手册</h1>
+            <p>按任务查找步骤；连接异常可在「故障排查」中查看分类处理。</p>
           </div>
-          <div class="home-actions"><a class="btn primary" href="#operations">看操作演示</a><button class="btn ghost" type="button" onclick="switchMode('connect')">打开实时监控</button></div>
-          <section class="task-start" aria-label="选择使用任务">
-            <h2>今天想完成哪一步？</h2>
-            <div class="task-options">
-              <a href="#ch01"><span>第一次安装</span></a>
-              <a href="#operations"><span>连接 App、修改配置</span></a>
-              <a href="#ch11"><span>接入真实功率计</span></a>
-              <a href="#ch14"><span>搜不到 / 连不上</span></a>
-            </div>
-          </section>
-          <details class="platform-guide"><summary>我的手机或浏览器可以做什么？</summary>
-            <p><b>安装与电脑工具：</b>用电脑 Chrome / Edge。</p>
-            <p><b>手机配置：</b>连接设备热点，用 Safari / Chrome 打开 192.168.4.1。</p>
-          </details>
-          <div class="manual-meta">
-            <div><span>手册源码版本</span><b>v4.5.3</b></div>
-            <div><span>蓝牙名称</span><b>BP_xxxx</b></div>
-            <div><span>配网地址</span><b>http://192.168.4.1</b></div>
-          </div>
-          <p class="operation-caution"><b>版本</b>页面更新不会升级设备，功能以已安装版本为准。</p>
-
-          <!-- 蓝牙连接状态条：未连接时提示连接；连接后按设备角色推荐下一步 -->
-          <div class="linkbar" id="manual-linkbar">
-            <span class="lb-mark">BLE</span>
-            <div><b id="lb-title">尚未连接蓝牙设备</b><span class="lb-sub" id="lb-sub">工具台以蓝牙为主连接。连接开发板或任意骑行设备后，手册会推荐下一步。</span></div>
-            <button class="btn primary sm" id="lb-action" type="button" onclick="linkbarAction()">连接蓝牙设备</button>
-          </div>
-
-          <!-- 新手引导入口卡：手册首页可随时重新进入 -->
-          <section class="ob-card" id="onboarding-entry" aria-label="新手引导">
-            <div class="ob-card-main">
-              <div class="ob-card-eyebrow">ONBOARDING · <span id="ob-entry-status">v1 · 未开始</span></div>
-              <b>第一次用？跟着引导走一遍</b>
-              <p>界面导览 6 步约 40 秒；刷写向导会解释每个选项、串口该选哪一项，刷完自动带你连接蓝牙。</p>
-            </div>
-            <div class="ob-card-actions">
-              <button class="btn alt sm" type="button" onclick="startOnboardingTour()">重新开始新手引导</button>
-              <button class="btn alt sm" type="button" onclick="switchMode('flash');openFlashGuide()">打开刷写向导 →</button>
-            </div>
-          </section>
-
-          <!-- 工具导航：从手册进入具体操作页面 -->
-          <div class="launchpad" id="tool-launchpad" aria-label="网页工具导航">
-            <div class="launchpad-head">
-              <h2>读完要动手？从这里进入工具。</h2>
-              <p>顶部导航随时可切换；每个工具页都有独立链接，可收藏或分享。</p>
-            </div>
-            <div class="launch-route" aria-label="新手推荐顺序">
-              <span><b>新手顺序</b>刷写固件</span><span>→ 实时监控确认数据</span><span>→ 设备比对复制模板</span><span>→ 健康检查导出报告</span>
-            </div>
-            <div class="launch-grid">
-              <button class="launch-card" type="button" onclick="switchMode('flash')">
-                <span class="launch-no">01</span><b>固件刷写</b>
-                <p>USB 连接开发板，在浏览器里烧录最新 Release 固件，约 2 分钟。</p>
-                <span class="launch-need">需要：数据线 · 桌面 Chrome / Edge</span>
-                <span class="launch-foot"><span class="launch-live" data-live="flash"><i></i><span>读取固件版本中</span></span><span class="launch-go">打开 →</span></span>
-              </button>
-              <button class="launch-card" type="button" onclick="switchMode('connect')">
-                <span class="launch-no">02</span><b>实时监控</b>
-                <p>蓝牙连接设备，查看功率 / 踏频 / 心率曲线、GATT 中文解析与开发板配置。</p>
-                <span class="launch-need">需要：设备上电并在广播</span>
-                <span class="launch-foot"><span class="launch-live" data-live="connect"><i></i><span>未连接</span></span><span class="launch-go">打开 →</span></span>
-              </button>
-              <button class="launch-card" type="button" onclick="switchMode('compare')">
-                <span class="launch-no">03</span><b>设备比对 · 模板写入</b>
-                <p>并排对比多台骑行设备，自动识别 BikePower 开发板，把其他设备复制为模板写入开发板。</p>
-                <span class="launch-need">需要：开发板 + 一台参考骑行设备</span>
-                <span class="launch-foot"><span class="launch-live" data-live="compare"><i></i><span>0 台设备</span></span><span class="launch-go">打开 →</span></span>
-              </button>
-              <button class="launch-card" type="button" onclick="switchMode('inspector')">
-                <span class="launch-no">04</span><b>通知检查器</b>
-                <p>订阅任意特征，逐帧查看原始 BLE 通知 Hex 与中文解析，适合排查协议问题。</p>
-                <span class="launch-need">需要：已连接设备</span>
-                <span class="launch-foot"><span class="launch-live" data-live="inspector"><i></i><span>等待连接</span></span><span class="launch-go">打开 →</span></span>
-              </button>
-              <button class="launch-card" type="button" onclick="switchMode('health')">
-                <span class="launch-no">05</span><b>健康检查</b>
-                <p>一键检查浏览器环境、GATT 服务和通知频率，生成可发给开发者的诊断报告。</p>
-                <span class="launch-need">需要：已连接设备</span>
-                <span class="launch-foot"><span class="launch-live" data-live="health"><i></i><span>等待连接</span></span><span class="launch-go">打开 →</span></span>
-              </button>
-            </div>
-          </div>
-        </section>
+        </header>
+        <details class="home-directory"><summary>查找具体操作 · 详细目录</summary><ol class="toc-list toc-clone" data-toc-clone></ol></details>
+        <div class="manual-more"><h2>按步骤操作</h2></div>
 
         <!-- 01 -->
-        <section class="operation-heading" id="operations" aria-labelledby="operations-title">
-          <h2 id="operations-title">设备看动作，手机跟着点。</h2>
-          <div class="operation-demos" data-operation-demos><p>正在准备操作演示…</p></div>
-          <div class="important-notes"><h3>特别注意</h3><ul><li>配网：先松开，再在 3 秒内按一次。</li><li>热点“无互联网”正常，保持连接。</li><li>保存成功后再退出；App 配对前释放网页连接。</li></ul></div>
-        </section>
         <section class="ch" id="ch01">
           <header class="ch-head">
             <div class="ch-num">01</div>
@@ -2219,7 +2136,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <ol class="m-steps">
               <li><p>用桌面版 <b>Chrome</b> 或 <b>Edge</b> 打开项目 GitHub Pages 或备用入口。</p></li>
               <li><p>用支持数据传输的 USB 线把开发板连接到电脑。</p></li>
-              <li><p>选择对应的开发板，核对版本和文件名。<b>当前发行目标仅通用 ESP32-C3 合并固件，正式版本以刷写页为准</b>；需要旧版时展开左侧「历史版本」，再选择对应版本。</p></li>
+              <li><p>选择对应的开发板，核对版本和文件名。<b>当前发行目标仅通用 ESP32-C3 合并固件，正式版本以刷写页为准</b>；需要旧版时在「目标固件」的版本下拉框选择历史版本，并勾选回滚风险确认。</p></li>
               <li><p>点击「<b>连接串口并刷写</b>」。</p></li>
               <li><p>在浏览器弹出的串口列表里<b>选择开发板端口</b>。</p></li>
               <li><p>按网页提示确认并等待烧录完成。</p></li>
@@ -2538,46 +2455,12 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <div class="ch-num">14</div>
             <div class="ch-meta">
               <div class="ch-kicker">TROUBLESHOOT</div>
-              <h2 class="ch-title">常见问题</h2>
-              <p class="ch-desc">8 个最常被问到的问题与解决方向。</p>
+              <h2 class="ch-title">故障排查</h2>
+              <p class="ch-desc">连接异常时先按错误阶段分类处理，只操作目标设备。</p>
             </div>
           </header>
           <div class="ch-body">
             <details id="ble-troubleshooting" class="ble-recovery"><summary>蓝牙连接异常分类与解决步骤</summary><p>先按实际错误和发生阶段分类；通用连接失败不能直接判定缓存或占用。只处理目标设备，不清空全部配对、不改 MAC。</p><p><b>刷机后连不上的已知解法：</b>连接能建立但读不到数据、立刻断开或报 Unreachable 时，Windows 打开「设置 → 蓝牙和设备 → 设备」，删除这台 <code>BP_xxxx</code>（如 <code>BP_3AEE</code>）后刷新本站页面重新扫描连接；只删这一台，不要清空全部蓝牙设备。</p><div id="ble-troubleshooting-categories"></div></details>
-            <div class="m-faq">
-              <details open>
-                <summary><span class="q">Q01</span><span style="flex:1">搜不到 BLE 设备</span><span class="plus"></span></summary>
-                <div class="a">先确认设备已上电且 LED 有状态变化。然后在骑行 App 里重新扫描 <code>BP_xxxx</code>。如果仍搜不到，重启 App 或重新给设备上电。</div>
-              </details>
-              <details>
-                <summary><span class="q">Q02</span><span style="flex:1">进不了 WiFi 配网页</span><span class="plus"></span></summary>
-                <div class="a">确认已经完成两步按钮操作：长按超过 <code>2s</code>，松开后再按一次确认。然后连接 <code>BPW_XXXX</code> 热点，手动访问 <code>192.168.4.1</code>。</div>
-              </details>
-              <details>
-                <summary><span class="q">Q03</span><span style="flex:1">手机提示无互联网</span><span class="plus"></span></summary>
-                <div class="a">这是正常现象。BikePower 的 WiFi 只用于本地配置，不提供外网。</div>
-              </details>
-              <details>
-                <summary><span class="q">Q04</span><span style="flex:1">保存后 App 没变化</span><span class="plus"></span></summary>
-                <div class="a">先确认保存成功且回显正确。切换运动类型或广播项会重建 GATT；修改蓝牙名称后，部分 App 需要<b>断开并重新扫描</b>才能看到变化。</div>
-              </details>
-              <details>
-                <summary><span class="q">Q05</span><span style="flex:1">功率变化不符合预期</span><span class="plus"></span></summary>
-                <div class="a">先看当前模式。固定模式按手动设置输出；配速机器人按体重和 W/kg 算功率；<b>ERG 模式</b>可能由训练 App 接管目标功率。</div>
-              </details>
-              <details>
-                <summary><span class="q">Q06</span><span style="flex:1">LED 选项不见了</span><span class="plus"></span></summary>
-                <div class="a">新版设备门户的 LED 高级编辑移到电脑工具台「设备 NVS」。连接开发板读取配置，关闭静默模式后再编辑并写入。</div>
-              </details>
-              <details>
-                <summary><span class="q">Q07</span><span style="flex:1">如何更新固件</span><span class="plus"></span></summary>
-                <div class="a">全量合并固件会覆盖 NVS 配置及绑定，不勾整片擦除也不能保留。更新前先导出配置；刷后曾系统配对但连不上，按上方“蓝牙连接异常分类”仅忽略/删除 BP_xxxx 的旧配对，再在本站重新选择。</div>
-              </details>
-              <details>
-                <summary><span class="q">Q08</span><span style="flex:1">重建服务表后为什么收不到 Service Changed</span><span class="plus"></span></summary>
-                <div class="a">这属于已知边界，不影响使用。切换运动类型或广播项会重建 GATT：手机端保存后<b>断开重连</b>即可看到新的服务表，不需要重新配对；电脑（Windows）端的蓝牙栈可能保留旧服务缓存，重连后仍显示旧列表，属于系统客户端行为，换手机或用页面工具复查即可。配置读写、参数持久化和已绑定免配对重连均正常。</div>
-              </details>
-            </div>
           </div>
         </section>
 
@@ -2622,8 +2505,8 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             </ol>
             <div class="m-callout">开发板仅支持一个下游连接。网页占用可能导致目标搜不到或连不上；身份复制不能补齐 GATT、Feature 或私有控制协议。诊断建议需在具体目标版本上验证。</div>
             <h3 class="ch-sub">进站连接：蓝牙是主连接，USB 串口只用于刷写</h3>
-            <p class="m-p">打开工具台会先弹出<b>蓝牙连接门</b>（类似钱包网站进站先连接钱包）：点「连接蓝牙设备」并在浏览器弹窗里选中设备即可。本站点授权过的设备会直接列出，点一下免弹窗直连；刷新页面时会自动重连上次的设备。连接成功后默认打开本手册，并在页面<b>右上角常驻连接胶囊</b>：绿点 = 已连接，红点 = 已断开（点击可一键重连），黄点 = 连接中或镜像其他标签页。点胶囊可查看厂商 / 型号 / 固件，切换设备、断开或直接写入身份。</p>
-            <div class="m-callout">USB 数据线与 Web Serial 只在「固件刷写」页使用；刷完后拔掉数据线也没关系，其余所有工具都走蓝牙。不想马上连接可点「先看手册，稍后连接」，本次会话内不再弹出。</div>
+            <p class="m-p">需要蓝牙工具时，点右上角「<b>连接蓝牙设备</b>」，授权后工具导航、具体工具页和状态栏才会显示；刷新页面时会自动重连上次的设备。页面右上角常驻<b>连接胶囊</b>：绿点 = 已连接，红点 = 已断开，黄点 = 连接中或镜像其他标签页。点胶囊可查看厂商 / 型号 / 固件，切换设备、断开或直接写入身份。</p>
+            <div class="m-callout">USB 数据线与 Web Serial 只在「固件刷写」页使用；刷完后拔掉数据线也没关系，其余所有工具都走蓝牙。未连接时只显示首页、固件刷写与使用手册，蓝牙工具全部隐藏。</div>
             <h3 class="ch-sub">页面如何自动识别开发板</h3>
             <p class="m-p">连接后网页会枚举设备的 GATT 服务，<b>不看设备名</b>（设备名可以被改成任何值），只看是否提供 BikePower 私有服务：</p>
             <table class="m-tbl">
@@ -3564,7 +3447,7 @@ function pulseReadout(el,value){
   el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick");
 }
 function renderRealtime(rec){
-  if(currentMode!=="connect"||rec!==singleDevice)return;
+  if(currentMode!=="connect"||rec!==singleDevice||!rec.latest||!Array.isArray(rec.history))return;
   const l=rec.latest;
   const power=l.power===null?l.ftmsPower:l.power;
   setText("m-power",power===null?"--":power);
@@ -3995,23 +3878,29 @@ async function saveDeviceConfig(event){
 }
 
 /* ==================== 模式切换与路由 ==================== */
-// 每个工具页都有独立链接：#/manual #/flash #/monitor #/compare #/inspector #/health；#chNN 直达手册章节
-const MODE_ROUTES={manual:"manual",flash:"flash",monitor:"connect",connect:"connect",compare:"compare",inspector:"inspector",health:"health","device-status":"device-status"};
-const MODE_SLUG={manual:"manual",flash:"flash",connect:"monitor",compare:"compare",inspector:"inspector",health:"health","device-status":"device-status"};
-const MODE_TITLE={manual:"使用手册",flash:"固件刷写",connect:"实时监控",compare:"设备比对",inspector:"通知检查器",health:"健康检查","device-status":"设备状态"};
+// 路由：首页 / 固件刷写 / 使用手册；BLE 工具连接后才显示
+const MODE_ROUTES={home:"home",manual:"manual",flash:"flash",monitor:"connect",connect:"connect",compare:"compare",inspector:"inspector",health:"health","device-status":"device-status"};
+const MODE_SLUG={home:"home",manual:"manual",flash:"flash",connect:"monitor",compare:"compare",inspector:"inspector",health:"health","device-status":"device-status"};
+const MODE_TITLE={home:"首页",manual:"使用手册",flash:"固件刷写",connect:"实时监控",compare:"设备比对",inspector:"通知检查器",health:"健康检查","device-status":"设备状态"};
+const BLE_MODES=new Set(["connect","compare","inspector","health","device-status"]);
+let pendingBleMode=null;
+function modeSectionId(mode){return "mode-"+(mode==="connect"?"connect":mode);}
 function routeFromHash(hash){
   const raw=String(hash||"").replace(/^#\/?/,"").trim().toLowerCase();
   if(/^ch\d{2}$/.test(raw))return {mode:"manual",chapter:raw};
-  if(raw==="operations")return {mode:"manual",chapter:"operations"};
-  return {mode:MODE_ROUTES[raw]||"manual",chapter:null};
+  if(raw==="operations")return {mode:"manual",chapter:"ch03"};
+  return {mode:MODE_ROUTES[raw]||"home",chapter:null};
 }
 function applyRoute(){
   const route=routeFromHash(location.hash);
+  if(BLE_MODES.has(route.mode)&&!bleUnlocked()){
+    pendingBleMode=route.mode;
+    switchMode("home",{fromRoute:true,preservePending:true});
+    if(location.hash&&location.hash!=="#/home"){try{history.replaceState(null,"","#/home");}catch(e){}}
+    return;
+  }
   if(route.mode!==currentMode)switchMode(route.mode,{fromRoute:true});
-  if(route.chapter)setTimeout(()=>{
-    if(route.chapter==="operations")(window.innerWidth<900?$("mg-button-title"):$("operations")).scrollIntoView({block:"start"});
-    else scrollToChapter(route.chapter);
-  },60);
+  if(route.chapter)setTimeout(()=>scrollToChapter(route.chapter),60);
 }
 function refreshLaunchpad(){
   const set=(key,on,text)=>{const el=document.querySelector('.launch-live[data-live="'+key+'"]');if(!el)return;el.classList.toggle("on",!!on);el.lastElementChild.textContent=text;};
@@ -4027,7 +3916,14 @@ function refreshLaunchpad(){
   renderManualLinkbar();renderLinkCapsule();
 }
 function switchMode(mode,opts){
-  if(!MODE_SLUG[mode])mode="manual";
+  if(!MODE_SLUG[mode])mode="home";
+  const keepPending=!!(opts&&opts.preservePending);
+  if(BLE_MODES.has(mode)&&!bleUnlocked()){
+    pendingBleMode=mode;
+    mode="home";
+  }else if(BLE_MODES.has(mode)||!keepPending){
+    pendingBleMode=null;
+  }
   const changed=currentMode!==mode;
   currentMode=mode;
   if(!(opts&&opts.fromRoute)){
@@ -4035,7 +3931,7 @@ function switchMode(mode,opts){
     if(location.hash!==target){try{history.pushState(null,"",target);}catch(e){}}
   }
   try{document.title="BikePower · "+MODE_TITLE[mode];}catch(e){}
-  if(changed&&mode!=="manual"&&typeof window.scrollTo==="function")window.scrollTo(0,0);
+  if(changed&&typeof window.scrollTo==="function")window.scrollTo(0,0);
   document.querySelectorAll(".mode-btn").forEach(b=>{
     b.classList.toggle("active",b.dataset.mode===mode);
     if(b.dataset.mode===mode)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
@@ -4047,20 +3943,43 @@ function switchMode(mode,opts){
     if(summary){if(active)summary.setAttribute("aria-current","true");else summary.removeAttribute("aria-current");}
     group.open=false;
   });
-  $("mode-flash").classList.toggle("hidden",mode!=="flash");
-  $("mode-connect").classList.toggle("hidden",mode!=="connect");
-  $("mode-compare").classList.toggle("hidden",mode!=="compare");
-  $("mode-inspector").classList.toggle("hidden",mode!=="inspector");
-  $("mode-health").classList.toggle("hidden",mode!=="health");
-  $("mode-device-status").classList.toggle("hidden",mode!=="device-status");
-  $("mode-manual").classList.toggle("hidden",mode!=="manual");
+  const ids=["mode-home","mode-manual","mode-flash","mode-connect","mode-compare","mode-inspector","mode-health","mode-device-status"];
+  const activeId=modeSectionId(mode);
+  ids.forEach(id=>{const el=$(id);if(el)el.classList.toggle("hidden",id!==activeId);});
   if(typeof applyIdeLayout==="function")applyIdeLayout();
-  if(mode==="connect")loadTemplates();
+  if(mode==="home")refreshHome();
+  if(mode==="connect"){loadTemplates();if(isSingleConnected()&&singleDevice&&singleDevice.latest&&Array.isArray(singleDevice.history))renderRealtime(singleDevice);}
   if(mode==="compare"){renderCompareTable();loadTemplates();}
   if(mode==="inspector")refreshInspectorFromCurrent();
   if(mode==="health")renderHealthSteps();
   if(mode==="manual"){initManualOnce();refreshLaunchpad();}
   if(window.BikePowerStatus)window.BikePowerStatus.mode();
+}
+
+function bleUnlocked(){return isSingleConnected()||!!mirrorState;}
+function refreshBleVisibility(){
+  const unlocked=bleUnlocked();
+  document.body.classList.toggle("ble-locked",!unlocked);
+  document.body.classList.toggle("ble-connected",unlocked);
+  if(!unlocked&&currentMode&&BLE_MODES.has(currentMode)&&linkState!=="connecting"){
+    pendingBleMode=currentMode;
+    switchMode("home",{fromRoute:true,preservePending:true});
+    if(location.hash&&location.hash!=="#/home"){try{history.replaceState(null,"","#/home");}catch(e){}}
+    return;
+  }
+  if(currentMode==="home")refreshHome();
+  if(typeof applyIdeLayout==="function")applyIdeLayout();
+}
+function refreshHome(){
+  const rel=typeof selectedFirmwareRelease==="function"?selectedFirmwareRelease():null;
+  if(rel){
+    const board=Object.values(rel.boards||{})[0]||{};
+    setText("home-fw-version",rel.tag||rel.version||"—");
+    setText("home-fw-meta",(rel.latest?"最新版本":"历史版本")+" · "+(board.size?formatBytes(board.size):"大小未知")+" · SHA256 已校验");
+  }else if(typeof firmwareCatalog!=="undefined"&&firmwareCatalog&&firmwareCatalog.available===false){
+    setText("home-fw-version","—");
+    setText("home-fw-meta","暂无可用固件");
+  }
 }
 
 /* ==================== Web Bluetooth 支持检测 ==================== */
@@ -4125,43 +4044,34 @@ function selectFirmwareRelease(tag){
   const latest=firmwareReleases.find(r=>r.latest);
   selectedFirmwareTag=tag||(latest?latest.tag:null);
   const ack=$("fw-rollback-ack");if(ack)ack.checked=false;
-  renderFirmwareTimeline();renderSelectedFirmware();
+  renderFirmwareVersions();renderSelectedFirmware();
 }
-function toggleFirmwareHistory(){
-  firmwareHistoryOpen=!firmwareHistoryOpen;
-  renderFirmwareTimeline();
-  const toggle=$("fw-history-toggle");
-  if(toggle)toggle.focus({preventScroll:true});
-}
-function renderFirmwareTimeline(){
-  const box=$("fw-timeline");if(!box)return;
+function renderFirmwareVersions(){
+  const select=$("fw-version-select");if(!select)return;
   const latest=firmwareReleases.find(r=>r.latest);
   const history=firmwareReleases.filter(r=>!r.latest);
-  setText("fw-count",firmwareReleases.length?(history.length?history.length+" 历史":"1 个版本"):"--");
-  if(!firmwareReleases.length){box.innerHTML='<li class="fw-loading">'+escapeHtml(($("flash-message")||{}).textContent||"暂无可刷写版本")+'</li>';moveFirmwareHead();return;}
   const cur=selectedFirmwareRelease();
-  const row=r=>{
-    const boards=Object.keys(r.boards).length;
-    const size=Object.values(r.boards)[0];
-    const tagHtml=r.latest?'<small>最新</small>':'<small class="old">回滚</small>';
-    return '<li><button class="fw-row" type="button" data-tag="'+escapeHtml(r.tag)+'" data-latest="'+(r.latest?1:0)+'" aria-current="'+(cur&&cur.tag===r.tag)+'" onclick="selectFirmwareRelease(this.dataset.tag)"><i class="fw-node"></i><span><span class="fw-v">'+escapeHtml(r.tag)+tagHtml+'</span><span class="fw-d">'+escapeHtml(formatPublishedDate(r.published_at))+' · '+boards+' 个板型 · '+escapeHtml(formatBytes(size&&size.size))+'</span></span></button></li>';
-  };
-  let html=latest?row(latest):"";
-  if(history.length){
-    html+='<li class="fw-history-toggle"><button id="fw-history-toggle" type="button" aria-expanded="'+(firmwareHistoryOpen?"true":"false")+'" onclick="toggleFirmwareHistory()"><span>'+(firmwareHistoryOpen?"收起历史版本":"展开历史版本")+' · '+history.length+'</span><span class="fw-history-caret">'+(firmwareHistoryOpen?"▴":"▾")+'</span></button></li>';
-    const visible=firmwareHistoryOpen?history:history.filter(r=>cur&&cur.tag===r.tag);
-    html+=visible.map(row).join("");
+  if(!firmwareReleases.length){
+    select.innerHTML='<option value="">'+(escapeHtml(($("flash-message")||{}).textContent||"暂无可刷写版本"))+'</option>';
+    select.disabled=true;setText("fw-notes-tag","--");return;
   }
-  box.innerHTML=html;
-  moveFirmwareHead();
+  select.disabled=false;
+  let html=latest?'<option value="'+escapeHtml(latest.tag)+'">'+escapeHtml(latest.tag)+' · 最新</option>':"";
+  if(history.length)html+='<optgroup label="历史版本（回滚）">'+history.map(r=>'<option value="'+escapeHtml(r.tag)+'">'+escapeHtml(r.tag)+' · '+escapeHtml(formatPublishedDate(r.published_at))+'</option>').join("")+'</optgroup>';
+  select.innerHTML=html;
+  if(cur)select.value=cur.tag;
+  setText("fw-notes-tag",cur?cur.tag:"--");
 }
-/* 时间轴左侧的橙色“写入头”：滑到当前选中的版本 */
-function moveFirmwareHead(){
-  const head=$("fw-head"),box=$("fw-timeline");if(!head||!box||typeof box.querySelector!=="function")return;
-  const row=box.querySelector('.fw-row[aria-current="true"]');
-  if(!row){head.style.height="0px";return;}
-  const top=row.offsetTop+box.offsetTop-box.scrollTop;
-  head.style.transform="translateY("+top+"px)";head.style.height=row.offsetHeight+"px";
+function setSwapTab(tab){
+  document.querySelectorAll("[data-swap-tab]").forEach(button=>{const on=button.dataset.swapTab===tab;button.classList.toggle("is-active",on);button.setAttribute("aria-selected",on?"true":"false");});
+  if(tab==="flash")selectFirmwareRelease(null);
+  else if(tab==="rollback"){const firstHistory=firmwareReleases.find(r=>!r.latest);selectFirmwareRelease(firstHistory?firstHistory.tag:null);const select=$("fw-version-select");if(select&&!select.disabled)select.focus({preventScroll:true});}
+  else if(tab==="guide"&&typeof openFlashGuide==="function")openFlashGuide();
+}
+function focusFirmwareNotes(){
+  const notes=$("fw-changes");if(!notes)return;
+  notes.scrollIntoView({block:"start",behavior:"smooth"});
+  const title=$("fw-changes-title");if(title){title.setAttribute("tabindex","-1");title.focus({preventScroll:true});}
 }
 function firmwareNotesSource(value){
   try{const url=new URL(value);return url.protocol==="https:"&&url.hostname==="github.com"&&url.pathname.startsWith("/MengEn-Ink/bikepower-c/")?url.href:null;}catch(_){return null;}
@@ -4212,6 +4122,10 @@ function renderSelectedFirmware(){
   select.classList.toggle("hidden",boards.length<2);$("firmware-board-wrap").classList.toggle("hidden",boards.length<2);
   const board=select.value;
   const item=rel.boards[board];
+  setText("fw-from-board",(item&&item.label)||board);
+  setText("fw-notes-tag",rel.tag);
+  const serialChip=$("fw-serial-status");
+  if(serialChip){const serialOk=!!(window.BikePowerFlash&&window.isSecureContext&&navigator.serial);serialChip.classList.toggle("ok",serialOk);serialChip.classList.toggle("warn",!serialOk);const serialLabel=serialChip.querySelector("span");if(serialLabel)serialLabel.textContent=serialOk?"Web Serial 可用":"Web Serial 不可用";}
   setText("fw-pick-meta",formatPublishedDate(rel.published_at)+" 发布 · "+(item&&item.label||board)+" · "+formatBytes(item&&item.size)+" · 刷写前校验 SHA256");
   renderFirmwareChanges(rel);
   const notes=$("fw-notes");if(notes)notes.textContent=rel.notes_full||rel.notes||"该版本没有附带发布说明，可点击“固件详情”中的 Release 链接查看。";
@@ -4254,16 +4168,19 @@ function renderSelectedFirmware(){
   renderIdeStatus();
   firmwarePreparation?.invalidate(item,rel.version);
   renderFirmwarePreparation();
+  if(typeof refreshHome==="function")refreshHome();
 }
 async function loadFirmwareCatalog(){
   if(flashSession&&flashSession.isBusy())return;
   resetFirmwareDetails();
   webInstallerReady=!!window.BikePowerFlash&&window.isSecureContext&&!!navigator.serial;
+  const serialChip=$("fw-serial-status");
+  if(serialChip){serialChip.classList.toggle("ok",webInstallerReady);serialChip.classList.toggle("warn",!webInstallerReady);const label=serialChip.querySelector("span");if(label)label.textContent=webInstallerReady?"Web Serial 可用":"Web Serial 不可用";}
   if(location.protocol==="file:"){
     setText("mg-fw","请到在线工具台查看");
     setFirmwareStatus("需要本地服务","warn");
     setText("flash-message","直接打开 HTML 时浏览器不能读取同源固件索引。请使用项目的本地监控服务，或访问已部署的 HTTPS Pages 页面。");
-    renderFirmwareTimeline();
+    renderFirmwareVersions();
     return;
   }
   try{
@@ -4277,14 +4194,15 @@ async function loadFirmwareCatalog(){
     try{const r=await fetch(FIRMWARE_RELEASES_URL,{cache:"no-store"});if(r.ok)index=await r.json();}catch(e){index=null;}
     firmwareReleases=normalizeFirmwareReleases(index,data);
     firmwareHistoryOpen=false;
-    if(!data.available&&!firmwareReleases.length){setFirmwareStatus("暂无固件","warn");setText("flash-message",data.reason||"页面部署成功，但最新 Release 暂无完整板型固件。");renderFirmwareTimeline();return;}
+    if(!data.available&&!firmwareReleases.length){setFirmwareStatus("暂无固件","warn");setText("flash-message",data.reason||"页面部署成功，但最新 Release 暂无完整板型固件。");renderFirmwareVersions();refreshHome();return;}
     selectFirmwareRelease(null);
   }catch(err){
     firmwareCatalog=null;firmwareReleases=[];
     setText("mg-fw","版本信息暂不可用");
     setFirmwareStatus("加载失败","err");
     setText("flash-message","无法读取固件索引："+(err.message||String(err)));
-    renderFirmwareTimeline();
+    renderFirmwareVersions();
+    refreshHome();
   }
 }
 function prepareForFlash(){
@@ -4317,7 +4235,13 @@ function renderBleRecovery(id,help){
 }
 function openBleTroubleshooting(){
   closeGate("help");if(typeof closeObModal==="function")closeObModal("ob-error");
-  switchMode("manual");const section=$("ble-troubleshooting");if(section){section.open=true;const chapter=section.closest(".manual-chapter");if(chapter)chapter.open=true;section.scrollIntoView({block:"start"});}
+  switchMode("manual");
+  const section=$("ble-troubleshooting");
+  if(section){
+    section.open=true;
+    const chapter=section.closest("details");if(chapter)chapter.open=true;
+    setTimeout(()=>section.scrollIntoView({block:"start"}),60);
+  }
 }
 function renderBleTroubleshooting(){
   const box=$("ble-troubleshooting-categories");if(!box)return;
@@ -4964,7 +4888,7 @@ const MANUAL_META = {
   "ch11":{num:11,title:"设备配网 · 真实功率主备",kicker:"POWER BRIDGE",points:["最多三台 CPS，无名称也可用","共享校正，真实 0 W 保持 0 W","60 秒恢复失败后模拟，低频定向探测"]},
   "ch12":{num:12,title:"设备配网 · 设备信息",kicker:"ABOUT",points:["展开设备区","记录板型、版本、Git ID 与构建时间","页面更新与固件发布分别核对"]},
   "ch13":{num:13,title:"保存和退出配网",kicker:"SAVE",points:["整份草稿保存，失败保留修改","默认 300 秒，仅主动续期延长","先保存，再关闭 WiFi 并确认"]},
-  "ch14":{num:14,title:"常见问题",kicker:"TROUBLESHOOT",points:["搜不到 BLE / 进不了配网 / 无互联网","保存后核对回显，服务变化重新配对","重建服务表后重连即可看到新服务"]},
+  "ch14":{num:14,title:"故障排查",kicker:"TROUBLESHOOT",points:["按错误阶段分类，只处理目标设备","不清空全部配对、不改 MAC","刷机后连不上先删除对应 BP_xxxx 旧配对"]},
   "ch15":{num:15,title:"记住这 4 步",kicker:"TL;DR",points:["连接 → 进配网 → 保存 → 关闭 WiFi","适合贴在设备旁或打印","任何陌生场景都按这 4 步就对了"]},
   "ch16":{num:16,title:"设备比对与模板写入",kicker:"WEB TOOLS",points:["按 GATT 私有服务识别开发板，不看设备名","参考设备只读，只向开发板写入","写入后回读校验，可一键恢复内置值"]},
 };
@@ -5019,7 +4943,6 @@ function updateManualActive(){
     const node=document.getElementById(id);
     if(node&&node.offsetTop<=y)cur=id;
   });
-  if(cur===MANUAL_ACTIVE)return;
   MANUAL_ACTIVE=cur;
   document.querySelectorAll("#toc-list a.toc-link,[data-toc-clone] a.toc-link").forEach(a=>{
     a.classList.toggle("active",a.dataset.ch===cur);
@@ -5976,7 +5899,10 @@ function onSingleDeviceConnected(rec,source){
   refreshLaunchpad();
   renderLinkCapsule();
   if(gateOpen&&!gateBusy)gateSuccess(rec);
-  else if(currentMode==="manual")switchMode("connect");
+  else if(pendingBleMode&&bleUnlocked()){
+    const target=pendingBleMode;pendingBleMode=null;
+    switchMode(target,{fromRoute:true});
+  }
 }
 function onSingleDeviceDisconnected(rec){
   tabBusPost({type:"disconnected",deviceId:rec.device.id});
@@ -6145,6 +6071,7 @@ function renderLinkCapsule(){
   }
   const panel=$("cap-panel");if(panel&&!panel.classList.contains("hidden"))renderCapPanel(s);
   if(typeof renderIdeStatus==="function")renderIdeStatus();
+  if(typeof refreshBleVisibility==="function")refreshBleVisibility();
 }
 function renderCapPanel(s){
   const panel=$("cap-panel");if(!panel)return;
@@ -6206,7 +6133,7 @@ function capsuleArrive(){
 /* ---- 连接门 ---- */
 function gateState(){const g=$("connect-gate");return g?g.dataset.gate:"";}
 const GATE_COPY={
-  choose:{step:"STEP 0 / 连接",tag:"BLE · 主连接",title:'先连上你的<em>骑行设备</em>。',desc:"蓝牙是本工具台的主连接：实时监控、设备比对与模板写入、通知检查、健康检查都共用这条 BLE 链路。连接后会打开使用手册，带你一步步操作。",cta:"连接蓝牙设备"},
+  choose:{step:"STEP 0 / 连接",tag:"BLE · 主连接",title:'连接<em>骑行设备</em>。',desc:"蓝牙是本工具台的主连接：实时监控、设备比对与模板写入、通知检查、健康检查都共用这条 BLE 链路。连接后会解锁这些工具。",cta:"连接蓝牙设备"},
   auto:{step:"STEP 0 / 自动重连",tag:"已授权 · 免弹窗",title:"正在重连<em>「{name}」</em>",desc:"本站点已获得授权，正在等待设备广播并自动连接，不需要再次弹出选择器。设备未上电时约 6 秒后回到手动选择。",cta:"自动连接中…"},
   connecting:{step:"STEP 1 / 握手",tag:"GATT",title:"正在连接<em>「{name}」</em>",desc:"连接 GATT → 读取设备信息 → 枚举服务 → 订阅通知。保持设备上电并靠近电脑。",cta:"连接中…"},
   locked:{step:"STEP 2 / 已锁定",tag:"连接成功",title:"已连接<em>「{name}」</em>",desc:"{role}{next}",cta:"已连接"},
@@ -6219,7 +6146,7 @@ function setGate(state,opts){
   g.dataset.gate=state;
   const c=GATE_COPY[state]||GATE_COPY.choose;
   const help=state==="error"?(opts.help||BikePowerConnectionHelp.classify(opts.error||opts.message||"设备没有响应。",{phase:"connect"})):null;
-  const fill=t=>t.replace("{name}",escapeHtml(opts.name||"设备")).replace("{role}",opts.role?escapeHtml(opts.role)+"。":"").replace("{next}",gateReturnMode&&gateReturnMode!=="manual"&&MODE_TITLE[gateReturnMode]?"正在返回「"+MODE_TITLE[gateReturnMode]+"」…":"正在打开使用手册…").replace("{message}",help?escapeHtml(help.summary):escapeHtml(opts.message||"设备没有响应。"));
+  const fill=t=>t.replace("{name}",escapeHtml(opts.name||"设备")).replace("{role}",opts.role?escapeHtml(opts.role)+"。":"").replace("{next}","正在解锁工具…").replace("{message}",help?escapeHtml(help.summary):escapeHtml(opts.message||"设备没有响应。"));
   renderBleRecovery("gate-recovery",help);
   setText("gate-step",c.step);setText("gate-tag",help?help.title:c.tag);
   $("gate-title").innerHTML=help?escapeHtml(help.title):fill(c.title);
@@ -6256,7 +6183,7 @@ async function openGate(opts){
   const g=$("connect-gate");if(!g)return;
   if(!opts.force&&(isSingleConnected()||mirrorState))return;
   if(!gateOpen){gatePrevFocus=document.activeElement&&document.activeElement.focus?document.activeElement:null;gateSetInert(true);}
-  gateReturnMode=(opts.returnMode!==undefined)?opts.returnMode:(currentMode||"manual");
+  gateReturnMode=(opts.returnMode!==undefined)?opts.returnMode:(currentMode||"home");
   gateOpen=true;g.classList.remove("hidden","gate-leaving");document.body.classList.add("gate-lock");
   const state=opts.state||((typeof navigator==="undefined"||!navigator.bluetooth)?"unsupported":"choose");
   setGate(state,opts);
@@ -6309,16 +6236,15 @@ async function gateSuccess(rec){
   await flyToCapsule();
   capsuleArrive();
   const g=$("connect-gate");if(g)g.classList.remove("gate-leaving");
-  gateSuccessTarget=gateReturnMode||"manual";gateReturnMode=null;
-  gateStartTour=gateSuccessTarget==="manual"&&!!($("gate-with-tour")&&$("gate-with-tour").checked&&!(obStore&&obStore.status==="completed"));
-  if(typeof obPatch==="function"&&!gateStartTour)obPatch({status:"completed"});
+  gateSuccessTarget=currentMode||"home";gateReturnMode=null;
+  if(typeof obPatch==="function")obPatch({status:"completed"});
   let left=3;
   const tick=()=>{
     if(!gateOpen){if(gateSuccessTimer){clearInterval(gateSuccessTimer);gateSuccessTimer=null;}return;}
     if(left<=0){gateFinishSuccess();return;}
     setGate("locked",{
       name:rec.device.name||"未命名设备",role:role.label,
-      note:left+" 秒后自动进入「"+(MODE_TITLE[gateSuccessTarget]||"实时监控")+"」。",
+      note:left+" 秒后自动关闭并解锁工具。",
       cta:"立即进入 →"
     });
     left-=1;
@@ -6328,13 +6254,14 @@ async function gateSuccess(rec){
 }
 function gateFinishSuccess(){
   if(gateSuccessTimer){clearInterval(gateSuccessTimer);gateSuccessTimer=null;}
-  const target=gateSuccessTarget||"manual";gateSuccessTarget=null;
-  const withTour=target==="manual"&&gateStartTour;gateStartTour=false;
+  gateSuccessTarget=null;
   if(gateOpen)closeGate("connected");
-  switchMode(target);
-  if(target==="manual"&&typeof window.scrollTo==="function")window.scrollTo(0,0);
+  refreshBleVisibility();
+  if(pendingBleMode&&BLE_MODES.has(pendingBleMode)&&bleUnlocked()){
+    const target=pendingBleMode;pendingBleMode=null;
+    switchMode(target,{fromRoute:true});
+  }
   const main=$("main-content");if(main){try{main.focus({preventScroll:true});}catch(e){}}
-  if(withTour)setTimeout(()=>{if(typeof startOnboardingTour==="function")startOnboardingTour();},80);
 }
 function gateEnterNow(){gateFinishSuccess();}
 function flyToCapsule(){
@@ -6404,18 +6331,7 @@ async function initLinkUi(){
     else closeCapPanel();
   });
   renderLinkCapsule();renderManualLinkbar();renderBlePauseNotice();
-  if(compatibilityHandoffActive())return;
-  const route=routeFromHash(location.hash);
-  if(route.mode==="flash"||route.mode==="compare")return;
-  let skipped=false;try{skipped=sessionStorage.getItem(GATE_SKIP_KEY)==="1";}catch(e){}
-  if(skipped)return;                                   // 本次会话已选择「稍后连接」
-  gateReturnMode=route.mode!=="manual"?route.mode:null; // 深链进来的，连接后回到原工具页
-  if(!navigator.bluetooth){if(route.mode!=="manual")openGate({state:"unsupported"});return;}
-  const known=await orderedAuthorizedDevices();
-  if(compatibilityHandoffActive())return;
-  if(isSingleConnected()||mirrorState)return;
-  if(known.length&&autoLinkEnabled){const last=lastDevice();openGate({state:"auto",name:(last&&last.name)||known[0].name||"上次的设备"});}
-  else if(route.mode!=="manual")openGate({state:"choose"});
+  refreshBleVisibility();
 }
 
 /* ==================== 模板写入开发板 ==================== */
@@ -6601,8 +6517,8 @@ function defaultDockHeight(){return Math.round(Math.max(200,Math.min(340,window.
 function currentDockPane(){const p=ideLayout.pane[currentMode]||DOCK_DEFAULT_PANE[currentMode]||"log";return DOCK_PANES.includes(p)?p:"log";}
 function applyIdeLayout(){
   const dock=$("ide-dock");if(!dock||!document.body)return;
-  const mode=currentMode||"manual";
-  const visible=mode!=="manual";
+  const mode=currentMode||"home";
+  const visible=bleUnlocked()&&BLE_MODES.has(mode);
   const open=visible&&!!ideLayout.dockOpen[mode];
   const wide=isIdeWide();
   const maxH=Math.round(window.innerHeight*.72);
@@ -6633,7 +6549,6 @@ function applyIdeLayout(){
   });
   const tg=$("dock-toggle-btn");if(tg)tg.classList.toggle("flip",!open);
   updateDockCounts();
-  if(mode==="flash")moveFirmwareHead();
 }
 function renderDockTools(pane){
   const box=$("dock-tools");if(!box)return;
@@ -6959,11 +6874,9 @@ function endOnboardingTour(done){
 
 /* ---- 欢迎卡按钮：看手册（可选附带导览） / 去刷写 ---- */
 function gateToManual(){
-  const withTour=$("gate-with-tour")&&$("gate-with-tour").checked;
   closeGate("skip");
   gateReturnMode=null;
   switchMode("manual");
-  if(withTour)startOnboardingTour();
 }
 
 /* ---- 刷写向导 ---- */
@@ -7040,7 +6953,7 @@ function fgBodyHtml(){
   }
   if(fgStep===1)return '<p>下一步浏览器会弹出一个串口列表，里面混着系统自带的口。先认清哪一项是开发板：</p>'+portExplainerHtml();
   if(fgStep===2){
-    return '<p>左侧版本列表已默认选中<b style="color:var(--strong)">最新版</b>，大多数情况直接用它；历史版本默认收起，需要回滚时点“展开历史版本”。</p>'
+    return '<p>「目标固件」的版本下拉框已默认选中<b style="color:var(--strong)">最新版</b>，大多数情况直接用它；需要回滚时在版本下拉框选择历史版本，并勾选回滚风险确认。</p>'
       +'<dl class="fg-dl">'
       +'<div><dt>最新版</dt><dd>默认选项，修复最多，直接刷。</dd></div>'
       +'<div><dt>旧版本 = 回滚</dt><dd>会把设备降级；旧固件可能读不懂新配置，必须勾选页面上的“我了解风险”才能开始。</dd></div>'
@@ -7182,7 +7095,7 @@ function showObError(kind,lead){
     +'<p class="ob-m-lead">'+escapeHtml(e.summary||lead||e.lead||"")+'</p>'
     +'<ol class="ob-steps">'+steps+'</ol>'
     +'<div class="ob-code">技术信息（反馈时附上）：'+escapeHtml(e.code)+'</div></div>'
-    +'<div class="ob-m-actions"><button type="button" class="btn ghost" onclick="closeObModal(\'ob-error\');switchMode(\'manual\');closeFlashGuide(true)">查看手册 · 常见问题</button>'
+    +'<div class="ob-m-actions"><button type="button" class="btn ghost" onclick="closeObModal(\'ob-error\');switchMode(\'manual\');closeFlashGuide(true)">查看手册 · 故障排查</button>'
     +'<button type="button" class="btn primary" style="margin-left:auto" onclick="closeObModal(\'ob-error\')">'+escapeHtml(e.primary)+'</button></div></div>';
   showObModal(html,"ob-error");
 }
@@ -7278,12 +7191,8 @@ async function mgCopyLink(){
 async function mgShareLink(){
   try{await navigator.share({title:"BikePower 工具台",text:"在电脑上用 Chrome / Edge 打开：",url:mgDesktopUrl()});}catch(e){}
 }
-function compactFlashAllowed(){return window.isSecureContext&&!!navigator.serial&&/Win|MacIntel|Linux x86|CrOS/.test(navigator.platform||"")&&!/Android|iPhone|iPad/i.test(navigator.userAgent||"")&&!(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
-function openCompactFlash(){if(!compactFlashAllowed())return;document.body.classList.add("flash-workspace");$("flash-compact-back").classList.remove("hidden");switchMode("flash");}
-function closeCompactFlash(){if(flashSession&&flashSession.isBusy()){setText("flash-message","串口会话仍在工作，请先安全取消准备或关闭安装弹窗。");return;}document.body.classList.remove("flash-workspace");$("flash-compact-back").classList.add("hidden");switchMode("manual");}
 function initMobileGuide(){
   setText("mg-url",mgDesktopUrl());
-  const compact=$("mg-flash");if(compact)compact.classList.toggle("hidden",!compactFlashAllowed());
   if(navigator.share){const b=$("mg-share");if(b)b.classList.remove("hidden");}
 }
 
@@ -7293,7 +7202,7 @@ window.addEventListener("DOMContentLoaded",()=>{
   initMobileGuide();
   installEspWebToolsTheme();
   loadFirmwareCatalog();
-  // 默认打开使用手册；带 #/monitor 等链接时直达对应工具页
+  // 默认停留最简首页；未连接时 BLE 深链先回首页，连接后再进入对应工具
   applyRoute();
   window.addEventListener("hashchange",applyRoute);
   window.addEventListener("popstate",applyRoute);

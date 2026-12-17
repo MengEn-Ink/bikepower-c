@@ -1,4 +1,4 @@
-/* 通过真实页面操作验收手机教学、时间信息、主题和工具导航。 */
+/* 真实页面验收手机只读引导、操作说明、时间信息、主题、最简首页与未连接隐藏。 */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,78 +28,50 @@ fs.mkdirSync(screenshots, { recursive: true });
         await page.addInitScript(theme => {
           if (window !== window.top) return;
           localStorage.setItem('bikepower.theme.v1', theme);
-          sessionStorage.setItem('bikepower.linkgate.skip.v1', '1');
         }, theme);
         await page.goto('https://example.test/');
         const release = page.locator(width < 900 ? '.mg-foot [data-page-release]' : '.page-release [data-page-release]');
         await release.getByText(/18:56/).waitFor();
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '页面不得横向溢出 ' + width);
         if (width < 900) {
-          await page.getByRole('link', { name: '按钮演示', exact: true }).click();
-          const demo = page.locator('.mobile-guide [data-button-demo]');
-          await demo.getByRole('button', { name: '下一步', exact: true }).click();
-          assert.equal(await demo.locator('[data-demo-time]').textContent(), '0.5 s');
-          await demo.getByRole('button', { name: '下一步', exact: true }).click();
-          await demo.getByRole('button', { name: '下一步', exact: true }).click();
-          assert.equal(await demo.getAttribute('data-state'), 'confirm');
-          assert.equal(await demo.locator('[data-demo-power]').textContent(), '200');
-          await demo.getByRole('button', { name: '下一步', exact: true }).click();
-          assert.equal(await demo.getAttribute('data-state'), 'wifi');
-          await demo.getByRole('button', { name: '不确认，自动取消', exact: true }).click();
-          for (let i = 0; i < 4; i++) await demo.getByRole('button', { name: '下一步', exact: true }).click();
-          assert.equal(await demo.getAttribute('data-state'), 'ble');
-          await demo.getByRole('button', { name: '短按减功率', exact: true }).click();
-          await demo.getByRole('button', { name: '播放演示', exact: true }).click();
-          await page.waitForFunction(() => document.querySelector('[data-demo-power]').textContent === '180');
-          await demo.getByRole('button', { name: '暂停', exact: true }).click();
-          const time = await demo.locator('[data-demo-time]').textContent();
-          assert.equal(await demo.getAttribute('data-playing'), 'false');
-          assert.equal(await demo.locator('[data-demo-time]').textContent(), time);
-          await page.emulateMedia({ reducedMotion: 'reduce' });
-          await demo.getByRole('button', { name: '重置', exact: true }).click();
-          await demo.getByRole('button', { name: '逐步演示', exact: true }).click();
-          assert.equal(await demo.getAttribute('data-playing'), 'false');
-          assert.equal(await demo.locator('[data-demo-power]').textContent(), '180');
+          assert.equal(await page.locator('.mobile-guide').isVisible(), true);
+          assert.equal(await page.locator('.mg-hero h1').isVisible(), true);
+          assert.equal(await page.locator('.mobile-guide [data-operation-demos], .mobile-guide [data-button-demo]').count(), 0, '移动端不再包含按钮演示');
+          assert.equal(await page.locator('#mg-flash').count(), 0, '移动端不提供刷写入口');
+          assert.equal(await page.locator('.mobile-guide #cap-btn, .mobile-guide .link-capsule').count(), 0, '移动端不提供蓝牙连接操作');
           await page.getByRole('link', { name: '项目介绍', exact: true }).click();
           assert.ok(await page.locator('#mg-about-title').isVisible());
           await page.getByRole('link', { name: '使用场景', exact: true }).click();
           assert.equal(await page.locator('.mg-scene-list article').count(), 4);
-          assert.equal(await page.locator('.mobile-guide .guide-faq, .mobile-guide [data-operation-guide]').count(), 0);
-          assert.equal(await page.locator('#mg-steps-title, #mg-check-title, #mg-faq-title').count(), 0);
+          await page.getByRole('link', { name: '操作说明', exact: true }).click();
+          assert.ok(await page.locator('#mg-howto-title').isVisible());
+          assert.equal(await page.locator('.mg-howto .mg-steps li').count(), 4, '移动端保留四步操作说明');
+          assert.equal(await page.locator('.mobile-guide [data-operation-demos], .mobile-guide [data-button-demo]').count(), 0);
+          assert.equal(await page.locator('.mobile-guide a[href*="faq"], .mobile-guide #mode-faq').count(), 0, '移动端不露出 FAQ');
           assert.ok(await page.locator('.mg-about').getByText(/不是实际运动测量/).count());
-          const mobileContract = await page.locator('.mobile-guide').evaluate(root => {
-            const sections = ['.mg-hero', '.mg-about', '[aria-labelledby="mg-button-title"]', '.mg-scenes', '.mg-desk'];
-            const tops = sections.map(selector => root.querySelector(selector).getBoundingClientRect().top);
-            return {
-              ordered: tops.every((top, i) => i === 0 || top > tops[i - 1]),
-              links: [...root.querySelectorAll('.guide-index a')].every(link => root.querySelector(link.getAttribute('href'))),
-              oldSections: root.querySelectorAll('#mg-steps-title, #mg-wifi-title, #mg-bridge-title, #mg-run-title, #mg-compat-title, #mg-check-title').length,
-              demos: root.querySelectorAll('[data-operation-demos]').length
-            };
-          });
-          assert.deepEqual(mobileContract, { ordered: true, links: true, oldSections: 0, demos: 1 });
           await page.locator('#mg-theme-btn').click();
           assert.equal(await page.locator('html').getAttribute('data-theme'), theme === 'light' ? 'dark' : 'light');
           await page.locator('#mg-theme-btn').click();
-          if (width === 390) {
-            await page.getByRole('link', { name: '按钮演示', exact: true }).click();
-            await page.screenshot({ path: path.join(screenshots, 'mobile-' + theme + '.png'), animations: 'disabled' });
-          }
+          if (width === 390) await page.screenshot({ path: path.join(screenshots, 'mobile-' + theme + '.png'), animations: 'disabled' });
         } else {
-          const gate = page.locator('#connect-gate');
-          if (await gate.isVisible()) await gate.getByRole('button', { name: '稍后连接', exact: true }).click();
-          await page.locator('[data-nav-cluster="device"] > summary').click();
-          await page.locator('.mode-btn[data-mode="flash"]').click();
+          assert.equal(await page.locator('#mode-home').isVisible(), true, '默认最简首页');
+          assert.equal(await page.locator('h1:visible').count(), 1);
+          assert.equal(await page.locator('.nav-ble:visible').count(), 0, '未连接隐藏 BLE 工具');
+          assert.equal(await page.locator('.home-tools').count(), 0);
+          assert.equal(await page.locator('#mode-faq, .faq-item, .manual-faq-link, a[href="#/faq"]').count(), 0, 'FAQ 已隐藏');
+          assert.equal(await page.locator('.home-unlock, .home-quick, #mode-locked').count(), 0);
+          await page.locator('.nav-link[data-mode="flash"]').click();
           assert.equal(await page.locator('#mode-flash').isVisible(), true);
-          assert.equal(await page.locator('.mode-btn[data-mode="flash"]').getAttribute('aria-current'), 'page');
-          await page.locator('[data-nav-cluster="diagnostics"] > summary').click();
-          await page.locator('.mode-btn[data-mode="health"]').click();
-          assert.equal(await page.locator('#mode-health').isVisible(), true);
-          assert.equal(await page.locator('.tool-cluster').count(), 3);
+          assert.equal(await page.locator('.nav-link[data-mode="flash"]').getAttribute('aria-current'), 'page');
+          await page.locator('.nav-link[data-mode="manual"]').click();
+          assert.equal(await page.locator('#mode-manual').isVisible(), true);
+          assert.equal(await page.locator('.manual-chapter').count(), 16, '手册共 16 章');
+          assert.equal(await page.locator('#ch14 #ble-troubleshooting').count(), 1, '故障排查保留在手册');
+          assert.equal(await page.locator('.tool-cluster').count(), 1, '仅保留诊断下拉');
           if (width === 1280) await page.screenshot({ path: path.join(screenshots, 'desktop-' + theme + '.png'), animations: 'disabled' });
         }
         assert.deepEqual(errors, []);
-        console.log('PASS: ' + theme + ' ' + width + 'px, 更新时间、布局、操作、主题');
+        console.log('PASS: ' + theme + ' ' + width + 'px, 更新时间、最简首页/手册/操作说明、主题、未连接隐藏');
         await page.close();
       }
     }

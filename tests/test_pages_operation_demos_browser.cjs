@@ -1,4 +1,4 @@
-/* 对真实教学控件执行操作；无线接口作为拒绝副作用的边界。 */
+/* 手册章节教学与手机演示回归；无线接口作为拒绝副作用的边界。 */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -39,117 +39,68 @@ fs.mkdirSync(screenshots, { recursive: true });
         }, theme);
         await page.goto('https://example.test/');
         assert.equal(requested.some(p => p.endsWith('phone-portal-source.js')), false, '手机演示源码首屏按需加载');
-        const scope = page.locator(width < 900 ? '.mobile-guide' : '#mode-manual');
-        await scope.locator('[data-operation-tabs], .operation-tabs').waitFor();
-        assert.equal(await page.locator('#connect-gate').isVisible(), false, '首次手册不弹出连接门');
-        if (width >= 900) await scope.locator('.task-options a').nth(1).click();
-        const suite = scope.locator('[data-operation-demos]');
-        const demo = suite.locator('[data-button-demo]');
-        await demo.getByRole('button', { name: '下一步', exact: true }).click();
-        await demo.getByRole('button', { name: '下一步', exact: true }).click();
-        await demo.getByRole('button', { name: '下一步', exact: true }).click();
-        assert.equal(await demo.getAttribute('data-state'), 'confirm');
-        assert.match(await demo.locator('[data-demo-countdown]').textContent(), /3\.0 s/);
-        const led = await demo.getAttribute('data-led-on');
-        assert.equal(await demo.getAttribute('data-playing'), 'false');
-        await demo.getByRole('button', { name: '下一步', exact: true }).click();
-        assert.equal(await demo.getAttribute('data-state'), 'wifi');
-        assert.equal(await demo.locator('[data-demo-power]').textContent(), '200');
-        assert.match(await demo.locator('[data-demo-title]').textContent(), /开启 WiFi 配网/);
-        assert.match(await demo.locator('[data-demo-state]').textContent(), /热点已开启/);
-        assert.match(await demo.locator('[data-demo-wifi-guide]').innerText(), /12345678.*配置页/s);
-        assert.match(await demo.locator('[data-demo-text]').textContent(), /192\.168\.4\.1/);
-        if (width === 390 || width === 1280) {
-          await suite.screenshot({ path: path.join(screenshots, 'operation-' + width + '-' + theme + '.png') });
-        }
-        await demo.getByRole('button', { name: '重置', exact: true }).click();
-        await demo.getByRole('button', { name: '播放演示', exact: true }).click();
-        await page.waitForFunction(selector => document.querySelector(selector).dataset.playing === 'true', (width < 900 ? '.mobile-guide' : '#mode-manual') + ' [data-button-demo]');
-        await demo.locator('[data-demo-phone]').click();
-        assert.match(await suite.locator('.phone-entry-note').textContent(), /192\.168\.4\.1/);
-        assert.equal(await demo.getAttribute('data-playing'), 'false', '切换场景暂停隐藏演示');
-        await suite.locator('.phone-demo[data-ready="true"]').waitFor();
-        assert.equal(requested.some(p => p.endsWith('phone-portal-source.js')), true, '打开手机演示后才加载源码');
-        const screen = suite.frameLocator('iframe');
-        await suite.locator('[data-phone-next]').click();
-        await screen.locator('#simPower').waitFor();
-        await page.waitForFunction(selector => document.querySelector(selector).textContent === '1 / 6',
-          (width < 900 ? '.mobile-guide' : '#mode-manual') + ' [data-phone-count]');
-        assert.equal(await screen.locator('#simPower').inputValue(), '260');
-        assert.equal(await screen.locator('#heroMetricValue').textContent(), '200');
-        for (let i = 0; i < 2; i++) {
-          await suite.locator('[data-phone-next]').click();
-          await suite.locator('[data-phone-next]:not(:disabled)').waitFor();
-        }
-        assert.match(await screen.locator('#toast').textContent(), /草稿已保留/);
-        assert.equal(await screen.locator('#simPower').inputValue(), '260');
-        await suite.locator('[data-phone-next]').click();
-        await suite.locator('[data-phone-next]:not(:disabled)').waitFor();
-        assert.equal(await screen.locator('#heroMetricValue').textContent(), '260');
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-        await suite.locator('[data-phone-play]').click();
-        await suite.locator('[data-phone-next]:not(:disabled)').waitFor();
-        assert.equal(await suite.locator('.phone-demo').getAttribute('data-playing'), 'false');
-        assert.equal(await page.evaluate(() => window.demoDeviceRequests), 0, '教学无无线或串口请求');
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '页面横向溢出');
-        assert.deepEqual(errors, []);
-        assert.doesNotMatch(await suite.innerText(), /合宙|ESP32|CORE-ESP/);
-        if (width >= 900) {
-          const stepGuide = scope.locator('#ch04');
-          await stepGuide.locator('summary').click();
-          const guide = stepGuide.locator('.guide-animation');
+        assert.equal(await page.locator('#connect-gate').isVisible(), false, '不自动弹出连接门');
+        if (width < 900) {
+          const guide = page.locator('.mobile-guide');
+          assert.equal(await guide.isVisible(), true);
+          assert.equal(await guide.locator('[data-operation-demos], [data-button-demo]').count(), 0, '移动端不再包含按钮演示');
+          assert.equal(await guide.locator('#mg-flash').count(), 0, '移动端不提供刷写入口');
+          assert.equal(await guide.locator('.mg-scene-list article').count(), 4);
+          assert.equal(await guide.locator('.mg-howto .mg-steps li').count(), 4, '移动端提供四步操作说明');
+          assert.equal(await page.evaluate(() => window.demoDeviceRequests), 0);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '移动端横向溢出');
+        } else {
+          await page.locator('.nav-link[data-mode="manual"]').click();
+          const scope = page.locator('#mode-manual');
+          await scope.locator('.manual-chapter').first().waitFor();
+          assert.equal(await scope.locator('.manual-chapter').count(), 16, '手册共 16 章');
+          // 章节 03：按钮演示已撤出，保留文字与状态图，后续再补视频
+          const ch03 = scope.locator('#ch03');
+          await ch03.locator('summary').click();
+          assert.equal(await ch03.locator('[data-button-demo], [data-operation-demos]').count(), 0, '按钮交互演示已撤出');
+          assert.equal(await ch03.locator('.m-tbl').count(), 1, '保留按钮操作表');
+          assert.equal(await ch03.locator('img[src*="button-led-state"]').count(), 1, '保留按钮/LED 状态图');
+          assert.equal(await ch03.getByText(/视频演示/).count(), 0, '视频未生成前不放占位内容');
+          await ch03.locator('summary').click();
+          // 章节 05：手机配置演示（按需加载源码）
+          const ch05 = scope.locator('#ch05');
+          await ch05.locator('summary').click();
+          const phone = ch05.locator('.phone-demo');
+          await phone.waitFor();
+          await ch05.locator('[data-phone-next]').click();
+          await ch05.locator('.phone-demo[data-ready="true"]').waitFor();
+          assert.equal(requested.some(p => p.endsWith('phone-portal-source.js')), true, '打开手机演示后才加载源码');
+          const screen = ch05.frameLocator('iframe');
+          await screen.locator('#simPower').waitFor();
+          assert.equal(await screen.locator('#simPower').inputValue(), '260');
+          await page.waitForFunction(() => document.querySelector('#ch05 [data-phone-count]').textContent === '1 / 4');
+          await ch05.locator('summary').click();
+          // 章节 04：分步动画
+          const ch04 = scope.locator('#ch04');
+          await ch04.locator('summary').click();
+          const guide = ch04.locator('.guide-animation');
           await guide.locator('[data-guide-next]').click();
           assert.match(await guide.locator('[data-guide-caption]').textContent(), /12345678/);
           await guide.locator('[data-guide-next]').click();
           assert.match(await guide.locator('[data-guide-stage]').textContent(), /192\.168\.4\.1/);
-          assert.equal(await guide.getAttribute('data-playing'), 'false');
           await page.emulateMedia({ reducedMotion: 'no-preference' });
           await guide.locator('[data-guide-play]').click();
           assert.equal(await guide.getAttribute('data-playing'), 'true');
-          await stepGuide.locator('summary').click();
+          await ch04.locator('summary').click();
           await page.waitForFunction(() => document.querySelector('#ch04 .guide-animation').dataset.playing === 'false');
-        } else {
-          assert.equal(await scope.locator('[data-operation-guide], .guide-faq').count(), 0, '移动端删除重复二级教程区');
-          assert.equal(await scope.locator('.mg-scene-list article').count(), 4, '移动端以使用场景替代');
+          // 章节 14：故障排查保留在手册，不恢复 FAQ 模块
+          const ch14 = scope.locator('#ch14');
+          await ch14.locator(':scope > summary').click();
+          assert.equal(await ch14.locator('#ble-troubleshooting').count(), 1);
+          assert.equal(await ch14.locator('#ble-troubleshooting-categories > details').count(), 16);
+          assert.equal(await scope.locator('#mode-faq, .faq-item').count(), 0, 'FAQ 页面保持隐藏');
+          await ch14.locator(':scope > summary').click();
+          assert.equal(await page.evaluate(() => window.demoDeviceRequests), 0, '教学无无线或串口请求');
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '手册横向溢出');
+          if (width === 1280) await scope.screenshot({ path: path.join(screenshots, 'manual-' + theme + '.png') });
         }
-        await suite.locator('[data-operation-tab="button"]').click();
-        await demo.locator('[data-demo-reset]').click();
-        const glow = await demo.locator('[data-led-halo]').evaluate(node => ({
-          radius: Number(node.getAttribute('r')), opacity: getComputedStyle(node).opacity
-        }));
-        assert.ok(glow.radius >= 70);
-        assert.equal(glow.opacity, '1');
-        assert.ok(await demo.locator('.demo-light-field').evaluate(node => node.getBoundingClientRect().width >= 300));
-        if (width === 390 || width === 1280) {
-          await suite.screenshot({ path: path.join(screenshots, 'operation-final-' + width + '-' + theme + '.png') });
-        }
-        console.log(`PASS 操作演示：${theme} ${width}px，确认/保存/0W/交接/减少动画/无设备请求`);
-        if (width === 1280 && theme === 'light') {
-          await suite.locator('[data-operation-tab="button"]').click();
-          await suite.locator('.practice summary').click();
-          const key = suite.locator('[data-practice-key]');
-          await key.focus();
-          await page.keyboard.down('Space');
-          await page.waitForFunction(() => document.querySelector('#mode-manual [data-practice-key]').dataset.ready === 'true');
-          await page.keyboard.up('Space');
-          assert.match(await suite.locator('[data-practice-output]').textContent(), /200 W.*等待确认/);
-          await page.keyboard.press('Enter');
-          assert.match(await suite.locator('[data-practice-output]').textContent(), /WiFi 配网/);
-          await suite.locator('[data-practice-reset]').click();
-          await key.focus();
-          await page.keyboard.down('Space');
-          await page.waitForFunction(() => document.querySelector('#mode-manual [data-practice-key]').dataset.ready === 'true');
-          await page.keyboard.up('Space');
-          await page.waitForFunction(() => document.querySelector('#mode-manual [data-practice-output]').textContent.includes('蓝牙工作'));
-          assert.match(await suite.locator('[data-practice-output]').textContent(), /200 W/);
-          await key.focus();
-          await page.keyboard.down('Space');
-          await page.keyboard.press('Tab');
-          await page.keyboard.up('Space');
-          assert.equal(await key.getAttribute('aria-pressed'), 'false');
-          console.log('PASS 键盘真实持按、二次确认、超时回滚与焦点移出取消');
-        }
-        assert.ok(led === 'false' || led === 'true');
+        assert.deepEqual(errors, []);
+        console.log(`PASS 教学：${theme} ${width}px，文字按钮说明/手机/分步演示/故障排查/按需加载/无设备请求`);
         await page.close();
       }
     }
@@ -158,13 +109,12 @@ fs.mkdirSync(screenshots, { recursive: true });
     offline.on('pageerror', error => offlineErrors.push(error.message));
     await offline.route('**/*', route => route.request().url().startsWith('file:') ? route.continue() : route.abort());
     await offline.goto('file://' + path.join(root, 'docs/user/pages-mobile-guide.html'));
-    await offline.locator('[data-operation-tab="phone"]').click();
-    await offline.locator('.phone-demo[data-ready="true"]').waitFor();
-    await offline.locator('[data-operation-demos] [data-phone-next]').click();
-    await offline.locator('[data-operation-demos] [data-phone-next]:not(:disabled)').waitFor();
-    assert.equal(await offline.frameLocator('iframe').locator('#simPower').inputValue(), '260');
+    assert.equal(await offline.locator('.mobile-guide').isVisible(), true);
+    assert.equal(await offline.locator('[data-operation-demos], #mg-flash, .link-capsule').count(), 0);
+    assert.equal(await offline.locator('.mg-scene-list article').count(), 4);
+    assert.equal(await offline.locator('.mg-howto .mg-steps li').count(), 4);
     assert.deepEqual(offlineErrors, []);
-    console.log('PASS 离线手册 file:// 无网络演示');
+    console.log('PASS 离线手机手册 file:// 无网络、无刷写/连接入口');
     await offline.close();
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

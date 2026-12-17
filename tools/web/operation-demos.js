@@ -473,7 +473,7 @@
     if (!content) return;
     const chapters = ['install', 'connect', 'button', 'hotspot', 'cycling', 'running',
       'profile', 'device', 'step', 'lights', 'upstream', 'about', 'exit', 'troubleshoot', 'overview', 'compare'];
-    const groups = {0:"01 · 上手与连接",3:"02 · 设备配网",9:"03 · 参数与日常",13:"04 · 排障与网页工具"};
+    const groups = {0:"01 · 上手与连接",3:"02 · 设备配网",9:"03 · 参数与日常",13:"04 · 排障与工具"};
     content.querySelectorAll(".ch").forEach((old, index) => {
       const name = chapters[index], node = document.createElement("details");
       node.className = "ch manual-chapter";
@@ -481,14 +481,17 @@
       const chapterTitle = name === "button" ? "按钮日常操作" : guides[name].title;
       const desc = old.querySelector(".ch-desc") ? old.querySelector(".ch-desc").textContent.trim() : "";
       node.innerHTML = `<summary><span class="manual-chapter-num">${String(index+1).padStart(2,"0")}</span><span class="manual-chapter-text"><h2>${chapterTitle}</h2><span class="manual-chapter-desc"></span></span></summary>` +
-        (name === "button" ? `<div class="operation-demos">${buttonMarkup()}</div><p class="operation-caution"><b>注意</b>配网时先松开，再确认。</p>` :
-          `<div data-operation-guide="${name}"></div>`);
+        (name === "button" ? "" : `<div data-operation-guide="${name}"></div>`);
       node.querySelector(".manual-chapter-desc").textContent = desc;
-      node.querySelectorAll(".btn.primary").forEach(button => { button.classList.remove("primary"); button.classList.add("alt"); });
-      if(name === "troubleshoot"){
-        const recovery=old.querySelector("#ble-troubleshooting");
-        if(recovery)node.append(recovery);
+      if (name === "button") {
+        const body = old.querySelector(".ch-body");
+        if (body) { body.classList.add("manual-button-instructions"); node.append(body); }
       }
+      if (name === "troubleshoot") {
+        const recovery = old.querySelector("#ble-troubleshooting");
+        if (recovery) node.append(recovery);
+      }
+      node.querySelectorAll(".btn.primary").forEach(button => { button.classList.remove("primary"); button.classList.add("alt"); });
       old.replaceWith(node);
       if(groups[index]){
         const heading = document.createElement("h3");
@@ -497,38 +500,6 @@
         node.before(heading);
       }
     });
-    const hero = content.querySelector(".manual-hero");
-    const operations = content.querySelector("#operations");
-    const tools = document.createElement("details");
-    tools.className = "manual-tools";
-    tools.innerHTML = "<summary>准备动手？打开电脑工具</summary>";
-    ["#manual-linkbar", "#onboarding-entry", "#tool-launchpad"].forEach(selector => {
-      const node = content.querySelector(selector);
-      if (node) tools.append(node);
-    });
-    hero.after(operations);
-    operations.after(tools);
-    const tasks = hero.querySelector(".task-start");
-    if (tasks) { tasks.classList.add("home-tasks"); operations.after(tasks); }
-    const information = document.createElement("details");
-    information.className = "home-information";
-    information.innerHTML = "<summary>浏览器支持与设备基础信息</summary>";
-    [".platform-guide", ".manual-meta", ".operation-caution"].forEach(selector => {
-      const node = hero.querySelector(selector);
-      if (node) information.append(node);
-    });
-    tools.after(information);
-    const title = document.createElement("div");
-    title.className = "manual-more";
-    title.innerHTML = "<h2>其他步骤，展开看演示</h2>";
-    information.after(title);
-    const toc = document.querySelector(".manual-toc");
-    if (toc) {
-      const directory = document.createElement("details");
-      directory.className = "home-directory";
-      directory.innerHTML = "<summary>查找具体操作 · 详细目录</summary><ol class=\"toc-list toc-clone\" data-toc-clone></ol>";
-      title.after(directory);
-    }
     content.querySelectorAll('a[href^="#ch"]').forEach(link => link.addEventListener("click", () => {
       const target = document.getElementById(link.hash.slice(1));
       if (target && target.tagName === "DETAILS") target.open = true;

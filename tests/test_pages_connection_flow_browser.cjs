@@ -53,6 +53,13 @@ const manifest = { name: 'BikePower', version: '4.3.3', new_install_prompt_erase
         Object.defineProperty(navigator, 'serial', { value: serial });
       }, theme);
       await page.goto('https://example.test/bikepower-c/#/monitor');
+      await page.locator('#mode-home').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#mode-connect').isVisible(), false, '未连接时 BLE 深链不显示工具页');
+      await page.evaluate(() => {
+        singleDevice = { device: { name: '回归连接', id: 'fixture-single' }, server: { connected: true }, services: [], info: {} };
+        refreshBleVisibility();
+        switchMode('connect', { fromRoute: true });
+      });
       await page.locator('#ble-pause-notice').waitFor();
       const scan = page.getByRole('button', { name: '扫描并连接设备', exact: true });
       await scan.click();

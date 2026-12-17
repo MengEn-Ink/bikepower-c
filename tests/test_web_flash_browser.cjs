@@ -72,10 +72,15 @@ const manifest = { name: 'BikePower', version: '4.2.1', new_install_prompt_erase
     await page.evaluate(async ({ item }) => {
       firmwareCatalog = { schema_version: 1, available: true };
       firmwareReleases = [{ tag: 'v4.2.1', version: '4.2.1', latest: true, boards: { 'generic-c3': item } }];
-      webInstallerReady = true; selectFirmwareRelease(null); location.hash = '#flash';
+      webInstallerReady = true; selectFirmwareRelease(null);
     }, { item });
     await page.setViewportSize({width:704,height:874});
-    await page.locator('#mg-flash').click();
+    assert.equal(await page.locator('.mobile-guide').isVisible(), true, '窄屏进入只读手机引导');
+    assert.equal(await page.locator('#mg-flash').count(), 0, '移动端不提供刷写入口');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await page.setViewportSize({width:1280,height:900});
+    await page.evaluate(() => switchMode('flash'));
+    await page.locator('#flash-activate').waitFor();
     assert.equal(await page.locator('#flash-activate').isEnabled(),false);
     await page.evaluate(async () => {
       const rel=selectedFirmwareRelease();

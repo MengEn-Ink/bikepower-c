@@ -72,15 +72,15 @@ def main():
         ("BikePower 开发板 · 旧固件", "识别缺少身份覆盖特征的旧固件开发板"),
         ('id="compare-flow"', "比对页提供三步写入流程指示"),
         ("addCurrentToCompare", "比对页可加入实时监控中已连接的设备"),
-        ('id="tool-launchpad"', "手册首页提供工具导航入口"),
-        ('id="ch16"', "手册新增设备比对与模板写入章节"),
-        ("applyRoute();", "启动时按地址路由，默认进入使用手册"),
+        ('id="ch16"', "手册包含设备比对与模板写入章节"),
+        ("applyRoute();", "启动时按地址路由，默认停留最简首页"),
         ("routeFromHash", "工具页支持 #/monitor 等独立链接"),
         ('id="connect-gate"', "连接操作提供蓝牙连接门，首次手册优先阅读"),
-        ("initLinkUi();", "启动时决定是否弹出蓝牙连接门"),
+        ("initLinkUi();", "启动时初始化连接胶囊与工具可见性"),
         ('id="link-capsule"', "右上角常驻蓝牙连接状态胶囊"),
-        ("gateSuccess", "连接成功后关闭连接门并默认打开使用手册"),
-        ('id="manual-linkbar"', "手册首页按设备角色推荐下一步"),
+        ("gateSuccess", "连接成功后关闭连接门并解锁蓝牙工具"),
+        ("pendingBleMode", "未连接时 BLE 深链先回首页，连接后再进入工具"),
+        ('class="mode-btn nav-link nav-ble"', "BLE 导航仅在连接后显示"),
         ('id="serial-scope"', "刷写页声明 USB 串口仅用于刷写"),
         ("GATE_SKIP_KEY", "可选择稍后连接且本会话不再打扰"),
         ("decodeGattValue", "GATT 特征值解析为中文可读数值"),
@@ -148,10 +148,11 @@ def main():
         ("Web Serial", "页面说明 Web Serial 安全限制"),
         ("HTTPS", "页面说明网页刷写的安全上下文要求"),
         ("./firmware/releases.json", "读取部署镜像的历史固件版本索引"),
-        ('id="fw-timeline"', "刷写页提供固件版本时间轴"),
+        ('id="fw-version-select"', "刷写页用下拉框选择历史版本"),
         ("selectFirmwareRelease", "支持切换到历史版本回滚"),
         ('id="fw-rollback-ack"', "回滚历史版本前必须显式确认"),
-        ("flash-anim", "刷写页提供刷写过程动画示意"),
+        ('class="swap-page"', "刷写页采用 Swap 单卡模式"),
+        ('data-swap-tab="flash"', "刷写页提供刷写 / 回滚 / 向导切换"),
         ("web-flash-serial-port.jpg", "刷写页附串口选择真实截图"),
         ('id="ide-dock"', "提供 IDE 式底部常驻面板"),
         ('data-pane="gatt"', "GATT 服务列表作为常驻面板"),
@@ -225,7 +226,7 @@ def main():
         ('id="gate-env"', "欢迎卡包含环境检测网格"),
         ('id="gate-env-serial"', "环境检测覆盖 Web Serial"),
         ('id="gate-env-https"', "环境检测覆盖 HTTPS"),
-        ('id="gate-with-tour"', "欢迎卡可勾选看手册时附带 6 步界面导览"),
+        ('id="cap-btn"', "连接只从右上角胶囊触发"),
         ('data-tour="pill"', "聚光灯锚点：蓝牙连接胶囊"),
         ('data-tour="nav"', "聚光灯锚点：顶部工具导航"),
         ('data-tour="rail"', "聚光灯锚点：左侧设备栏"),
@@ -442,10 +443,11 @@ if (rb.role !== "board" || !rb.writable || rl.role !== "board-legacy" || rl.writ
     || !supportsIdentityProfile(boardRec) || supportsIdentityProfile(legacyRec) || supportsIdentityProfile(renamedExt)) {
   throw new Error("开发板角色识别回归失败: " + [rb.role, rl.role, re.role, re.disCount].join(","));
 }
-const routes = [["", "manual"], ["#/monitor", "connect"], ["#/compare", "compare"], ["#flash", "flash"], ["#/unknown", "manual"]];
+const routes = [["", "home"], ["#/monitor", "connect"], ["#/compare", "compare"], ["#flash", "flash"], ["#/manual", "manual"], ["#/unknown", "home"]];
 for (const [hash, mode] of routes) {
   if (routeFromHash(hash).mode !== mode) throw new Error("路由解析失败: " + hash);
 }
+if (routeFromHash("#/faq").mode !== "home") throw new Error("已隐藏的 FAQ 路由必须回退首页");
 const chRoute = routeFromHash("#ch16");
 if (chRoute.mode !== "manual" || chRoute.chapter !== "ch16") throw new Error("手册章节路由解析失败");
 if (Object.keys(MANUAL_META).length !== 16) throw new Error("手册目录应为 16 节");
