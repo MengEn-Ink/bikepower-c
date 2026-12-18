@@ -19,7 +19,7 @@
 |---|---|
 | [Pages 首页视频演示与网页端复核](dev/75-pages-video-demo-and-audit.md) | 首页居中视频、移动端演示、手册入口、Range 预览与网页端复核 |
 | [Pages AI Hero 主题与体验完善](dev/74-pages-aihero-refinement.md) | 连接门与焦点、金色预算、左目录与画框、短屏、对比度、性能与发布核验 |
-| [Agent 刷写提示词](dev/76-agent-flash.md) | 页面复制一条提示词，交给 Agent 打开刷写页或用本机 esptool 完成刷写 |
+| [Agent 刷写 Skill](dev/76-agent-flash.md) | 页面复制一条 Skill 提示词，Agent 按 bikepower-flash 技能用 esptool 自动扫描串口、校验并刷写 |
 | [自动工程改进实施](dev/70-automated-engineering-followups.md) | 测试可靠性、受限JSON、资源余量、NimBLE边界与隔离升级/取证验证 |
 | [main 卫生与升级评审](dev/69-main-hygiene-and-upgrade-review.md) | 分支清理、卫生修复、开源对比、系统工程与排序待办 |
 | [技术参考](dev/01-technical-reference.md) | 运行时、协议、配置和门户行为 |

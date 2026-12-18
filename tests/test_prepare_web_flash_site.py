@@ -68,6 +68,22 @@ class WebFlashSiteTest(unittest.TestCase):
             (ROOT / "docs/images/hardware-pinout.svg").read_bytes(),
         )
 
+    def test_production_site_publishes_flash_skill(self):
+        with patch.object(sys, 'path', [str(ROOT / 'scripts/tools'), *sys.path]):
+            site = web_flash.initialize_site(ROOT / "tools/web", self.base / "site")
+        for rel in ("SKILL.md", "scripts/flash.py"):
+            self.assertEqual(
+                (site / "skills/bikepower-flash" / rel).read_bytes(),
+                (ROOT / ".trae/skills/bikepower-flash" / rel).read_bytes(),
+                f"Skill 文件必须随 Pages 同源发布: {rel}",
+            )
+        self.assertFalse((site / "skills/bikepower-flash/scripts/__pycache__").exists())
+
+    def test_missing_flash_skill_blocks_site_build(self):
+        with patch.object(web_flash, "SKILL_DIR", self.base / "missing-skill"):
+            with self.assertRaisesRegex(RuntimeError, "刷写 Skill 文件缺失"):
+                web_flash.initialize_site(self.source, self.base / "site")
+
     def test_site_rejects_missing_manual_image(self):
         (self.source / "ble-monitor.html").write_text(
             '<img src="manual-images/missing-image.svg">',

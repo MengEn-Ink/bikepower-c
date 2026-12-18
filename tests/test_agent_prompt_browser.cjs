@@ -49,14 +49,33 @@ async function routeSite(page) {
       }
       const prompt = await page.evaluate(() => window.__copied);
       assert.match(prompt, /BikePower C/);
-      assert.match(prompt, /v4\.2\.1/);
-      assert.match(prompt, /https:\/\/prompt\.test\/#\/flash/);
-      assert.match(prompt, /esptool/);
-      assert.match(prompt, /SHA256/);
-      assert.match(prompt, /0x0/);
+      assert.match(prompt, /bikepower-flash/);
+      assert.match(prompt, /https:\/\/prompt\.test\/skills\/bikepower-flash\/SKILL\.md/);
+      assert.ok(prompt.length < 160, '提示词只指向技能文档，不内嵌刷写细节');
+      for (const detail of ['esptool', 'SHA256', '0x0', 'firmware/bike.bin', 'a'.repeat(64), '#/flash']) {
+        assert.ok(!prompt.includes(detail), `提示词不应内嵌 ${detail}`);
+      }
+      const nonDefault = await page.evaluate(() => {
+        const original = window.selectedFirmwareRelease;
+        const board = document.getElementById('firmware-board');
+        const option = document.createElement('option');
+        option.value = 'm5stamp-c3';
+        option.textContent = 'M5Stamp C3';
+        board.appendChild(option);
+        board.value = 'm5stamp-c3';
+        window.selectedFirmwareRelease = () => ({ tag: 'v4.2.0', latest: false, boards: { 'm5stamp-c3': { label: 'M5Stamp C3' } } });
+        const text = window.BikePowerAgentPrompt.build();
+        window.selectedFirmwareRelease = original;
+        board.value = 'generic-c3';
+        option.remove();
+        return text;
+      });
+      assert.match(nonDefault, /v4\.2\.0/);
+      assert.match(nonDefault, /M5Stamp C3/);
+      assert.match(nonDefault, /skills\/bikepower-flash\/SKILL\.md/);
       assert.equal(await page.locator('#agent-panel, #mg-agent, #mg-listing-share, #listing-dialog').count(), 0);
       assert.deepEqual(errors, []);
-      console.log(`PASS Agent prompt ${width}px: one copy button, version/board/URL/esptool/SHA256 included`);
+      console.log(`PASS Agent prompt ${width}px: one copy button, skill-only prompt with non-default version/board hint`);
       await page.close();
     }
   } finally { await browser.close(); }

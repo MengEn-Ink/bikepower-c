@@ -1,27 +1,27 @@
-/* 复制给 Agent 的一键刷写提示词；在线页读取当前固件版本，离线手册使用通用提示。 */
+/* 复制给 Agent 的 Skill 提示词：只指向公开技能文档，刷写细节全部由 Skill 与脚本承担。 */
 (function (global) {
   'use strict';
+  const DEFAULT_BASE = 'https://mengen-ink.github.io/bikepower-c/';
+  const SKILL_PATH = 'skills/bikepower-flash/SKILL.md';
   function pageBase() {
     if (global.location?.protocol === 'http:' || global.location?.protocol === 'https:') {
       return global.location.origin + global.location.pathname.replace(/index\.html$/, '');
     }
-    return 'https://mengen-ink.github.io/bikepower-c/';
+    return DEFAULT_BASE;
+  }
+  function skillUrl() {
+    try { return new URL(SKILL_PATH, pageBase()).href; } catch (_) { return DEFAULT_BASE + SKILL_PATH; }
   }
   function build() {
     const rel = typeof global.selectedFirmwareRelease === 'function' ? global.selectedFirmwareRelease() : null;
     const boardEl = global.document?.getElementById?.('firmware-board');
     const board = boardEl ? boardEl.value : 'generic-c3';
     const item = rel?.boards?.[board] || null;
-    const version = rel?.tag || '最新版';
-    const label = item?.label || 'ESP32-C3';
-    const base = pageBase();
-    let prompt = '请帮我给 BikePower C（' + label + '）刷写 ' + version + ' 固件：打开 ' + base + '#/flash 自动完成串口选择、固件下载校验和 0x0 全量刷写；';
-    if (item?.download && item?.sha256) {
-      let download = '';
-      try { download = new URL(item.download, base).href; } catch (_) {}
-      if (download) prompt += '如果浏览器无法自动操作串口窗口，请下载 ' + download + ' 并核对 SHA256 ' + item.sha256 + '，用本机 esptool 写入 0x0；';
-    }
-    prompt += '遇到串口占用、驱动、BOOT/RST 或校验失败时自动排查，完成后告诉我结果。';
+    let prompt = '请使用 bikepower-flash 技能刷写 BikePower C 固件。技能文档：' + skillUrl();
+    const extras = [];
+    if (rel && rel.latest === false && rel.tag) extras.push('版本 ' + rel.tag);
+    if (board && board !== 'generic-c3' && item?.label) extras.push('板型 ' + item.label);
+    if (extras.length) prompt += '（' + extras.join('，') + '）';
     return prompt;
   }
   async function copy() {

@@ -28,6 +28,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+SKILL_NAME = "bikepower-flash"
+SKILL_DIR = ROOT / ".trae" / "skills" / SKILL_NAME
+SKILL_REQUIRED_FILES = ("SKILL.md", "scripts/flash.py")
 BOARD_LABELS = {
     "generic-c3": "通用 ESP32-C3",
     "m5stamp-c3": "M5Stamp C3",
@@ -422,6 +425,7 @@ def initialize_site(source_dir, site_dir):
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(canonical, destination)
     shutil.copy2(monitor, site_dir / "index.html")
+    copy_flash_skill(site_dir)
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
         capture_output=True, text=True,
@@ -437,6 +441,16 @@ def initialize_site(source_dir, site_dir):
         "dirty": bool(dirty),
     })
     return site_dir
+
+
+def copy_flash_skill(site_dir):
+    """把 esptool 刷写 Skill 原样发布到 /skills/bikepower-flash/，供 Agent 直接读取。"""
+    for rel in SKILL_REQUIRED_FILES:
+        if not (SKILL_DIR / rel).is_file():
+            raise RuntimeError(f"刷写 Skill 文件缺失: .trae/skills/{SKILL_NAME}/{rel}")
+    destination = site_dir / "skills" / SKILL_NAME
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(SKILL_DIR, destination, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
 
 def write_unavailable(site_dir, reasons):

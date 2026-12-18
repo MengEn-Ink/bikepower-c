@@ -358,6 +358,9 @@ required_assets = [
     "tests/test_operation_gate_evidence.py",
     "tests/test_serial_boot_check.py",
     "tests/test_prepare_web_flash_site.py",
+    "tests/test_bikepower_flash_skill.py",
+    ".trae/skills/bikepower-flash/SKILL.md",
+    ".trae/skills/bikepower-flash/scripts/flash.py",
     "tests/check_github_workflows.py",
     "tests/serial_capture.py",
 ]
@@ -453,6 +456,7 @@ STATIC_CHECKS = [
     ("tests/check_operation_coverage.py", "操作覆盖矩阵 (TC-3j)"),
     ("tests/check_ble_monitor.py", "BLE 监控客户端 (TC-3k)"),
     ("tests/test_prepare_web_flash_site.py", "网页刷写站点生成器 (TC-WEB-FLASH)"),
+    ("tests/test_bikepower_flash_skill.py", "bikepower-flash Skill 自动刷写回归 (TC-WEB-FLASH-SKILL)"),
     ("tests/check_github_workflows.py", "GitHub Actions 与仓库治理契约 (TC-GITHUB)"),
     ("tests/check_ble_advertising_fields.py", "BLE 广播字段 (TC-BLE-ADV)"),
     ("tests/check_ble_broadcast_monitor.py", "BLE 广播项监控脚本 (TC-3l)"),

@@ -58,7 +58,8 @@
 
 - `node tests/test_pages_layout_browser.cjs`：浅深主题 × 900/1280/1600 px，七个原路由、三分区导航、激活态、菜单关闭/键盘焦点、首页内容顺序、顶栏文字与横向溢出；已接入 `npm run browser --prefix tests/web-flash`。
 - `node tests/test_pages_video_browser.cjs`：真实 Range 分段下验证首屏不请求视频、悬停/触摸按需预热、播放、缓冲提示、播放中切换主题保留进度、章节跳转与移动端播放；已接入 `npm run browser --prefix tests/web-flash`。
-- `node tests/test_agent_prompt_browser.cjs`：桌面与移动端复制 Agent 提示词，校验版本、板型、页面地址、esptool、SHA256 与 0x0 内容；已接入 `npm run browser --prefix tests/web-flash`。
+- `node tests/test_agent_prompt_browser.cjs`：桌面与移动端复制 Agent 提示词，校验只包含 `bikepower-flash` Skill 名称与公开 SKILL.md 地址，非默认版本/板型才追加提示，不内嵌 esptool、SHA256、0x0 或固件地址；已接入 `npm run browser --prefix tests/web-flash`。
+- `python3 tests/test_bikepower_flash_skill.py`：`bikepower-flash` Skill 与 `scripts/flash.py` 离线回归，覆盖自动扫描串口、多串口选择 ESP32-C3、460800→115200 降速、串口占用/无口/错芯片、SHA256 失败阻断、写入重试一次、verify_flash 校验失败、回滚确认与 `--dry-run`/`--json`；已接入 quick 操作门禁与质量门禁。
 - 可用 `BIKEPOWER_CHROMIUM_PATH` 显式指定现有 Chromium 可执行文件；未指定时沿用 Playwright 默认。只启动独立无头测试，不读取用户浏览器资料，不触发真实蓝牙或串口请求。
 - 本轮变化及实物/Safari 未覆盖边界见 [布局更新记录](../docs/dev/41-pages-layout-refresh.md)。
 

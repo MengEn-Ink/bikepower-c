@@ -31,6 +31,8 @@ SITE_BUILDER = ROOT / "scripts" / "tools" / "prepare_web_flash_site.py"
 SITE_BUILDER_TEST = ROOT / "tests" / "test_prepare_web_flash_site.py"
 PAGES_WORKFLOW = ROOT / ".github" / "workflows" / "deploy-web-tools.yml"
 AGENT_PROMPT = ROOT / "tools" / "web" / "agent-prompt.js"
+FLASH_SKILL = ROOT / ".trae" / "skills" / "bikepower-flash" / "SKILL.md"
+FLASH_SKILL_SCRIPT = ROOT / ".trae" / "skills" / "bikepower-flash" / "scripts" / "flash.py"
 
 TAG = "[ble-monitor-check]"
 
@@ -71,6 +73,8 @@ def main():
     check(SITE_BUILDER_TEST.is_file(), "存在网页刷写站点离线回归", failures)
     check(PAGES_WORKFLOW.is_file(), "存在 GitHub Pages 部署工作流", failures)
     check(AGENT_PROMPT.is_file(), "存在 Agent 提示词复制模块", failures)
+    check(FLASH_SKILL.is_file(), "存在 bikepower-flash 技能文档", failures)
+    check(FLASH_SKILL_SCRIPT.is_file(), "存在 bikepower-flash 自动刷写脚本", failures)
     if failures:
         print(f"{TAG} 结果: {len(failures)} 失败")
         return 1
@@ -88,6 +92,8 @@ def main():
     site_builder = SITE_BUILDER.read_text(encoding="utf-8")
     pages_workflow = PAGES_WORKFLOW.read_text(encoding="utf-8")
     agent_prompt = AGENT_PROMPT.read_text(encoding="utf-8")
+    flash_skill = FLASH_SKILL.read_text(encoding="utf-8") if FLASH_SKILL.is_file() else ""
+    flash_skill_script = FLASH_SKILL_SCRIPT.read_text(encoding="utf-8") if FLASH_SKILL_SCRIPT.is_file() else ""
 
     required_html_tokens = [
         ("navigator.bluetooth.requestDevice", "支持首次授权选择 BikePower 设备"),
@@ -367,8 +373,19 @@ def main():
           "移动端文案生成模块已完全移除", failures)
     check("文案生成" not in html and "生成文案" not in html,
           "页面不再出现文案生成入口或弹窗文案", failures)
-    check("esptool" in agent_prompt and "SHA256" in agent_prompt and "0x0" in agent_prompt,
-          "Agent 提示词包含网页刷写、esptool 备用方案与 SHA256 校验", failures)
+    check("bikepower-flash" in agent_prompt and "skills/bikepower-flash/SKILL.md" in agent_prompt,
+          "Agent 提示词只指向 bikepower-flash 技能文档", failures)
+    check("esptool" not in agent_prompt and "SHA256" not in agent_prompt and "0x0" not in agent_prompt,
+          "Agent 提示词不内嵌刷写命令细节（由 Skill 承担）", failures)
+    check("name: \"bikepower-flash\"" in flash_skill and "esptool" in flash_skill and "verify_flash" in flash_skill
+          and "0x0" in flash_skill and "SHA256" in flash_skill,
+          "Skill 文档声明 esptool 优先、0x0 全量写入与 SHA256/verify_flash 校验", failures)
+    check("浏览器" in flash_skill and "BOOT" in flash_skill and "RST" in flash_skill and "自动扫描串口" in flash_skill,
+          "Skill 文档包含自动扫描串口、BOOT/RST 与浏览器兜底", failures)
+    check("--dry-run" in flash_skill_script and "verify_flash" in flash_skill_script and "write_flash" in flash_skill_script,
+          "Skill 脚本实现 dry-run、write_flash 与 verify_flash", failures)
+    check("skills" in site_builder and "copy_flash_skill" in site_builder,
+          "站点生成器把 Skill 发布到 Pages", failures)
     check("agent-flash" not in html and "serial-runtime" not in html and "mobile-agent" not in html,
           "复杂 Agent 工作流与 WebUSB 工作区已移除", failures)
     # 不得再出现笼统、无法指导选口的旧文案 / 笼统“USB设备xxx”表述
