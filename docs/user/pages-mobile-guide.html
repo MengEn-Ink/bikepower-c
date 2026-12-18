@@ -2792,10 +2792,12 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
     const scale = Math.min(1, (root.clientWidth - 32) / 418);
     holder.style.width = (418 * scale) + "px";
     holder.style.height = (872 * scale) + "px";
-    holder.querySelector(".phone-body").style.transform = `scale(${scale})`;
-    holder.style.transform = "none";
+    holder.querySelector(".phone-body").style.transform = scale < 1 ? `scale(${scale})` : "none";
+    holder.style.left = "0px";
+    holder.style.top = "0px";
     const rect = holder.getBoundingClientRect();
-    holder.style.transform = `translate(${(Math.round(rect.left) - rect.left).toFixed(3)}px,${(Math.round(rect.top) - rect.top).toFixed(3)}px)`;
+    holder.style.left = (Math.round(rect.left) - rect.left).toFixed(3) + "px";
+    holder.style.top = (Math.round(rect.top) - rect.top).toFixed(3) + "px";
   }
   function command(action) {
     return new Promise((resolve, reject) => {
