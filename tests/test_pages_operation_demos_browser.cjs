@@ -112,6 +112,8 @@ fs.mkdirSync(screenshots, { recursive: true });
     await offline.goto('file://' + path.join(root, 'docs/user/pages-mobile-guide.html'));
     assert.equal(await offline.locator('.mobile-guide').isVisible(), true);
     assert.equal(await offline.locator('[data-operation-demos], #mg-flash, .link-capsule').count(), 0);
+    assert.equal(await offline.locator('.mobile-guide .usage-video-el').getAttribute('data-src-light'), '../../tools/web/usage-demo-light.mp4');
+    assert.equal(await offline.locator('.mobile-guide .usage-video-el').getAttribute('data-poster-light'), '../../tools/web/usage-demo-poster-light.jpg');
     assert.equal(await offline.locator('.mg-scene-list article').count(), 4);
     assert.equal(await offline.locator('.mg-howto .mg-steps li').count(), 4);
     assert.deepEqual(offlineErrors, []);

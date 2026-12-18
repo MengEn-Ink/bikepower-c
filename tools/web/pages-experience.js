@@ -153,12 +153,68 @@
     const chapters = section ? [...section.querySelectorAll("[data-video-time]")] : [];
     if (!video || !frame) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let switchingTheme = false;
+    const themeName = () => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const themeSource = theme => video.dataset[theme === "light" ? "srcLight" : "srcDark"] || "";
+    const themePoster = theme => video.dataset[theme === "light" ? "posterLight" : "posterDark"] || "";
     const setOverlay = visible => {
       if (play) {
         play.hidden = !visible;
         play.setAttribute("aria-hidden", String(!visible));
       }
       frame.classList.toggle("is-playing", !visible);
+    };
+    const syncTheme = preservePlayback => {
+      const theme = themeName();
+      const nextSrc = themeSource(theme);
+      const nextPoster = themePoster(theme);
+      if (!nextSrc || !nextPoster) {
+        video.dataset.themeReady = "true";
+        return;
+      }
+      const unchanged = video.getAttribute("src") === nextSrc;
+      if (!preservePlayback || unchanged || (video.readyState === 0 && video.currentTime === 0 && !video.controls)) {
+        if (!unchanged) video.src = nextSrc;
+        video.poster = nextPoster;
+        video.dataset.themeReady = "true";
+        return;
+      }
+      const wasPlaying = !video.paused && !video.ended;
+      const wasEnded = video.ended;
+      const time = wasEnded ? 0 : video.currentTime;
+      const rate = video.playbackRate;
+      const hadControls = video.controls;
+      switchingTheme = true;
+      video.dataset.themeReady = "false";
+      video.poster = nextPoster;
+      video.src = nextSrc;
+      video.load();
+      let finished = false;
+      let timer = 0;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        video.playbackRate = rate;
+        video.controls = hadControls || wasPlaying;
+        video.dataset.themeReady = "true";
+        if (wasPlaying) {
+          const request = video.play();
+          if (request && request.catch) request.catch(() => {});
+        }
+        setOverlay(!wasPlaying && time < 0.1);
+        switchingTheme = false;
+      };
+      timer = setTimeout(finish, 3000);
+      video.addEventListener("error", finish, { once: true });
+      video.addEventListener("loadedmetadata", () => {
+        if (time > 0.01) {
+          video.addEventListener("seeked", finish, { once: true });
+          try { video.currentTime = Math.min(time, video.duration || time); } catch (_) { finish(); }
+        } else {
+          finish();
+        }
+      }, { once: true });
     };
     const playVideo = () => {
       if (video.ended) {
@@ -189,9 +245,11 @@
     });
     video.addEventListener("ended", () => setOverlay(true));
     video.addEventListener("pause", () => {
+      if (switchingTheme) return;
       if (video.ended || video.currentTime < 0.1) setOverlay(true);
     });
     video.addEventListener("seeked", () => {
+      if (switchingTheme) return;
       if (video.currentTime < 0.1) setOverlay(true);
     });
     chapters.forEach(button => {
@@ -213,6 +271,8 @@
         else button.removeAttribute("aria-current");
       }
     });
+    syncTheme(false);
+    new MutationObserver(() => syncTheme(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     setOverlay(true);
   }
   function initNavigation() {

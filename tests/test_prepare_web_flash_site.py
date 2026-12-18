@@ -48,7 +48,7 @@ class WebFlashSiteTest(unittest.TestCase):
                 "官方 Logo 必须随 Pages 同源打包",
             )
             self.assertIn(f'./platform-logos/{name}', (site / "index.html").read_text(encoding="utf-8"))
-        for name in ("usage-demo.mp4", "usage-demo-poster.jpg"):
+        for name in ("usage-demo.mp4", "usage-demo-poster.jpg", "usage-demo-light.mp4", "usage-demo-poster-light.jpg"):
             self.assertEqual(
                 (site / name).read_bytes(),
                 (ROOT / "tools/web" / name).read_bytes(),

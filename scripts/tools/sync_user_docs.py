@@ -20,7 +20,9 @@ def render():
     guide = guide.replace("正在读取 Release", "请到在线工具台查看")
     for name in re.findall(r'\./platform-logos/([A-Za-z0-9_.-]+)', guide):
         guide = guide.replace(f"./platform-logos/{name}", f"../../tools/web/platform-logos/{name}")
+    guide = guide.replace("./usage-demo-light.mp4", "../../tools/web/usage-demo-light.mp4")
     guide = guide.replace("./usage-demo.mp4", "../../tools/web/usage-demo.mp4")
+    guide = guide.replace("./usage-demo-poster-light.jpg", "../../tools/web/usage-demo-poster-light.jpg")
     guide = guide.replace("./usage-demo-poster.jpg", "../../tools/web/usage-demo-poster.jpg")
     guide = guide.replace(
         "./manual-images/luatos-core-esp32c3-official-reference.png",
@@ -30,6 +32,13 @@ def render():
     css += (ROOT / "tools/web/phone-operation-demos.css").read_text(encoding="utf-8")
     css += (ROOT / "tools/web/pages-experience.css").read_text(encoding="utf-8")
     css += (ROOT / "tools/web/listing-share.css").read_text(encoding="utf-8")
+    for old, new in (
+        ("./usage-demo-light.mp4", "../../tools/web/usage-demo-light.mp4"),
+        ("./usage-demo.mp4", "../../tools/web/usage-demo.mp4"),
+        ("./usage-demo-poster-light.jpg", "../../tools/web/usage-demo-poster-light.jpg"),
+        ("./usage-demo-poster.jpg", "../../tools/web/usage-demo-poster.jpg"),
+    ):
+        css = css.replace(old, new)
     css += "\n.mobile-guide{display:block!important;max-width:560px;margin:auto}.mg-hero h1{font-size:40px}.mg-hero p{font-size:15px}.mobile-guide [id]{scroll-margin-top:75px}\n"
     script = render_phone()
     script += (ROOT / "tools/web/phone-operation-demos.js").read_text(encoding="utf-8")

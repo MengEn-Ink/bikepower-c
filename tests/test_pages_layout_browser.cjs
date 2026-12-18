@@ -57,7 +57,11 @@ async function routeSite(page) {
         assert.equal(await page.locator('#mode-home .usage-video-el').count(), 1);
         assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('preload'), 'none', '视频首屏不预加载');
         assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('controls'), null, '初始只显示播放覆盖层');
-        assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('poster'), './usage-demo-poster.jpg');
+        const expectedSrc = theme === 'light' ? './usage-demo-light.mp4' : './usage-demo.mp4';
+        const expectedPoster = theme === 'light' ? './usage-demo-poster-light.jpg' : './usage-demo-poster.jpg';
+        assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('src'), expectedSrc, '视频按当前主题加载对应版本');
+        assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('poster'), expectedPoster, '视频封面跟随主题');
+        assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('data-theme-ready'), 'true', '主题资源就绪后显示视频');
         assert.equal(await page.locator('#mode-home .usage-video-el source').getAttribute('src'), './usage-demo.mp4');
         assert.equal(await page.locator('#mode-home .video-meta-bar').isVisible(), true, '视频区顶部元信息条可见');
         assert.equal(await page.locator('#mode-home .video-chapters button').count(), 4, '视频提供四个章节入口');
@@ -66,6 +70,14 @@ async function routeSite(page) {
         assert.equal(await page.locator('#mode-home .strip-capabilities .strip-chips span').count(), 6, '平台条展示协议与接口能力');
         assert.equal(await page.locator('#mode-home .feature-grid article').count(), 4, '功能介绍保留四项能力');
         assert.equal(await page.locator('#mode-home .feature-head svg').count(), 4, '功能卡片提供统一图标');
+        const toggledTheme = theme === 'light' ? 'dark' : 'light';
+        const toggledSrc = toggledTheme === 'light' ? './usage-demo-light.mp4' : './usage-demo.mp4';
+        const toggledPoster = toggledTheme === 'light' ? './usage-demo-poster-light.jpg' : './usage-demo-poster.jpg';
+        await page.locator('#theme-btn').click();
+        await page.waitForFunction(src => document.querySelector('#mode-home .usage-video-el')?.getAttribute('src') === src, toggledSrc);
+        assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('poster'), toggledPoster, '切换主题后视频封面同步');
+        await page.locator('#theme-btn').click();
+        await page.waitForFunction(src => document.querySelector('#mode-home .usage-video-el')?.getAttribute('src') === src, expectedSrc);
         const videoBox = await page.locator('#mode-home .home-video').boundingBox();
         const pageBox = await page.locator('#mode-home').boundingBox();
         assert.ok(videoBox && pageBox && Math.abs((videoBox.x + videoBox.width / 2) - (pageBox.x + pageBox.width / 2)) < 2, '首页视频区居中');

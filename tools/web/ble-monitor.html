@@ -84,6 +84,12 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --handoff-fg:#f6f1e7;
   --handoff-muted:#a49e92;
   --handoff-line:#2d2b28;
+  --video-poster:url('./usage-demo-poster.jpg');
+  --video-chrome-bg:#12110f;
+  --video-chrome-border:#2d2b28;
+  --video-chrome-text:#cfc8bb;
+  --video-chrome-muted:#9f988c;
+  --video-surface:#0b0b0b;
   color-scheme:dark;
 }
 /* ===== 亮色主题：AI Hero light 令牌（墨色承载信息，金色只做实底 CTA） =====
@@ -127,6 +133,12 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --handoff-fg:#faf6ec;
   --handoff-muted:#c2b9a9;
   --handoff-line:rgba(250,246,236,.18);
+  --video-poster:url('./usage-demo-poster-light.jpg');
+  --video-chrome-bg:#f4f0e7;
+  --video-chrome-border:#d9d1c2;
+  --video-chrome-text:#3d3933;
+  --video-chrome-muted:#6b6459;
+  --video-surface:#fbfaf7;
 }
 /* 切换瞬间的整页色彩过渡（只在切换时挂 0.32s，避免影响实时数值渲染） */
 html.theme-swap,html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{
@@ -1569,7 +1581,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     <div class="video-meta-bar"><span>USE GUIDE</span><span>中文字幕 · 模拟演示</span></div>
     <figure class="usage-video" data-video-demo>
       <div class="usage-video-frame">
-        <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" width="1280" height="720" aria-label="BikePower C 使用演示，内嵌中文字幕">
+        <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" data-theme-ready="false" data-src-dark="./usage-demo.mp4" data-src-light="./usage-demo-light.mp4" data-poster-dark="./usage-demo-poster.jpg" data-poster-light="./usage-demo-poster-light.jpg" width="1280" height="720" aria-label="BikePower C 使用演示，内嵌中文字幕">
           <source src="./usage-demo.mp4" type="video/mp4">
           您的浏览器不支持视频播放，可<a href="./usage-demo.mp4">直接打开使用演示视频</a>。
         </video>
@@ -1756,7 +1768,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <div class="video-meta-bar"><span>USE GUIDE</span><span>中文字幕 · 模拟演示</span></div>
         <figure class="usage-video" data-video-demo>
           <div class="usage-video-frame">
-            <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" width="1280" height="720" aria-label="BikePower C 使用演示，内嵌中文字幕">
+            <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" data-theme-ready="false" data-src-dark="./usage-demo.mp4" data-src-light="./usage-demo-light.mp4" data-poster-dark="./usage-demo-poster.jpg" data-poster-light="./usage-demo-poster-light.jpg" width="1280" height="720" aria-label="BikePower C 使用演示，内嵌中文字幕">
               <source src="./usage-demo.mp4" type="video/mp4">
               您的浏览器不支持视频播放，可<a href="./usage-demo.mp4">直接打开使用演示视频</a>。
             </video>

@@ -17,6 +17,8 @@ HTML = ROOT / "tools" / "web" / "ble-monitor.html"
 EXPERIENCE_JS = ROOT / "tools" / "web" / "pages-experience.js"
 VIDEO = ROOT / "tools" / "web" / "usage-demo.mp4"
 POSTER = ROOT / "tools" / "web" / "usage-demo-poster.jpg"
+VIDEO_LIGHT = ROOT / "tools" / "web" / "usage-demo-light.mp4"
+POSTER_LIGHT = ROOT / "tools" / "web" / "usage-demo-poster-light.jpg"
 SERVER = ROOT / "scripts" / "tools" / "serve_ble_monitor.py"
 OP_DOC = ROOT / "docs" / "dev" / "05-operation-test-gate.md"
 TESTS_README = ROOT / "tests" / "README.md"
@@ -43,6 +45,8 @@ def main():
     check(EXPERIENCE_JS.is_file(), "存在 tools/web/pages-experience.js", failures)
     check(VIDEO.is_file() and VIDEO.stat().st_size > 1_000_000, "存在同源使用演示视频资源", failures)
     check(POSTER.is_file() and POSTER.stat().st_size > 10_000, "存在使用演示视频封面资源", failures)
+    check(VIDEO_LIGHT.is_file() and VIDEO_LIGHT.stat().st_size > 1_000_000, "存在亮色使用演示视频资源", failures)
+    check(POSTER_LIGHT.is_file() and POSTER_LIGHT.stat().st_size > 10_000, "存在亮色使用演示视频封面资源", failures)
     check(SERVER.is_file(), "存在 scripts/tools/serve_ble_monitor.py", failures)
     check(SITE_BUILDER.is_file(), "存在网页刷写站点生成器", failures)
     check(SITE_BUILDER_TEST.is_file(), "存在网页刷写站点离线回归", failures)
@@ -256,6 +260,13 @@ def main():
         ('preload="none"', "视频默认不预加载，避免首屏下载大文件"),
         ('poster="./usage-demo-poster.jpg"', "视频提供同源封面帧"),
         ('src="./usage-demo.mp4"', "视频使用同源 MP4 资源"),
+        ('data-src-dark="./usage-demo.mp4"', "视频声明暗色主题资源"),
+        ('data-src-light="./usage-demo-light.mp4"', "视频声明亮色主题资源"),
+        ('data-poster-dark="./usage-demo-poster.jpg"', "视频声明暗色主题封面"),
+        ('data-poster-light="./usage-demo-poster-light.jpg"', "视频声明亮色主题封面"),
+        ('data-theme-ready="false"', "视频在主题资源就绪前避免错误封面闪烁"),
+        ("--video-poster:url('./usage-demo-poster-light.jpg')", "亮色视频区使用亮色封面"),
+        ("--video-chrome-bg:#f4f0e7", "亮色视频元信息条使用暖纸背景"),
         ('data-video-time="8.75"', "视频章节可跳到上电连接"),
         ('class="mg-github"', "移动端页头提供 GitHub 仓库入口"),
         ("function openHomeVideo()", "手册按钮章节可跳转到首页视频演示"),
@@ -326,6 +337,8 @@ def main():
           "本地预览服务支持视频 Range 分段与拖动", failures)
     check("function initUsageVideo" in experience_js and "data-video-time" in experience_js,
           "视频播放覆盖层与章节跳转有独立初始化逻辑", failures)
+    check("syncTheme" in experience_js and "MutationObserver" in experience_js and "data-theme" in experience_js,
+          "视频演示会随网页主题同步切换", failures)
     check("Cache-Control" in server and "no-store" in server,
           "本地服务禁止缓存旧监控页面", failures)
     check("ble-monitor.html" in server and "127.0.0.1" in server,
