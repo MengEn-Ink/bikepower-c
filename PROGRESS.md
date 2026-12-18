@@ -95,6 +95,7 @@
 - 全宽布局：桌面 `.wrap` 改为 `width:100%;max-width:none;border:0`，页面与主面板同色，`ide-dock` 与 `ide-status` 全宽贴边；`--site-width` / `--home-width` 提升至 1440px，首页视频区独立限制在 1180px 居中，消除两侧画框留白并保留阅读节奏。
 - 柔和表面：亮暗主题新增低对比度透明 `--line` / `--line-soft` / `--line-strong` 与 `--surface-hairline` / `--surface-shadow-soft` / `--surface-shadow` 令牌；首页平台条、视频章节、功能卡片、刷写 Swap 卡片、手册章节、实时监控、通知检查器、健康检查、设备状态与移动引导统一改为圆角表面、间距分层和轻阴影，减少硬边线和 1px 实线网格。
 - 回归测试：`test_device_status_browser.cjs` 断言遥测条位于顶栏下方、全宽且不与导航/右侧工具重叠；`test_pages_layout_browser.cjs` 断言主面板全宽、无左右边线、页面与主面板同色、宽屏内容利用更多横向空间及柔和表面令牌；`check_ble_monitor.py` 增加全宽与遥测带静态门禁；`sync_user_docs.py` 同步离线手机手册。
+- 细节续优化：刷写页 `progress` 改为自定义空轨道与金色/绿色填充，未下载时不再显示浏览器默认满格条；比对页 `compat-context`、`compat-permissions`、`compat-existing`、`compat-handoff` 与采集卡片改为圆角软表面，移除硬底边线；`test_pages_layout_browser.cjs` 与 `test_pages_capture_browser.cjs` 增加对应样式断言，离线手机手册同步。
 - 验证：96 项 Node 测试、20 个浏览器入口、17 项站点生成测试、BLE 监控静态门禁、离线手机手册同步、Badcase 0、配置一致性 302/0、Markdown 103 文档 0 错误、docs 门禁 80 PASS / 2 WARN / 0 FAIL 全部通过。真机 `BP_`（`generic-c3`，固件 `4.5.3`）只读遥测 E2E 两轮通过：每轮 32 条通知、8 个完整快照，空闲堆最低 130624 / 130724 B，CPU 峰值 3.52% / 3.44%，RSSI -29 / -30 dBm，uptime 推进、退订与重连通过；串口 `/dev/cu.usbmodem101` 在线，本轮未刷写以避免覆盖 NVS。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
 
 ## Pages 首页视频演示与网页端复核（2026-12-18）

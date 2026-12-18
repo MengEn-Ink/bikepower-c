@@ -103,6 +103,7 @@
 - 全宽处理：`tools/web/pages-experience.css` 将桌面 `.wrap` 改为 `width:100%;max-width:none;margin:0;border:0`，`html`、`body` 与主面板统一背景，`ide-dock` / `ide-status` 全宽贴边；`--site-width` 与 `--home-width` 提升至 1440px，首页视频区单独限制在 1180px 居中，平台条与功能区充分利用宽屏空间。
 - 柔和分隔：亮暗主题新增低对比度透明 `--line` / `--line-soft` / `--line-strong` 与 `--surface-hairline` / `--surface-shadow-soft` / `--surface-shadow`；顶栏、按钮、规格条、固件状态条、视频元信息条、视频章节、平台条、功能卡片、Swap 刷写页、手册章节、实时监控、通知检查器、健康检查、设备状态与移动引导统一使用圆角表面、间距层级和轻阴影，减少大面积 1px 实线网格。
 - 回归门禁：`tests/test_device_status_browser.cjs` 断言遥测带位于顶栏之后、全宽且不与导航和右侧工具重叠；`tests/test_pages_layout_browser.cjs` 断言主面板铺满视口、无左右边框、页面与主面板同色、宽屏内容宽度提升以及柔和表面令牌；`tests/check_ble_monitor.py` 增加全宽与遥测带静态检查；`scripts/tools/sync_user_docs.py` 重新生成离线手机手册。
+- 细节续优化：刷写页 `progress` 使用 `appearance:none` 自定义空轨道，未下载时不再显示浏览器默认深色满格条，下载/校验/就绪分别使用金色或绿色填充；比对页折叠项、采集卡片与差异概览统一为圆角软表面，移除剩余硬底边线；`test_pages_layout_browser.cjs` 与 `test_pages_capture_browser.cjs` 补样式断言，`check_ble_monitor.py` 增加静态门禁。
 - 真机验证：`python3 tests/ble_telemetry_e2e.py --name BP_ --seconds 8` 在 `generic-c3` / 固件 `4.5.3` 上完成两轮只读遥测连接，每轮 32 条通知、8 个完整快照；空闲堆最低 130624 / 130724 B，CPU 峰值 3.52% / 3.44%，RSSI -29 / -30 dBm，uptime 推进、退订与重连均通过。串口 `/dev/cu.usbmodem101` 在线；本轮未执行刷写，避免覆盖 NVS 配置。
 - 复核结果：96 项 Node 测试、20 个浏览器入口、17 项站点生成测试、BLE 监控静态门禁、离线手机手册同步、Badcase 0、配置一致性 302/0、Markdown 103 文档 0 错误与 docs 门禁 80 PASS / 2 WARN / 0 FAIL 全部通过；1440/1600px 亮暗首页、900px 连接态、390px 移动引导与设备状态页实拍无横向溢出。
 
