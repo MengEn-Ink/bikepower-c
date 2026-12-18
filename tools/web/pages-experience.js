@@ -356,7 +356,7 @@
         }
       };
       switchCleanup = cleanup;
-      timer = setTimeout(() => finish(false), 8000);
+      timer = setTimeout(() => finish(false), 20000);
       video.addEventListener("error", onError, { once: true });
       video.addEventListener("loadedmetadata", onMetadata, { once: true });
       video.addEventListener("loadeddata", onReady, { once: true });
@@ -432,7 +432,7 @@
           video.dataset.themeReady = "false";
           setOverlay(true);
           setStatus("视频加载失败，点击重试", "error");
-        }, 8000);
+        }, 20000);
       }
     };
     const clearHover = () => {
