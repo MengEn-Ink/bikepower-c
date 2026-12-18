@@ -95,6 +95,7 @@
 - 移动端与手册：移动只读引导页新增“视频演示”导航与同源视频区，页头补 GitHub 仓库入口；离线手机手册同步并改写相对路径；手册页头和第 3 章“按钮日常操作”增加视频入口，可返回首页演示。
 - 网页端复核：更新 title/description/OG/Twitter 并补视频封面分享图；本地预览服务支持 HTTP Range（206 / Content-Range / Accept-Ranges），视频可拖动；去除相关标题负字距，保持 9px 圆角、44px 触控目标、亮暗对比度与单主操作预算，900px 边界和短屏无横向溢出。
 - 资源：`tools/web/usage-demo.mp4` 为火山引擎豆包语音 Doubao TTS 3.0 · 云舟 3.0 配音净版（67.5 秒，H.264 + AAC，-16.2 LUFS，真峰值 -1.1 dBFS）；封面 `tools/web/usage-demo-poster.jpg` 86 KB。
+- 细节复核：首页内容统一 1080px 内容轴，视频/章节条/平台条/功能卡片左右对齐；移除固件假进度线并改为状态点；视频初始隐藏原生控制条，播放后显示；900–1100px 未连接首页恢复单行导航；移动导航芯片按宽度切 5 列/2 列，去除相关负字距，强化卡片与标签在亮暗主题下的边界层级。
 - 验证：96 项 Node 测试、20 个浏览器入口、17 项站点生成测试、BLE 监控静态门禁、离线手机手册同步与 Badcase 门禁全部 PASS；实际 Chrome 验证视频播放、章节跳转和手册入口。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
 
 ## Pages 主题与体验完善（2026-12-17）
