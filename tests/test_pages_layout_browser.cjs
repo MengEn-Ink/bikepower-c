@@ -43,7 +43,11 @@ async function routeSite(page) {
 
         assert.equal(await page.locator('#mode-home').isVisible(), true, '默认进入最简首页');
         assert.equal(await page.locator('h1:visible').count(), 1, '首页唯一 h1');
-        assert.equal(await page.locator('#mode-home .home-hero h1').textContent(), '固件刷写与功能介绍');
+        assert.equal(await page.locator('#mode-home .home-hero .hero-brand').textContent(), 'BikePower C');
+        assert.equal(await page.locator('#mode-home .home-hero .hero-subtitle').textContent(), '固件刷写与功能介绍');
+        assert.equal(await page.locator('#mode-home .hero-watermark').count(), 1, '首页主视觉保留品牌水印');
+        assert.equal(await page.locator('#mode-home .hero-spec span').count(), 3, '首页展示三项硬件规格');
+        assert.ok(['0px', 'normal'].includes(await page.locator('#mode-home .home-hero h1').evaluate(el => getComputedStyle(el).letterSpacing)), '首页主标题字距为 0');
         assert.equal(await page.locator('#mode-home .home-actions .btn.primary').count(), 1, '首页仅保留一个主操作');
         assert.equal(await page.locator('#mode-home .home-actions .btn.primary').textContent(), '打开固件刷写');
         assert.equal(await page.locator('#mode-home .home-actions a.btn').count(), 1, '首页提供次要的视频演示入口');
@@ -55,8 +59,13 @@ async function routeSite(page) {
         assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('controls'), null, '初始只显示播放覆盖层');
         assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('poster'), './usage-demo-poster.jpg');
         assert.equal(await page.locator('#mode-home .usage-video-el source').getAttribute('src'), './usage-demo.mp4');
+        assert.equal(await page.locator('#mode-home .video-meta-bar').isVisible(), true, '视频区顶部元信息条可见');
         assert.equal(await page.locator('#mode-home .video-chapters button').count(), 4, '视频提供四个章节入口');
         assert.equal(await page.locator('#mode-home .video-chapters button').first().getAttribute('data-video-time'), '8.75');
+        assert.equal(await page.locator('#mode-home .strip-platforms li').count(), 4, '平台条展示四个支持平台');
+        assert.equal(await page.locator('#mode-home .strip-capabilities .strip-chips span').count(), 6, '平台条展示协议与接口能力');
+        assert.equal(await page.locator('#mode-home .feature-grid article').count(), 4, '功能介绍保留四项能力');
+        assert.equal(await page.locator('#mode-home .feature-head svg').count(), 4, '功能卡片提供统一图标');
         const videoBox = await page.locator('#mode-home .home-video').boundingBox();
         const pageBox = await page.locator('#mode-home').boundingBox();
         assert.ok(videoBox && pageBox && Math.abs((videoBox.x + videoBox.width / 2) - (pageBox.x + pageBox.width / 2)) < 2, '首页视频区居中');

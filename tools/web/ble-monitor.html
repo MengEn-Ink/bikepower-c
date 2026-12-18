@@ -12,7 +12,7 @@ try{s=localStorage.getItem(k);}catch(e){}
 var t=(s==="light"||s==="dark")?s:((window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark");
 d.setAttribute("data-theme",t);d.setAttribute("data-theme-source",(s==="light"||s==="dark")?"user":"system");
 d.classList.toggle("dark",t==="dark");
-var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",t==="light"?"#fbfbfc":"#0b0b0b");})();
+var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",t==="light"?"#fbfaf7":"#0b0b0b");})();
 </script>
 <title>BikePower C · 使用演示、固件刷写与蓝牙工具台</title>
 <meta name="description" content="BikePower C 使用说明与网页工具台：67 秒视频演示上电、调功、配网与保存，支持固件刷写、蓝牙实时监控、设备比对、通知检查、健康检查与设备状态。">
@@ -44,9 +44,9 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --panel-3:#1e1c19;
   --line:#2e2c29;
   --line-soft:#1f1e1c;
-  --ink:#c9c6c1;
-  --strong:#f4f3f1;
-  --muted:#9a968f;
+  --ink:#d0cbc0;
+  --strong:#f6f1e7;
+  --muted:#a49e92;
   --faint:#8a8680;
   --accent:#f5c451;
   --accent-dark:#5c4716;
@@ -77,34 +77,38 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --on-accent:#0b0b0b;
   --on-danger:#0b0b0b;
   --bg-rgb:11,11,11;
-  --strong-rgb:244,243,241;
+  --strong-rgb:246,241,231;
   --scrim:rgba(4,4,4,.78);
   --shadow-k:1;
+  --handoff-bg:#141210;
+  --handoff-fg:#f6f1e7;
+  --handoff-muted:#a49e92;
+  --handoff-line:#2d2b28;
   color-scheme:dark;
 }
 /* ===== 亮色主题：AI Hero light 令牌（墨色承载信息，金色只做实底 CTA） =====
    --accent 在亮色下是“深琥珀”，只用于文字/线条；实心金按钮走 --accent-fill。 */
 :root[data-theme="light"]{
   color-scheme:light;
-  --page-bg:#f1f2f5;
-  --bg:#fbfbfc;
+  --page-bg:#e8e3d8;
+  --bg:#fbfaf7;
   --panel:#ffffff;
-  --panel-2:#f5f6f8;
-  --panel-3:#eceef2;
-  --line:#e0e2e7;
-  --line-soft:#ebedf0;
-  --ink:#383b41;
-  --strong:#14161a;
-  --muted:#5b5f67;
-  --faint:#666a72;
+  --panel-2:#f4f0e7;
+  --panel-3:#eae4d8;
+  --line:#d9d1c2;
+  --line-soft:#ebe5d9;
+  --ink:#3d3933;
+  --strong:#171512;
+  --muted:#625d54;
+  --faint:#746e64;
   --accent:#7a5400;
-  --accent-dark:#e6cf94;
+  --accent-dark:#e3c77e;
   --accent-soft:rgba(245,196,81,.22);
   --accent-wash:rgba(245,196,81,.12);
   --accent-fill-hover:#eab534;
-  --green:#14804a;
+  --green:#147a49;
   --green-soft:rgba(20,128,74,.1);
-  --red:#cc3437;
+  --red:#c63a3a;
   --red-soft:rgba(204,52,55,.09);
   --amber:#a8550a;
   --amber-soft:rgba(184,93,12,.1);
@@ -115,10 +119,14 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --sig-speed:#2160c4;
   --sig-ref:#6a4bd0;
   --on-danger:#ffffff;
-  --bg-rgb:251,251,252;
-  --strong-rgb:20,22,26;
+  --bg-rgb:251,250,247;
+  --strong-rgb:23,21,18;
   --scrim:rgba(20,22,26,.42);
   --shadow-k:.2;
+  --handoff-bg:#181511;
+  --handoff-fg:#faf6ec;
+  --handoff-muted:#c2b9a9;
+  --handoff-line:rgba(250,246,236,.18);
 }
 /* 切换瞬间的整页色彩过渡（只在切换时挂 0.32s，避免影响实时数值渲染） */
 html.theme-swap,html.theme-swap *,html.theme-swap *::before,html.theme-swap *::after{
@@ -1537,6 +1545,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
   </dialog>
 
   <section class="mg-hero" aria-labelledby="mg-project-title">
+    <span class="mg-eyebrow">OPEN SOURCE · BLE 5.0 · ESP32-C3</span>
     <h1 id="mg-project-title">让运动数据，<br>连上你的应用。</h1>
     <p>BikePower 是开源的蓝牙骑行与跑步工具：模拟运动数据、桥接真实功率计，也帮助排查骑行 App 与码表的适配差异。</p>
     <div class="platform-support" role="group" aria-labelledby="mg-platform-title">
@@ -1557,6 +1566,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
   <section class="mg-sec mg-video" id="mg-video" aria-labelledby="mg-video-title">
     <h2 class="mg-h" id="mg-video-title">使用演示</h2>
     <p class="mg-video-lead">67 秒看懂上电连接、按钮调功、长按配网与手机保存退出。</p>
+    <div class="video-meta-bar"><span>USE GUIDE / 67 SEC</span><span>中文字幕 · 模拟演示</span></div>
     <figure class="usage-video" data-video-demo>
       <div class="usage-video-frame">
         <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" width="1280" height="720" aria-label="BikePower C 使用说明演示，67 秒，内嵌中文字幕">
@@ -1723,9 +1733,10 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
   <section id="mode-home" class="hidden">
     <div class="home-page">
       <header class="home-hero">
-        <span class="eyebrow">ESP32-C3 · BLE 5.0 · USB-C</span>
-        <h1>固件刷写与功能介绍</h1>
-        <p class="lead">先看 67 秒使用演示，了解上电、调功、配网与保存；桌面端可刷写固件，连接蓝牙后解锁实时监控与设备工具。</p>
+        <svg class="hero-watermark" viewBox="0 0 64 64" aria-hidden="true"><path d="M37 4 22 28h11l-8 14 19-22H33z" fill="currentColor" opacity=".35"/><path d="M13 19a24 24 0 1 0 34 27M7 12a36 36 0 0 1 13-7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="35" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <div class="hero-spec" aria-label="硬件规格"><span>ESP32-C3</span><span>BLE 5.0</span><span>USB-C</span></div>
+        <h1><span class="hero-brand">BikePower <em>C</em></span><span class="hero-subtitle">固件刷写与功能介绍</span></h1>
+        <p class="lead">开源的蓝牙骑行与跑步工具。看 67 秒演示，或直接刷写固件、连接蓝牙工具。</p>
         <div class="home-actions">
           <button class="btn primary big" type="button" onclick="switchMode('flash')">打开固件刷写</button>
           <a class="btn ghost big" href="#home-video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>观看使用演示</a>
@@ -1738,10 +1749,11 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
       </header>
       <section class="home-video" id="home-video" aria-labelledby="home-video-title">
         <div class="home-section-head">
-          <span class="eyebrow">VIDEO GUIDE</span>
+          <span class="eyebrow">01 / VIDEO GUIDE</span>
           <h2 id="home-video-title">67 秒使用演示</h2>
           <p>上电连接、按钮调功、长按配网，最后在手机里保存并退出。</p>
         </div>
+        <div class="video-meta-bar"><span>USE GUIDE / 67 SEC</span><span>中文字幕 · 模拟演示</span></div>
         <figure class="usage-video" data-video-demo>
           <div class="usage-video-frame">
             <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" width="1280" height="720" aria-label="BikePower C 使用说明演示，67 秒，内嵌中文字幕">
@@ -1760,27 +1772,40 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         </div>
       </section>
       <div class="home-strip" aria-label="支持平台与能力">
-        <span class="strip-label">支持平台</span>
+        <div class="strip-head"><span class="strip-label">支持平台</span><span class="strip-kicker">COMPATIBLE APPS</span></div>
         <ul class="strip-platforms">
           <li><a href="https://www.zwift.com/" target="_blank" rel="noopener noreferrer" aria-label="Zwift 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/zwift.svg" width="26" height="25" alt="" decoding="async"></span><span>Zwift</span></a></li>
           <li><a href="https://www.mywhoosh.com/" target="_blank" rel="noopener noreferrer" aria-label="MyWhoosh 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/mywhoosh.png" width="240" height="100" alt="" decoding="async"></span><span>MyWhoosh</span></a></li>
           <li><a href="https://www.onelap.cn/index.html" target="_blank" rel="noopener noreferrer" aria-label="顽鹿 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/onelap.png" width="264" height="80" alt="" decoding="async"></span><span>顽鹿</span></a></li>
           <li><a href="https://www.weqidou.com/" target="_blank" rel="noopener noreferrer" aria-label="骑鬥 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/qidou.png" width="228" height="86" alt="" decoding="async"></span><span>骑鬥</span></a></li>
         </ul>
-        <span class="strip-chips"><span>BLE 5.0</span><span>CPS</span><span>HRS</span><span>CSC</span><span>FTMS</span><span>USB-C</span></span>
+        <div class="strip-capabilities"><span class="strip-cap-label">协议与接口</span><span class="strip-chips"><span>BLE 5.0</span><span>CPS</span><span>HRS</span><span>CSC</span><span>FTMS</span><span>USB-C</span></span></div>
         <p class="home-strip-note">通过蓝牙连接，具体功能以平台与设备模式为准。骑鬥同屏心率需独立心率带；非官方认证或合作。</p>
       </div>
       <section class="home-section home-features" aria-labelledby="home-features-title">
-        <div class="section-head">
-          <span class="eyebrow">FEATURES</span>
-          <h2 id="home-features-title">功能介绍</h2>
-          <p>一个设备，连接运动与调试。</p>
+        <div class="features-intro">
+          <span class="eyebrow">02 / CAPABILITIES</span>
+          <h2 id="home-features-title">一个设备，<br>连接运动与调试。</h2>
+          <p>可配置模拟数据、桥接真实功率计，或在手机和电脑上完成配置与适配排查。</p>
+          <div class="features-meta"><span>04 MODES</span><span>ESP32-C3</span><span>BLE 5.0</span></div>
         </div>
         <div class="feature-grid">
-          <article><h3>模拟骑行 / 跑步</h3><p>可配置的功率、踏频、心率与跑步数据，用于检查 App 连接、读数与数据处理。</p></article>
-          <article><h3>真实功率计桥接</h3><p>接收功率计数据，固定瓦数或比例校正后由开发板输出；断开或复位后自动恢复。</p></article>
-          <article><h3>蓝牙适配排查</h3><p>分别采集第三方设备与开发板，比较服务、能力位与通知差异，定位需要补齐的功能。</p></article>
-          <article><h3>手机配置</h3><p>长按进入配网热点，在手机浏览器修改骑行、跑步、用户资料与设备信息。</p></article>
+          <article>
+            <div class="feature-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-7 4 14L16 12h5"/></svg><span class="feature-num">01</span></div>
+            <h3>模拟骑行 / 跑步</h3><p>可配置的功率、踏频、心率与跑步数据，用于检查 App 连接、读数与数据处理。</p>
+          </article>
+          <article>
+            <div class="feature-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 7h4a4 4 0 0 1 0 8h-2M13 17h4"/></svg><span class="feature-num">02</span></div>
+            <h3>真实功率计桥接</h3><p>接收功率计数据，固定瓦数或比例校正后由开发板输出；断开或复位后自动恢复。</p>
+          </article>
+          <article>
+            <div class="feature-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span class="feature-num">03</span></div>
+            <h3>蓝牙适配排查</h3><p>分别采集第三方设备与开发板，比较服务、能力位与通知差异，定位需要补齐的功能。</p>
+          </article>
+          <article>
+            <div class="feature-head"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span class="feature-num">04</span></div>
+            <h3>手机配置</h3><p>长按进入配网热点，在手机浏览器修改骑行、跑步、用户资料与设备信息。</p>
+          </article>
         </div>
       </section>
     </div>
