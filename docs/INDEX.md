@@ -17,6 +17,7 @@
 
 | 文档 | 用途 |
 |---|---|
+| [Pages 首页视频演示与网页端复核](dev/75-pages-video-demo-and-audit.md) | 首页居中视频、移动端演示、手册入口、Range 预览与网页端复核 |
 | [Pages AI Hero 主题与体验完善](dev/74-pages-aihero-refinement.md) | 连接门与焦点、金色预算、左目录与画框、短屏、对比度、性能与发布核验 |
 | [Pages 售卖文案分享](dev/72-pages-listing-share.md) | 手机右上角、实体商品说明、复制/分享降级、闲鱼规则来源与验证边界 |
 | [自动工程改进实施](dev/70-automated-engineering-followups.md) | 测试可靠性、受限JSON、资源余量、NimBLE边界与隔离升级/取证验证 |
