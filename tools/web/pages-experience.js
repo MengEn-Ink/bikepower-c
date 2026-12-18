@@ -161,6 +161,9 @@
       frame.classList.toggle("is-playing", !visible);
     };
     const playVideo = () => {
+      if (video.ended) {
+        try { video.currentTime = 0; } catch (_) {}
+      }
       const request = video.play();
       if (request && request.catch) request.catch(() => {});
     };
@@ -176,7 +179,14 @@
       }
     };
     if (play) play.addEventListener("click", playVideo);
-    video.addEventListener("play", () => setOverlay(false));
+    frame.addEventListener("click", event => {
+      if (event.target.closest("button") || video.controls) return;
+      playVideo();
+    });
+    video.addEventListener("play", () => {
+      video.controls = true;
+      setOverlay(false);
+    });
     video.addEventListener("ended", () => setOverlay(true));
     video.addEventListener("pause", () => {
       if (video.ended || video.currentTime < 0.1) setOverlay(true);

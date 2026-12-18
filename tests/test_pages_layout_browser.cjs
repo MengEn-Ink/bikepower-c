@@ -52,6 +52,7 @@ async function routeSite(page) {
         assert.equal(await page.locator('#mode-home .home-video').isVisible(), true, '首页显示使用演示视频区');
         assert.equal(await page.locator('#mode-home .usage-video-el').count(), 1);
         assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('preload'), 'none', '视频首屏不预加载');
+        assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('controls'), null, '初始只显示播放覆盖层');
         assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('poster'), './usage-demo-poster.jpg');
         assert.equal(await page.locator('#mode-home .usage-video-el source').getAttribute('src'), './usage-demo.mp4');
         assert.equal(await page.locator('#mode-home .video-chapters button').count(), 4, '视频提供四个章节入口');
