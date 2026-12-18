@@ -77,7 +77,7 @@ const manifest = { name: 'BikePower', version: '4.2.1', new_install_prompt_erase
     }, { item });
     await page.setViewportSize({width:704,height:874});
     assert.equal(await page.locator('.mobile-guide').isVisible(), true, '窄屏进入移动首页');
-    assert.equal(await page.locator('#mg-copy-agent-prompt').isVisible(), true, '移动端提供复制 Agent 提示词按钮');
+    assert.equal(await page.locator('#mg-copy-agent-prompt').isVisible(), true, '移动端提供复制刷写提示词按钮');
     assert.equal(await page.locator('#mg-listing-share, #listing-dialog').count(), 0, '移动端文案生成模块已移除');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     await page.setViewportSize({width:1280,height:900});

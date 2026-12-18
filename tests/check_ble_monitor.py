@@ -72,7 +72,7 @@ def main():
     check(SITE_BUILDER.is_file(), "存在网页刷写站点生成器", failures)
     check(SITE_BUILDER_TEST.is_file(), "存在网页刷写站点离线回归", failures)
     check(PAGES_WORKFLOW.is_file(), "存在 GitHub Pages 部署工作流", failures)
-    check(AGENT_PROMPT.is_file(), "存在 Agent 提示词复制模块", failures)
+    check(AGENT_PROMPT.is_file(), "存在刷写提示词复制模块", failures)
     check(FLASH_SKILL.is_file(), "存在 bikepower-flash 技能文档", failures)
     check(FLASH_SKILL_SCRIPT.is_file(), "存在 bikepower-flash 自动刷写脚本", failures)
     if failures:
@@ -181,10 +181,10 @@ def main():
         ("bikepower-flash-helper", "安装进度弹窗提供中文小白说明"),
         ("--md-sys-color-surface", "安装进度弹窗使用 BikePower 暗色表面令牌"),
         ('webInstallerReady=!!window.BikePowerFlash', "根据安全会话和Web Serial判断准备能力，组件加载失败由阶段提示"),
-        ("./agent-prompt.js", "加载 Agent 提示词复制模块"),
-        ('id="copy-agent-prompt"', "刷写页提供复制 Agent 提示词按钮"),
-        ('id="mg-copy-agent-prompt"', "移动首页提供复制 Agent 提示词按钮"),
-        ("copyAgentPrompt()", "复制按钮调用 Agent 提示词"),
+        ("./agent-prompt.js", "加载刷写提示词复制模块"),
+        ('id="copy-agent-prompt"', "刷写页提供复制刷写提示词按钮"),
+        ('id="mg-copy-agent-prompt"', "移动首页提供复制刷写提示词按钮"),
+        ("copyAgentPrompt()", "复制按钮调用刷写提示词"),
         ("./firmware/latest.json", "自动读取部署生成的最新固件索引"),
         ('value="generic-c3"', "支持通用 ESP32-C3 固件"),
         ("renderSelectedFirmware", "板型切换会更新刷写 manifest"),
@@ -214,7 +214,7 @@ def main():
         ("--sig-hr", "心率使用独立数据信号色"),
         ('class="hero-value sig-power"', "实时功率读数用功率黄突出"),
         ("function pulseReadout", "真实通知数值变化时读数轻量脉冲"),
-        ('id="mobile-guide"', "移动端首页保留功能介绍与 Agent 提示词入口"),
+        ('id="mobile-guide"', "移动端首页保留功能介绍与刷写提示词入口"),
         ("@media(max-width:899px)", "900px 以下显示移动首页或 Agent 刷写工作区"),
         ("function mgCopyLink", "移动端可复制桌面端链接"),
         ("body.gate-lock .wrap>:not(#connect-gate) .btn.primary", "弹窗时背后主按钮降级，视口内只保留一个实心金按钮"),
@@ -375,6 +375,12 @@ def main():
           "页面不再出现文案生成入口或弹窗文案", failures)
     check("bikepower-flash" in agent_prompt and "skills/bikepower-flash/SKILL.md" in agent_prompt,
           "Agent 提示词只指向 bikepower-flash 技能文档", failures)
+    check("复制刷写提示词" in html and "复制 Agent 提示词" not in html,
+          "按钮文案统一为“复制刷写提示词”", failures)
+    check("WorkBuddy、Trae、Codex 系列" in html and "Claude Code" not in html,
+          "示例 Agent 按 WorkBuddy、Trae、Codex 系列排序", failures)
+    check("复制刷写提示词" in agent_prompt,
+          "复制按钮 1.8 秒后恢复为“复制刷写提示词”", failures)
     check("esptool" not in agent_prompt and "SHA256" not in agent_prompt and "0x0" not in agent_prompt,
           "Agent 提示词不内嵌刷写命令细节（由 Skill 承担）", failures)
     check("name: \"bikepower-flash\"" in flash_skill and "esptool" in flash_skill and "verify_flash" in flash_skill

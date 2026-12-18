@@ -1534,8 +1534,8 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     <h1 id="mg-project-title">让运动数据，<br>连上你的应用。</h1>
     <p>BikePower 是开源的蓝牙骑行与跑步工具：可模拟运动数据、桥接真实功率计，也能帮助排查骑行 App 与码表的蓝牙适配差异。</p>
     <div class="mg-agent-cta">
-      <button class="btn primary big" type="button" id="mg-copy-agent-prompt" onclick="copyAgentPrompt()">复制 Agent 提示词</button>
-      <span class="mg-agent-cap" id="mg-agent-copied" role="status" aria-live="polite">粘贴到 Agent 中，按 bikepower-flash 技能自动扫描串口并完成刷写。</span>
+      <button class="btn primary big" type="button" id="mg-copy-agent-prompt" onclick="copyAgentPrompt()">复制刷写提示词</button>
+      <span class="mg-agent-cap" id="mg-agent-copied" role="status" aria-live="polite">粘贴到 WorkBuddy、Trae、Codex 系列等 Agent，按 bikepower-flash 技能自动完成刷写。</span>
     </div>
     <div class="platform-support" role="group" aria-labelledby="mg-platform-title">
       <h2 id="mg-platform-title">支持骑行平台</h2>
@@ -1599,7 +1599,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     </ol>
   </section>
   <section class="mg-desk" aria-labelledby="mg-desk-title">
-    <div class="mg-desk-head"><div><h2 id="mg-desk-title">电脑端工具</h2><p>实时监控与设备比对请在电脑 Chrome / Edge 上使用；固件刷写可复制上方 Agent 提示词，由 Agent 按 bikepower-flash 技能完成。</p></div></div>
+    <div class="mg-desk-head"><div><h2 id="mg-desk-title">电脑端工具</h2><p>实时监控与设备比对请在电脑 Chrome / Edge 上使用；固件刷写可复制上方刷写提示词，交给 WorkBuddy、Trae、Codex 系列等 Agent 按 bikepower-flash 技能完成。</p></div></div>
     <code class="mg-url" id="mg-url">https://mengen-ink.github.io/bikepower-c/</code>
     <div class="mg-actions">
       <button class="btn primary big" id="mg-copy" type="button" onclick="mgCopyLink()">复制桌面端链接</button>
@@ -1617,7 +1617,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     </dl>
   </section>
 
-  <footer class="mg-foot"><a href="https://github.com/MengEn-Ink/bikepower-c" rel="noopener">项目主页</a><span>复制 Agent 提示词，由 Agent 按 bikepower-flash 技能自动完成刷写</span><span data-page-release>本地预览 · 未发布</span></footer>
+  <footer class="mg-foot"><a href="https://github.com/MengEn-Ink/bikepower-c" rel="noopener">项目主页</a><span>复制刷写提示词，由 WorkBuddy、Trae、Codex 系列等 Agent 按 bikepower-flash 技能自动完成刷写</span><span data-page-release>本地预览 · 未发布</span></footer>
 </div>
 <div class="wrap">
   <header class="masthead">
@@ -1810,8 +1810,8 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <h1>固件刷写</h1>
         <p class="page-lead">选择版本，下载并校验固件，再用 USB 数据线完成刷写。</p>
         <div class="agent-prompt" id="agent-prompt">
-          <div class="agent-prompt-copy"><b>让 Agent 帮你刷写</b><span>复制提示词，粘贴到 Codex / Claude Code 等 Agent，按 bikepower-flash 技能自动完成串口扫描、校验与刷写。</span></div>
-          <button class="btn" type="button" id="copy-agent-prompt" onclick="copyAgentPrompt()">复制 Agent 提示词</button>
+          <div class="agent-prompt-copy"><b>让 Agent 帮你刷写</b><span>复制提示词，粘贴到 WorkBuddy、Trae、Codex 系列等 Agent，按 bikepower-flash 技能自动完成串口扫描、校验与刷写。</span></div>
+          <button class="btn" type="button" id="copy-agent-prompt" onclick="copyAgentPrompt()">复制刷写提示词</button>
         </div>
         <p class="agent-prompt-status" id="agent-prompt-status" role="status" aria-live="polite"></p>
       </header>

@@ -1,4 +1,4 @@
-/* 复制 Agent 提示词按钮回归；不访问真实串口或硬件。 */
+/* 复制刷写提示词按钮回归；不访问真实串口或硬件。 */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -37,12 +37,16 @@ async function routeSite(page) {
       });
       await page.goto('https://prompt.test/');
       if (width < 900) {
+        assert.equal((await page.locator('#mg-copy-agent-prompt').textContent()).trim(), '复制刷写提示词');
+        assert.match(await page.locator('#mg-agent-copied').textContent(), /WorkBuddy、Trae、Codex 系列/);
         await page.locator('#mg-copy-agent-prompt').click();
         await page.waitForFunction(() => window.__copied.length > 0);
         assert.match(await page.locator('#mg-agent-copied').textContent(), /提示词已复制/);
       } else {
         await page.locator('.nav-link[data-mode="flash"]').click();
         await page.waitForFunction(() => document.getElementById('firmware-status').textContent.includes('可刷写'));
+        assert.equal((await page.locator('#copy-agent-prompt').textContent()).trim(), '复制刷写提示词');
+        assert.match(await page.locator('.agent-prompt-copy span').textContent(), /WorkBuddy、Trae、Codex 系列/);
         await page.locator('#copy-agent-prompt').click();
         await page.waitForFunction(() => window.__copied.length > 0);
         assert.match(await page.locator('#agent-prompt-status').textContent(), /提示词已复制/);
@@ -75,7 +79,7 @@ async function routeSite(page) {
       assert.match(nonDefault, /skills\/bikepower-flash\/SKILL\.md/);
       assert.equal(await page.locator('#agent-panel, #mg-agent, #mg-listing-share, #listing-dialog').count(), 0);
       assert.deepEqual(errors, []);
-      console.log(`PASS Agent prompt ${width}px: one copy button, skill-only prompt with non-default version/board hint`);
+      console.log(`PASS flash prompt ${width}px: 复制刷写提示词 button, WorkBuddy/Trae/Codex wording, skill-only prompt`);
       await page.close();
     }
   } finally { await browser.close(); }

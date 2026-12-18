@@ -38,7 +38,7 @@ fs.mkdirSync(screenshots, { recursive: true });
           assert.equal(await page.locator('.mobile-guide').isVisible(), true);
           assert.equal(await page.locator('.mg-hero h1').isVisible(), true);
           assert.equal(await page.locator('.mobile-guide [data-operation-demos], .mobile-guide [data-button-demo]').count(), 0, '移动端不再包含按钮演示');
-          assert.equal(await page.locator('#mg-copy-agent-prompt').isVisible(), true, '移动端提供复制 Agent 提示词按钮');
+          assert.equal(await page.locator('#mg-copy-agent-prompt').isVisible(), true, '移动端提供复制刷写提示词按钮');
           assert.equal(await page.locator('#mg-agent').count(), 0, '不再展示复杂 Agent 工作区');
           assert.equal(await page.locator('#mg-listing-share, #listing-dialog').count(), 0, '移动端文案生成模块已移除');
           assert.equal(await page.locator('.mobile-guide #cap-btn, .mobile-guide .link-capsule').count(), 0, '移动端不提供蓝牙连接操作');

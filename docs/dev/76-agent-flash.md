@@ -26,7 +26,7 @@
 ### 页面提示词
 
 - `tools/web/agent-prompt.js` 只生成一句：`请使用 bikepower-flash 技能刷写 BikePower C 固件。技能文档：<公开 SKILL.md 地址>`；仅在非最新版本或非通用板型时追加 `（版本 vX，板型 Y）`。提示词不再包含固件 URL、SHA256、esptool 命令或页面 `#/flash` 地址。
-- 桌面刷写页与移动首页仍各保留一个“复制 Agent 提示词”按钮；页面说明改为按 `bikepower-flash` 技能自动完成串口扫描、校验与刷写。
+- 桌面刷写页与移动首页各保留一个“复制刷写提示词”按钮；按钮文案点明用途，说明文案统一引导粘贴到 WorkBuddy、Trae、Codex 系列等 Agent，按 `bikepower-flash` 技能自动完成串口扫描、校验与刷写。
 - 离线手机手册由 `scripts/tools/sync_user_docs.py` 注入同一 `agent-prompt.js`，`file://` 下使用公开 Pages 地址。
 
 ### 站点发布
@@ -37,7 +37,7 @@
 ## 验证
 
 - `python3 tests/test_bikepower_flash_skill.py`：22 项离线回归，覆盖自动选口、多串口、握手模式回退、460800→115200 降速、串口占用/无串口/错芯片、SHA256 失败阻断、写入失败重试一次、校验失败不重写、回滚确认、本地固件、`--dry-run`、`--list-ports` 与 `--json` 输出。
-- `node tests/test_agent_prompt_browser.cjs`：桌面与移动端复制内容只包含 Skill 名称与公开文档 URL，非默认版本/板型追加提示；不再包含 esptool、SHA256、0x0、固件地址或 `#/flash`。
+- `node tests/test_agent_prompt_browser.cjs`：桌面与移动端按钮文案为“复制刷写提示词”，复制内容只包含 Skill 名称与公开文档 URL，非默认版本/板型追加提示；不再包含 esptool、SHA256、0x0、固件地址或 `#/flash`。
 - `python3 tests/test_prepare_web_flash_site.py`：站点生成包含 `skills/bikepower-flash/SKILL.md` 与 `scripts/flash.py`，缺失 Skill 时失败。
 - `python3 tests/check_ble_monitor.py`：静态门禁覆盖 Skill 文档、脚本与站点打包。
 - 其他门禁：`python3 -m py_compile .trae/skills/bikepower-flash/scripts/flash.py`、`python3 scripts/tools/sync_user_docs.py --check`、`python3 scripts/tools/badcase_gate.py`、`npm test --prefix tests/web-flash`、`npm run browser --prefix tests/web-flash`。

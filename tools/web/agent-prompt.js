@@ -36,7 +36,7 @@
       }
       statusEls.forEach(el => { el.textContent = '提示词已复制，粘贴到 Agent 即可。'; });
       const button = global.document?.getElementById?.('mg-copy-agent-prompt');
-      if (button) { button.textContent = '已复制'; setTimeout(() => { button.textContent = '复制 Agent 提示词'; }, 1800); }
+      if (button) { button.textContent = '已复制'; setTimeout(() => { button.textContent = '复制刷写提示词'; }, 1800); }
     } catch (_) {
       statusEls.forEach(el => { el.textContent = '无法自动复制，请刷新页面后重试。'; });
     }
