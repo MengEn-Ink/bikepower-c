@@ -2041,13 +2041,14 @@ body.ble-locked .nav-ble{display:none!important}
 .usage-video-frame{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--video-poster) center/cover no-repeat var(--video-surface);cursor:pointer;border:0;border-radius:0 0 16px 16px;box-shadow:var(--surface-shadow)}
 .usage-video-frame.is-playing{cursor:default}
 .usage-video-frame.is-buffering{cursor:progress}
+.usage-video-frame.is-switching{cursor:progress}
 .usage-video-el{display:block;width:100%;height:100%;object-fit:cover;background:transparent;opacity:1;transition:opacity .18s ease}
 .usage-video-el[data-theme-ready="false"]{opacity:0}
 .usage-video-el:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .usage-video-play{position:absolute;left:50%;top:50%;z-index:2;width:70px;height:70px;padding:0;border:2px solid rgba(245,196,81,.82);border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;cursor:pointer;transform:translate(-50%,-50%);box-shadow:0 0 0 9px rgba(245,196,81,.16);transition:background .15s,transform .15s,box-shadow .15s,opacity .16s,visibility .16s}
 .usage-video-play:hover{background:var(--accent-fill-hover);transform:translate(-50%,-50%) scale(1.06);box-shadow:0 0 0 11px rgba(245,196,81,.2)}
 .usage-video-play:focus-visible{outline:2px solid var(--strong);outline-offset:4px}
-.usage-video-play[hidden],.usage-video-frame.is-playing .usage-video-play{display:none}
+.usage-video-play[hidden],.usage-video-frame.is-playing .usage-video-play,.usage-video-frame.is-switching .usage-video-play{display:none}
 .usage-video-play svg{width:24px;height:24px;margin-left:3px}
 .usage-video-frame.is-buffering .usage-video-play{opacity:0;visibility:hidden;pointer-events:none}
 .usage-video-status{position:absolute;left:50%;top:14px;z-index:3;display:inline-flex;align-items:center;gap:8px;max-width:calc(100% - 28px);padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--strong);font:600 12px/1.35 var(--sans);letter-spacing:0;box-shadow:var(--surface-hairline),var(--surface-shadow-soft);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-6px);transition:opacity .16s ease,transform .16s ease,visibility .16s ease}
@@ -2485,8 +2486,8 @@ body.ble-locked .nav-ble{display:none!important}
     </figure>
     <div class="video-chapters" aria-label="视频章节">
       <button type="button" data-video-time="8.75" aria-label="跳到上电连接 00:09"><b>01</b><span>上电连接</span><small>00:09</small></button>
-      <button type="button" data-video-time="19.2" aria-label="跳到按钮调功 00:19"><b>02</b><span>按钮调功</span><small>00:19</small></button>
-      <button type="button" data-video-time="30.5" aria-label="跳到长按配网 00:31"><b>03</b><span>长按配网</span><small>00:31</small></button>
+      <button type="button" data-video-time="19.2" aria-label="跳到按钮调整功率 00:19"><b>02</b><span>按钮调整功率</span><small>00:19</small></button>
+      <button type="button" data-video-time="30.5" aria-label="跳到长按开启热点 00:31"><b>03</b><span>长按开启热点</span><small>00:31</small></button>
       <button type="button" data-video-time="41.8" aria-label="跳到手机保存 00:42"><b>04</b><span>手机保存</span><small>00:42</small></button>
     </div>
   </section>
@@ -2509,8 +2510,8 @@ body.ble-locked .nav-ble{display:none!important}
     <h2 class="mg-h" id="mg-howto-title">操作说明</h2>
     <ol class="mg-steps">
       <li><b>上电与连接</b><p>通电后等待 LED 慢闪，在骑行 App 里搜索 <code>BP_xxxx</code> 并连接。</p></li>
-      <li><b>按钮调功</b><p>短按减少一个步进（默认 20 W）；按住 0.5 秒后继续按住可逐步增加。</p></li>
-      <li><b>进入 WiFi 配网</b><p>长按超过 2 秒后松开，看到快闪后在 3 秒内再按一次；手机连接 <code>BPW_XXXX</code>（密码 <code>12345678</code>），打开 <code>192.168.4.1</code>。</p></li>
+      <li><b>按钮调整功率</b><p>短按 BOOT 按钮减少一档（默认 20 W）；按住 0.5 秒后继续按住可逐步增加。</p></li>
+      <li><b>长按开启热点</b><p>长按 BOOT 按钮超过 2 秒后松开，看到快闪后在 3 秒内再按一次；手机连接 <code>BPW_XXXX</code>（密码 <code>12345678</code>），配置页会自动弹出，没有弹出时再输入 <code>192.168.4.1</code>。</p></li>
       <li><b>保存并退出</b><p>修改参数后点击「保存并应用」，确认成功后再关闭 WiFi。</p></li>
     </ol>
   </section>
@@ -2847,7 +2848,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       const y = 84 + i * 18;
       return `<path d="M76 ${y}h10a5 5 0 0 1 0 10H76M224 ${y}h-10a5 5 0 0 0 0 10h10" fill="#d8bb77"/><circle cx="81" cy="${y + 5}" r="2.7" fill="#15130f"/><circle cx="219" cy="${y + 5}" r="2.7" fill="#15130f"/>`;
     }).join("");
-    return `<svg class="luatos-board" viewBox="0 0 320 440" role="img" aria-label="设备正面示意：左侧复位键，右侧操作键，底部供电，右下指示灯">
+    return `<svg class="luatos-board" viewBox="0 0 320 440" role="img" aria-label="设备正面示意：左侧 RST 重启按钮，右侧 BOOT 按钮，底部 USB-C 供电，右下指示灯">
       <rect x="76" y="25" width="148" height="359" rx="5" fill="#26231f" stroke="#15130f" stroke-width="2"/>
       <path d="M98 80V35h18v16h17V35h17v16h17V35h25v44" fill="none" stroke="#9d978c" stroke-width="5"/>
       <path d="M105 163v45l28 20v64m64-129v45l-22 20v65m-56-180H96v133m89-133h18v133" fill="none" stroke="#6f6a61" stroke-width="1.5"/>
@@ -2872,14 +2873,14 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       <circle cx="198" cy="361" r="38" fill="#f5c451" fill-opacity=".18" pointer-events="none"/>
       <rect class="board-led-core" x="195" y="357" width="6" height="9" rx="2" fill="#fff8ed"/>
       <g class="board-callouts" fill="none" stroke="currentColor" stroke-width="1"><path d="M190 296h51v-26h15M109 296H44m154 66h40v28h17"/></g>
-      <g class="board-labels" fill="currentColor" font-size="14"><text x="240" y="259">操作键</text><text x="9" y="287">复位</text><text x="242" y="410">指示灯</text><text x="150" y="432" text-anchor="middle" font-size="12">底部接电</text></g>
+      <g class="board-labels" fill="currentColor" font-size="14"><text x="240" y="259" font-size="12">BOOT 按钮</text><text x="9" y="287" font-size="12">RST 重启</text><text x="242" y="410">指示灯</text><text x="150" y="432" text-anchor="middle" font-size="12">USB-C 供电</text></g>
     </svg>`;
   }
   function buttonMarkup(withPhone = false) {
     return `<div class="button-demo" data-button-demo data-state="ble" data-pressed="true" data-playing="false">
       <div class="demo-scenes" role="group" aria-label="选择按钮操作演示">
         <button type="button" data-demo-scene="short" aria-pressed="false">短按减功率</button>
-        <button type="button" data-demo-scene="adjust" aria-pressed="false">按住持续调功</button>
+        <button type="button" data-demo-scene="adjust" aria-pressed="false">按住持续增加功率</button>
         <button type="button" data-demo-scene="wifi" aria-pressed="true">开启 WiFi 配网</button>
         <button type="button" data-demo-scene="cancel" aria-pressed="false">不确认，自动取消</button>
       </div>
@@ -2897,7 +2898,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       <span class="demo-caption" data-demo-caption role="status" aria-live="polite"></span>
       <div class="wifi-connect-guide" data-demo-wifi-guide>
         <h3>开启热点，进入手机版配置页</h3>
-        <p>长按操作键满 2 秒后松开，再在 3 秒内按一次，才会开启设备 WiFi 热点；不是连接家庭 WiFi。</p>
+        <p>长按 BOOT 按钮满 2 秒后松开，再在 3 秒内按一次，才会开启设备 WiFi 热点；不是连接家庭 WiFi。</p>
         <ol>
           <li><b>手机连接设备热点</b><span>在手机 WiFi 设置中选择 <code>BPW_XXXX</code>，密码 <code>12345678</code>。“无互联网”是正常提示，请保持连接。</span></li>
           <li><b>打开手机版配置页</b><span>等待自动弹出的配置页；未弹出时，在手机浏览器输入 <code>http://192.168.4.1</code>。当前 Pages 网站不是设备配置页。</span></li>
@@ -2918,7 +2919,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
           <div class="practice-row"><button type="button" class="btn primary practice-key" data-practice-key>按住练习</button><output data-practice-output>200 W · 蓝牙工作</output><button type="button" class="btn ghost" data-practice-reset>重新练习</button></div>
           <p data-practice-note role="status" aria-live="polite">初始目标 200 W。短按减 20 W，0.5 秒起持续增加。</p>
         </div></details>
-        <p class="operation-caution"><b>注意</b>先松开再确认；别按左侧复位键。灯色以你的设置为准。</p>
+        <p class="operation-caution"><b>注意</b>先松开再确认；别按左侧的 RST 重启按钮。灯色以你的设置为准。</p>
       </section>
       <section data-operation-panel="save" class="hidden">
         <h3>保存后，数值才生效。</h3>
@@ -2987,7 +2988,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       ["重新搜索，就能看到新名称。", 1, ["我的训练伙伴 · 已保存", "我的训练伙伴"], "保存成功", "success"]
     ], note: "修改名称或运动类型后，可能需要删除旧配对再搜索。" },
     step: { title: "调整按钮步进", labels: ["每次调节", "短按后的目标"], frames: [
-      ["打开设备设置，找到调功步进。", 0, ["20 W", "200 W"], "编辑", "ready"],
+      ["打开设备设置，找到按钮步进。", 0, ["20 W", "200 W"], "编辑", "ready"],
       ["改为 10 W，保存。", 0, ["10 W · 已保存", "200 W"], "短按一次", "working"],
       ["短按后，目标从 200 降到 190 W。", 1, ["10 W", "190 W"], "已减少 10 W", "success"]
     ], note: "可设 5–50 W；此演示使用固定骑行模式。" },
@@ -3097,9 +3098,9 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
     }
     const instructions = {
       hold: "正在按住。满 2 秒后松开，随后进入确认窗口。",
-      confirm: "已松开，临时调功回滚。请在 3 秒内再按一次。",
+      confirm: "已松开，临时调整的功率恢复原值。请在 3 秒内再按一次 BOOT 按钮。",
       wifi: "二次确认成功，WiFi 热点已开启。手机连接 BPW_XXXX（密码 12345678），再打开 http://192.168.4.1 配置参数。",
-      ble: "蓝牙工作。可以短按调功，或按住至少 2 秒练习配网。"
+      ble: "蓝牙工作中。短按 BOOT 按钮调整功率，或按住 2 秒练习开启热点。"
     };
     let lastExerciseMode = "";
     function paintPractice(now) {
@@ -3346,9 +3347,9 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
 (function () {
   "use strict";
   const scenes = {
-    short: { title: "短按减功率", duration: 1200, steps: [0, 300, 1000] },
-    adjust: { title: "按住持续调功", duration: 2000, steps: [0, 500, 900, 1300, 1700] },
-    wifi: { title: "长按 + 二次确认 · 开启 WiFi 配网", duration: 4300, steps: [0, 500, 2100, 2300, 3300, 4000] },
+    short: { title: "短按 BOOT 按钮减功率", duration: 1200, steps: [0, 300, 1000] },
+    adjust: { title: "按住 BOOT 按钮持续增加功率", duration: 2000, steps: [0, 500, 900, 1300, 1700] },
+    wifi: { title: "长按 BOOT 按钮 + 二次确认 · 开启 WiFi 热点", duration: 4300, steps: [0, 500, 2100, 2300, 3300, 4000] },
     cancel: { title: "不确认，自动取消", duration: 6000, steps: [0, 2100, 2300, 3800, 5400] }
   };
   function buttonFrame(scene, elapsed) {
@@ -3357,13 +3358,13 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
     const t = Math.max(0, Math.min(Number(elapsed) || 0, config.duration));
     const release = scene === "short" ? 300 : scene === "adjust" ? 1500 : 2300;
     const pressed = t < release || scene === "wifi" && t >= 3300 && t < 3500;
-    let power = 200, state = "ble", text = scene === "wifi" ? "长按 + 二次确认用于开启设备 WiFi 热点，再用手机进入配置页。先按住操作键满 2 秒。" : "按下设备操作键，开始计时。";
+    let power = 200, state = "ble", text = scene === "wifi" ? "长按 BOOT 按钮满 2 秒再松开，3 秒内再按一次，才会开启设备 WiFi 热点。" : "按下 BOOT 按钮，开始计时。";
     if (scene === "short") {
       if (t >= release) { power = 180; text = "轻按松开，目标减少 20 W。"; }
     } else {
       const hold = Math.min(t, release, 1999);
       if (hold >= 500) power += (Math.floor((hold - 500) / 200) + 1) * 20;
-      if (t >= 500) text = scene === "wifi" ? "继续按住；满 2 秒后松开，随后二次确认开启 WiFi 配网。期间临时调功会回滚。" : "继续按住，目标逐步增加。";
+      if (t >= 500) text = scene === "wifi" ? "继续按住；满 2 秒后松开，随后二次确认开启 WiFi 热点。期间临时调整的功率会恢复原值。" : "继续按住，目标逐步增加。";
       if (scene === "adjust" && t >= release) text = "不到 2 秒松开，保留调节结果。";
       if (scene !== "adjust" && t >= 2000) text = "满 2 秒了，现在松开。";
       if (scene !== "adjust" && t >= release) {
@@ -3373,7 +3374,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       }
       if (scene === "wifi" && t >= 3300) {
         state = "wifi";
-        text = "WiFi 热点已开启。手机连接 BPW_XXXX，密码 12345678；保持无互联网连接，自动弹出或手动打开 http://192.168.4.1 进入配置页。";
+        text = "WiFi 热点已开启。手机连接 BPW_XXXX，密码 12345678；保持无互联网连接，配置页会自动弹出；没有弹出时再手动输入 http://192.168.4.1。";
       }
       if (scene === "cancel" && t >= 5300) {
         state = "ble";
@@ -3503,6 +3504,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
     let switchToken = 0;
     let savedPlayback = null;
     let pendingPlay = false;
+    let playBlocked = false;
     let playAttempt = 0;
     let seekCleanup = null;
     let hoverTimer = 0;
@@ -3525,12 +3527,22 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       frame.classList.toggle("is-buffering", busy);
       frame.setAttribute("aria-busy", String(busy));
     };
-    const setOverlay = visible => {
+    // 覆盖层只由真实播放状态推导：换源、等待起播或正在播放时一律隐藏，
+    // 避免异常的事件顺序把黄色播放按钮留在画面上遮挡视频。
+    const overlayVisible = () => {
+      if (switchingTheme || pendingPlay) return false;
+      if (loadFailed || playBlocked) return true;
+      if (!video.paused && !video.ended) return false;
+      return video.ended || video.currentTime < 0.1;
+    };
+    const syncOverlay = () => {
+      const visible = overlayVisible();
       if (play) {
         play.hidden = !visible;
         play.setAttribute("aria-hidden", String(!visible));
       }
       frame.classList.toggle("is-playing", !visible);
+      frame.classList.toggle("is-switching", switchingTheme);
     };
     // 首屏保持 preload=none，只在悬停、触摸、聚焦或播放意图出现后预热。
     const warm = (mode = "auto") => {
@@ -3567,22 +3579,27 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
     };
     const handlePlayError = (error, token) => {
       if (token !== playAttempt) return;
-      if (error && error.name === "AbortError") {
-        if (!switchingTheme) pendingPlay = false;
-        return;
-      }
       pendingPlay = false;
-      setOverlay(true);
-      if (error && error.name === "NotAllowedError") {
-        setStatus("");
+      if (error && error.name === "AbortError") {
+        syncOverlay();
         return;
       }
+      if (error && error.name === "NotAllowedError") {
+        playBlocked = true;
+        setStatus("");
+        syncOverlay();
+        return;
+      }
+      loadFailed = true;
       video.dataset.themeReady = "false";
       setStatus("视频加载失败，点击重试", "error");
+      syncOverlay();
     };
     const requestPlay = () => {
       if (switchingTheme) return;
       pendingPlay = true;
+      playBlocked = false;
+      syncOverlay();
       const token = ++playAttempt;
       if (video.readyState < 3) setStatus("正在加载视频…");
       let request;
@@ -3598,6 +3615,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
         if (!video.paused) {
           pendingPlay = false;
           setStatus("");
+          syncOverlay();
         }
       }).catch(error => handlePlayError(error, token));
     };
@@ -3624,6 +3642,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
         switchingTheme = false;
         savedPlayback = null;
         loadFailed = false;
+        playBlocked = false;
         video.src = nextSrc;
         if (warmIntent) {
           video.preload = "auto";
@@ -3631,6 +3650,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
         }
         video.poster = nextPoster;
         video.dataset.themeReady = "true";
+        syncOverlay();
         return;
       }
       const state = capturePlayback();
@@ -3648,6 +3668,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       video.preload = "auto";
       video.load();
       setStatus("正在切换主题…");
+      syncOverlay();
       let settled = false;
       let timer = 0;
       const cleanup = () => {
@@ -3670,9 +3691,10 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
         video.controls = restore.controls || restore.playing;
         if (!ok) {
           pendingPlay = false;
+          loadFailed = true;
           video.dataset.themeReady = "false";
-          setOverlay(true);
           setStatus("视频加载失败，点击重试", "error");
+          syncOverlay();
           return;
         }
         video.dataset.themeReady = "true";
@@ -3682,7 +3704,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
         } else {
           pendingPlay = false;
           setStatus("");
-          setOverlay(restore.time < 0.1);
+          syncOverlay();
         }
       };
       const onError = () => finish(false);
@@ -3731,7 +3753,9 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       }
       warm("auto");
       pendingPlay = true;
+      playBlocked = false;
       setStatus("正在定位章节…");
+      syncOverlay();
       let finished = false;
       let timer = 0;
       const cleanup = () => {
@@ -3774,8 +3798,8 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
           pendingPlay = false;
           loadFailed = true;
           video.dataset.themeReady = "false";
-          setOverlay(true);
           setStatus("视频加载失败，点击重试", "error");
+          syncOverlay();
         }, 20000);
       }
     };
@@ -3798,17 +3822,18 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
     frame.addEventListener("touchstart", () => warm("auto"), { passive: true });
     frame.addEventListener("focusin", () => warm("auto"));
     frame.addEventListener("click", event => {
-      if (event.target.closest("button") || video.controls || frame.classList.contains("is-buffering")) return;
+      if (event.target.closest("button") || video.controls || frame.classList.contains("is-buffering") || frame.classList.contains("is-switching")) return;
       playVideo();
     });
     video.addEventListener("play", () => {
       video.dataset.themeReady = "true";
       video.controls = true;
-      setOverlay(false);
+      syncOverlay();
     });
     video.addEventListener("playing", () => {
       pendingPlay = false;
       setStatus("");
+      syncOverlay();
     });
     video.addEventListener("waiting", () => {
       if (!video.paused && !switchingTheme) setStatus("正在缓冲…");
@@ -3825,23 +3850,21 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
       loadFailed = true;
       pendingPlay = false;
       video.dataset.themeReady = "false";
-      setOverlay(true);
       setStatus("视频加载失败，点击重试", "error");
+      syncOverlay();
     });
     video.addEventListener("ended", () => {
       pendingPlay = false;
       setStatus("");
-      setOverlay(true);
+      syncOverlay();
     });
     video.addEventListener("pause", () => {
-      if (switchingTheme) return;
       pendingPlay = false;
       if (statusText === "正在缓冲…") setStatus("");
-      if (video.ended || video.currentTime < 0.1) setOverlay(true);
+      syncOverlay();
     });
     video.addEventListener("seeked", () => {
-      if (switchingTheme) return;
-      if (video.currentTime < 0.1) setOverlay(true);
+      syncOverlay();
     });
     chapters.forEach(button => {
       button.addEventListener("click", () => {
@@ -3864,7 +3887,7 @@ window.BikePowerPhoneSource="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\
     });
     syncTheme(false);
     new MutationObserver(() => syncTheme(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    setOverlay(true);
+    syncOverlay();
   }
   function initNavigation() {
     const groups = [...document.querySelectorAll("[data-nav-cluster]")];

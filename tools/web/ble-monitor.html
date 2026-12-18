@@ -15,7 +15,7 @@ d.classList.toggle("dark",t==="dark");
 var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",t==="light"?"#fbfaf7":"#0b0b0b");})();
 </script>
 <title>BikePower C · 使用演示、固件刷写与蓝牙工具台</title>
-<meta name="description" content="BikePower C 使用说明与网页工具台：视频演示上电、调功、配网与保存，支持固件刷写、蓝牙实时监控、设备比对、通知检查器、健康检查与设备状态。">
+<meta name="description" content="BikePower C 使用说明与网页工具台：视频演示通电连接、调整功率、开启热点与保存，支持固件刷写、蓝牙实时监控、设备比对、通知检查器、健康检查与设备状态。">
 <link rel="canonical" href="https://mengen-ink.github.io/bikepower-c/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BikePower C">
@@ -27,7 +27,7 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BikePower C · 使用演示与蓝牙工具台">
-<meta name="twitter:description" content="视频看懂上电、调功、配网与保存，附固件刷写与蓝牙调试工具。">
+<meta name="twitter:description" content="视频看懂通电连接、调整功率、开启热点与保存，附固件刷写与蓝牙调试工具。">
 <meta name="twitter:image" content="https://mengen-ink.github.io/bikepower-c/usage-demo-poster.jpg">
 <link rel="stylesheet" href="./ble-compatibility.css">
 <script src="./ble-compatibility.js"></script>
@@ -1600,8 +1600,8 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     </figure>
     <div class="video-chapters" aria-label="视频章节">
       <button type="button" data-video-time="8.75" aria-label="跳到上电连接 00:09"><b>01</b><span>上电连接</span><small>00:09</small></button>
-      <button type="button" data-video-time="19.2" aria-label="跳到按钮调功 00:19"><b>02</b><span>按钮调功</span><small>00:19</small></button>
-      <button type="button" data-video-time="30.5" aria-label="跳到长按配网 00:31"><b>03</b><span>长按配网</span><small>00:31</small></button>
+      <button type="button" data-video-time="19.2" aria-label="跳到按钮调整功率 00:19"><b>02</b><span>按钮调整功率</span><small>00:19</small></button>
+      <button type="button" data-video-time="30.5" aria-label="跳到长按开启热点 00:31"><b>03</b><span>长按开启热点</span><small>00:31</small></button>
       <button type="button" data-video-time="41.8" aria-label="跳到手机保存 00:42"><b>04</b><span>手机保存</span><small>00:42</small></button>
     </div>
   </section>
@@ -1624,8 +1624,8 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     <h2 class="mg-h" id="mg-howto-title">操作说明</h2>
     <ol class="mg-steps">
       <li><b>上电与连接</b><p>通电后等待 LED 慢闪，在骑行 App 里搜索 <code>BP_xxxx</code> 并连接。</p></li>
-      <li><b>按钮调功</b><p>短按减少一个步进（默认 20 W）；按住 0.5 秒后继续按住可逐步增加。</p></li>
-      <li><b>进入 WiFi 配网</b><p>长按超过 2 秒后松开，看到快闪后在 3 秒内再按一次；手机连接 <code>BPW_XXXX</code>（密码 <code>12345678</code>），打开 <code>192.168.4.1</code>。</p></li>
+      <li><b>按钮调整功率</b><p>短按 BOOT 按钮减少一档（默认 20 W）；按住 0.5 秒后继续按住可逐步增加。</p></li>
+      <li><b>长按开启热点</b><p>长按 BOOT 按钮超过 2 秒后松开，看到快闪后在 3 秒内再按一次；手机连接 <code>BPW_XXXX</code>（密码 <code>12345678</code>），配置页会自动弹出，没有弹出时再输入 <code>192.168.4.1</code>。</p></li>
       <li><b>保存并退出</b><p>修改参数后点击「保存并应用」，确认成功后再关闭 WiFi。</p></li>
     </ol>
   </section>
@@ -1772,7 +1772,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <div class="home-section-head">
           <span class="eyebrow">01 / VIDEO GUIDE</span>
           <h2 id="home-video-title">使用演示</h2>
-          <p>上电连接、按钮调功、长按配网，最后在手机里保存并退出。</p>
+          <p>通电连接、按钮调整功率、长按开启热点，最后在手机里保存并退出。</p>
         </div>
         <div class="video-meta-bar"><span>USE GUIDE</span><span>中文字幕 · 模拟演示</span></div>
         <figure class="usage-video" data-video-demo>
@@ -1788,8 +1788,8 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         </figure>
         <div class="video-chapters" aria-label="视频章节">
           <button type="button" data-video-time="8.75" aria-label="跳到上电连接 00:09"><b>01</b><span>上电连接</span><small>00:09</small></button>
-          <button type="button" data-video-time="19.2" aria-label="跳到按钮调功 00:19"><b>02</b><span>按钮调功</span><small>00:19</small></button>
-          <button type="button" data-video-time="30.5" aria-label="跳到长按配网 00:31"><b>03</b><span>长按配网</span><small>00:31</small></button>
+          <button type="button" data-video-time="19.2" aria-label="跳到按钮调整功率 00:19"><b>02</b><span>按钮调整功率</span><small>00:19</small></button>
+          <button type="button" data-video-time="30.5" aria-label="跳到长按开启热点 00:31"><b>03</b><span>长按开启热点</span><small>00:31</small></button>
           <button type="button" data-video-time="41.8" aria-label="跳到手机保存 00:42"><b>04</b><span>手机保存</span><small>00:42</small></button>
         </div>
       </section>
@@ -2232,7 +2232,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
               <li><p>用支持数据传输的 USB 线把开发板连接到电脑。</p></li>
               <li><p>点击「<b>开始刷写（选择串口）</b>」，在浏览器弹出的串口列表里选择开发板端口。</p></li>
               <li><p>按网页提示确认并等待烧录完成。</p></li>
-              <li><p>重新上电或按一下 <kbd>RST</kbd> 复位键，设备启动。</p></li>
+              <li><p>重新上电或按一下 <kbd>RST</kbd> 重启按钮，设备启动。</p></li>
             </ol>
             <figure class="m-fig">
               <div class="m-fig-head"><span><b>网页端选择串口</b></span><span class="m-fig-tag">FIGURE 1-1</span></div>
@@ -2282,7 +2282,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <div class="ch-meta">
               <div class="ch-kicker">BUTTON</div>
               <h2 class="ch-title">按钮日常操作</h2>
-              <p class="ch-desc">设备上只有一个按钮。短按用于调功，长按配合二次确认进入 WiFi 配网。</p>
+              <p class="ch-desc">设备上只有一个用户按钮 BOOT。短按用于调整功率，长按配合二次确认开启 WiFi 热点；左侧 RST 是重启按钮。</p>
             </div>
           </header>
           <div class="ch-body">
@@ -2302,17 +2302,17 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
                 <div class="m-wide" data-zoom="./manual-images/button-led-state.svg" data-zoom-title="按钮 / LED 状态机"><img src="./manual-images/button-led-state.svg" alt="按钮 / LED 状态机" loading="lazy"></div>
                 <div class="m-fig-cap">
                   <b>图注</b>
-                  <div>按钮触发状态在<b>空闲 → 调功 → 配网确认 → WiFi 配网</b>间流转，LED 的闪烁节奏即当前状态。</div>
+                  <div>BOOT 按钮状态在<b>空闲 → 调整功率 → 开启热点确认 → WiFi 热点</b>间流转，LED 的闪烁节奏即当前状态。</div>
                   <ul>
                     <li><span>短按减功；按住 0.5 秒后每 200ms 加功</span></li>
-                    <li><span>长按满 2 秒松开，回滚临时调功并进入 3 秒确认窗口</span></li>
+                    <li><span>长按满 2 秒松开，临时调整恢复原值，并进入 3 秒确认窗口</span></li>
                     <li><span>普通配网保持 BLE 在线，关闭或超时结束</span></li>
                   </ul>
                 </div>
               </div>
             </figure>
-            <div class="m-callout">按钮调功步进默认 <code>20 W</code>，在设备配网页「设备设置」中可改为 <code>5-50 W</code>。调功示例适用于模拟固定骑行模式。</div>
-            <div class="m-callout"><b>视频演示：</b>上电连接、按钮调功、长按配网与手机保存。<button class="link-btn" type="button" onclick="openHomeVideo()">观看演示 →</button></div>
+            <div class="m-callout">按钮步进默认 <code>20 W</code>，在设备配网页「设备设置」中可改为 <code>5-50 W</code>。调整功率示例适用于模拟固定骑行模式。</div>
+            <div class="m-callout"><b>视频演示：</b>通电连接、按钮调整功率、长按开启热点与手机保存。<button class="link-btn" type="button" onclick="openHomeVideo()">观看演示 →</button></div>
           </div>
         </section>
 
@@ -2437,11 +2437,11 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <div class="ch-meta">
               <div class="ch-kicker">BUTTON STEP</div>
               <h2 class="ch-title">设备配网 · 按钮步进</h2>
-              <p class="ch-desc">修改每次短按或长按调功的步进。推荐 10 W / 15 W / 20 W。</p>
+              <p class="ch-desc">修改每次短按或长按调整功率的步进。推荐 10 W / 15 W / 20 W。</p>
             </div>
           </header>
           <div class="ch-body">
-            <p>在「设备设置」填写按钮步进，范围 <code>5-50 W</code>，默认 <code>20 W</code>。保存成功后用于模拟固定骑行调功，按钮阈值仍为 0.5 秒开始加功、2 秒松开进入配网确认。</p>
+            <p>在「设备设置」填写按钮步进，范围 <code>5-50 W</code>，默认 <code>20 W</code>。保存成功后用于模拟固定骑行调整功率，按钮阈值仍为 0.5 秒开始增加、2 秒松开进入开启热点确认。</p>
           </div>
         </section>
 
@@ -3832,7 +3832,7 @@ function renderConfigEditor(rec){
     '<details class="config-group" data-config-profile="0"'+(c.sport_profile===0?' open':'')+'><summary>骑行 · 模拟与配速</summary><div class="config-fields">'+configSelect("cfg-mode","骑行模式",c.mode,CONFIG_MODE_OPTIONS,"ERG 是训练会话态，不写入 NVS。")+configField("cfg-power","基础功率",c.power,0,2000,1,"单位 W")+configField("cfg-cadence","基础踏频",c.cadence,20,120,1,"单位 RPM")+configField("cfg-power-float","功率浮动",c.power_float,0,100,1,"±W")+configField("cfg-cadence-float","踏频浮动",c.cadence_float,0,20,1,"±RPM")+configSelect("cfg-ride-type","骑行配速档",c.ride_type,CONFIG_RIDE_OPTIONS,"自定义档使用下方 W/kg 范围。")+configField("cfg-custom-wkg-low","自定义 W/kg 下限",(c.custom_wkg_low/10).toFixed(1),1,7,.1,"不能高于上限。")+configField("cfg-custom-wkg-high","自定义 W/kg 上限",(c.custom_wkg_high/10).toFixed(1),1,7,.1,"不能低于下限。")+configTextField("cfg-custom-pacer-name","自定义骑行档名称",c.custom_pacer_name,31,"UTF-8 最多 31 字节。","span-2")+'</div></details>'+
     '<details class="config-group" data-config-profile="1"'+(c.sport_profile===1?' open':'')+'><summary>跑步 · 速度与配速</summary><div class="config-fields">'+configField("cfg-run-speed","固定速度",(c.run_speed_x100/100).toFixed(2),3,25,.01,"单位 km/h")+configField("cfg-run-pace-float","配速浮动",c.run_pace_float_sec,0,60,1,"±秒/km")+configField("cfg-run-cadence","步频",c.run_cadence,120,220,1,"steps/min")+configField("cfg-run-cadence-float","步频浮动",c.run_cadence_float,0,20,1,"±steps/min")+configSelect("cfg-run-mode","跑步模式",c.run_mode,CONFIG_RUN_MODE_OPTIONS)+configSelect("cfg-run-pacer-type","配速模板",c.run_pacer_type,CONFIG_RUN_PACER_OPTIONS)+configField("cfg-run-pace-low","配速下限",c.run_pace_low_sec,144,1200,1,"秒/km，数值越小速度越快。")+configField("cfg-run-pace-high","配速上限",c.run_pace_high_sec,144,1200,1,"秒/km，必须不小于下限。")+configTextField("cfg-run-custom-name","自定义跑步档名称",c.run_custom_name,31,"UTF-8 最多 31 字节。","span-2")+'</div></details>'+
     '<details class="config-group"><summary>个人资料与心率</summary><div class="config-fields">'+configField("cfg-weight","体重",c.weight,40,150,1,"单位 kg")+configField("cfg-ftp","FTP",c.ftp,50,500,1,"单位 W")+configField("cfg-thr-hr","阈值心率",c.thr_hr,100,220,1,"单位 BPM")+configCheck("cfg-hr-lock","锁定固定心率",!!c.has_user_hr,"关闭后心率随负荷联动。")+configField("cfg-heartrate","固定心率",c.heartrate,60,200,1,"单位 BPM；仅锁定时生效。")+configField("cfg-hr-float","心率浮动",c.hr_float,0,20,1,"±BPM")+'</div></details>'+
-    '<details class="config-group"><summary>按钮与 LED 灯效</summary><div class="config-fields">'+configField("cfg-power-step","按钮调功步进",c.power_step,5,50,1,"单位 W")+ledFields+'</div></details></div><div class="config-save-note">只有设备校验并成功提交 NVS 后才显示保存成功。未启用运动类型的参数仍保留。修改运动类型或广播数据项会短暂断开 BLE，请重新连接。</div></form></section>';
+    '<details class="config-group"><summary>按钮与 LED 灯效</summary><div class="config-fields">'+configField("cfg-power-step","按钮步进",c.power_step,5,50,1,"单位 W")+ledFields+'</div></details></div><div class="config-save-note">只有设备校验并成功提交 NVS 后才显示保存成功。未启用运动类型的参数仍保留。修改运动类型或广播数据项会短暂断开 BLE，请重新连接。</div></form></section>';
 }
 function refreshConfigEditor(rec){const shell=$("config-editor-shell");if(!shell)return;shell.outerHTML=renderConfigEditor(rec);bindConfigForm(rec);}
 function configNumber(id){return Number($(id).value);}
@@ -4986,7 +4986,7 @@ const MANUAL_META = {
   "ch06":{num:6,title:"设备配网 · 跑步模式",kicker:"RUNNING",points:["固定速度或配速机器人","未保存的运动切换隐藏旧实时值","支持开始 / 暂停 / 重置，不支持远程设速度"]},
   "ch07":{num:7,title:"设备配网 · 用户资料",kicker:"PROFILE",points:["体重影响配速机器人功率换算","FTP 用于功率区间与心率模型","阈值心率用于心率强度"]},
   "ch08":{num:8,title:"设备配网 · 名称与广播",kicker:"DEVICE",points:["在设备设置区修改名称","保存后可能需要重新配对","身份写入与真实来源选择分别操作"]},
-  "ch09":{num:9,title:"设备配网 · 按钮步进",kicker:"BUTTON STEP",points:["范围 5-50 W，默认 20 W","用于模拟固定骑行调功","保存成功后生效"]},
+  "ch09":{num:9,title:"设备配网 · 按钮步进",kicker:"BUTTON STEP",points:["范围 5-50 W，默认 20 W","用于模拟固定骑行调整功率","保存成功后生效"]},
   "ch10":{num:10,title:"电脑工具台 · LED 指示",kicker:"LED",points:["在设备 NVS 中读取并编辑","普通单色 LED 表示节奏，RGB 板表示颜色","写入后回读核对"]},
   "ch11":{num:11,title:"设备配网 · 真实功率主备",kicker:"POWER BRIDGE",points:["最多三台 CPS，无名称也可用","共享校正，真实 0 W 保持 0 W","等待时保持 0 W，持续定向重连"]},
   "ch12":{num:12,title:"设备配网 · 设备信息",kicker:"ABOUT",points:["展开设备区","记录板型、版本、Git ID 与构建时间","页面更新与固件发布分别核对"]},

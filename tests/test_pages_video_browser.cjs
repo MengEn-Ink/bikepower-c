@@ -145,8 +145,58 @@ async function openPage(browser, width, theme) {
     await page.waitForFunction(() => document.querySelector('#mode-home .usage-video-el').currentTime >= 8.8, null, { timeout: 8000 });
     await page.waitForFunction(() => !document.querySelector('#mode-home .usage-video-el').paused);
     await page.waitForFunction(() => document.querySelector('#mode-home .video-chapters button').classList.contains('is-active'));
+    // 异常切换回归：播放中换源、换源期间异常事件、连续快速切换主题时，黄色播放按钮都不能遮挡视频。
+    await page.evaluate(() => {
+      window.__overlayViolations = [];
+      window.__switchSeen = 0;
+      const frame = document.querySelector('#mode-home .usage-video-frame');
+      const node = document.querySelector('#mode-home .usage-video-el');
+      const play = document.querySelector('#mode-home [data-video-play]');
+      const check = () => {
+        const shown = !play.hidden && getComputedStyle(play).display !== 'none';
+        if (shown && (!node.paused || frame.classList.contains('is-switching'))) {
+          window.__overlayViolations.push(frame.className);
+        }
+      };
+      new MutationObserver(check).observe(frame, { attributes: true });
+      new MutationObserver(check).observe(play, { attributes: true });
+      new MutationObserver(() => {
+        if (!frame.classList.contains('is-switching')) return;
+        window.__switchSeen += 1;
+        node.dispatchEvent(new Event('pause'));
+        node.dispatchEvent(new Event('seeked'));
+      }).observe(frame, { attributes: true, attributeFilter: ['class'] });
+      window.__overlayTimer = setInterval(check, 40);
+    });
+    const themeToggle = page.locator('#theme-btn');
+    await themeToggle.click();
+    await page.waitForFunction(() => {
+      const node = document.querySelector('#mode-home .usage-video-el');
+      return node.dataset.themeReady === 'true' && !node.paused && node.readyState >= 2;
+    }, null, { timeout: 10000 });
+    assert.ok(await page.evaluate(() => window.__switchSeen) >= 1, '播放中切换主题进入换源状态');
+    assert.equal(await page.locator('#mode-home [data-video-play]').isVisible(), false, '换源恢复播放后播放按钮保持隐藏');
+    await themeToggle.click();
+    await themeToggle.click();
+    await page.waitForFunction(() => {
+      const node = document.querySelector('#mode-home .usage-video-el');
+      return node.dataset.themeReady === 'true' && !node.paused && node.readyState >= 2;
+    }, null, { timeout: 10000 });
+    assert.equal(await page.locator('#mode-home [data-video-play]').isVisible(), false, '连续切换主题后播放按钮保持隐藏');
+    // 进度接近 0 时换源 + 迟到 pause 事件：旧状态机会把黄色播放按钮留在画面上。
+    await page.evaluate(() => { document.querySelector('#mode-home .usage-video-el').currentTime = 0.02; });
+    await themeToggle.click();
+    await page.waitForFunction(() => {
+      const node = document.querySelector('#mode-home .usage-video-el');
+      return node.dataset.themeReady === 'true' && !node.paused && node.readyState >= 2;
+    }, null, { timeout: 10000 });
+    await page.evaluate(() => document.querySelector('#mode-home .usage-video-el').dispatchEvent(new Event('pause')));
+    await page.waitForTimeout(60);
+    assert.equal(await page.locator('#mode-home [data-video-play]').isVisible(), false, '迟到 pause 事件不能把黄色播放按钮放回画面');
+    assert.deepEqual(await page.evaluate(() => window.__overlayViolations), [], '换源期间与播放中黄色播放按钮不得显示');
+    await page.evaluate(() => clearInterval(window.__overlayTimer));
     assert.deepEqual(errors, []);
-    console.log('PASS video desktop: prewarm / play / buffering / theme switch / chapter seek');
+    console.log('PASS video desktop: prewarm / play / buffering / theme switch / chapter seek / abnormal switch overlay');
     await page.close();
 
     const mobile = await openPage(browser, 390, 'light');

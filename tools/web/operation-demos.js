@@ -66,7 +66,7 @@
       const y = 84 + i * 18;
       return `<path d="M76 ${y}h10a5 5 0 0 1 0 10H76M224 ${y}h-10a5 5 0 0 0 0 10h10" fill="#d8bb77"/><circle cx="81" cy="${y + 5}" r="2.7" fill="#15130f"/><circle cx="219" cy="${y + 5}" r="2.7" fill="#15130f"/>`;
     }).join("");
-    return `<svg class="luatos-board" viewBox="0 0 320 440" role="img" aria-label="设备正面示意：左侧复位键，右侧操作键，底部供电，右下指示灯">
+    return `<svg class="luatos-board" viewBox="0 0 320 440" role="img" aria-label="设备正面示意：左侧 RST 重启按钮，右侧 BOOT 按钮，底部 USB-C 供电，右下指示灯">
       <rect x="76" y="25" width="148" height="359" rx="5" fill="#26231f" stroke="#15130f" stroke-width="2"/>
       <path d="M98 80V35h18v16h17V35h17v16h17V35h25v44" fill="none" stroke="#9d978c" stroke-width="5"/>
       <path d="M105 163v45l28 20v64m64-129v45l-22 20v65m-56-180H96v133m89-133h18v133" fill="none" stroke="#6f6a61" stroke-width="1.5"/>
@@ -91,14 +91,14 @@
       <circle cx="198" cy="361" r="38" fill="#f5c451" fill-opacity=".18" pointer-events="none"/>
       <rect class="board-led-core" x="195" y="357" width="6" height="9" rx="2" fill="#fff8ed"/>
       <g class="board-callouts" fill="none" stroke="currentColor" stroke-width="1"><path d="M190 296h51v-26h15M109 296H44m154 66h40v28h17"/></g>
-      <g class="board-labels" fill="currentColor" font-size="14"><text x="240" y="259">操作键</text><text x="9" y="287">复位</text><text x="242" y="410">指示灯</text><text x="150" y="432" text-anchor="middle" font-size="12">底部接电</text></g>
+      <g class="board-labels" fill="currentColor" font-size="14"><text x="240" y="259" font-size="12">BOOT 按钮</text><text x="9" y="287" font-size="12">RST 重启</text><text x="242" y="410">指示灯</text><text x="150" y="432" text-anchor="middle" font-size="12">USB-C 供电</text></g>
     </svg>`;
   }
   function buttonMarkup(withPhone = false) {
     return `<div class="button-demo" data-button-demo data-state="ble" data-pressed="true" data-playing="false">
       <div class="demo-scenes" role="group" aria-label="选择按钮操作演示">
         <button type="button" data-demo-scene="short" aria-pressed="false">短按减功率</button>
-        <button type="button" data-demo-scene="adjust" aria-pressed="false">按住持续调功</button>
+        <button type="button" data-demo-scene="adjust" aria-pressed="false">按住持续增加功率</button>
         <button type="button" data-demo-scene="wifi" aria-pressed="true">开启 WiFi 配网</button>
         <button type="button" data-demo-scene="cancel" aria-pressed="false">不确认，自动取消</button>
       </div>
@@ -116,7 +116,7 @@
       <span class="demo-caption" data-demo-caption role="status" aria-live="polite"></span>
       <div class="wifi-connect-guide" data-demo-wifi-guide>
         <h3>开启热点，进入手机版配置页</h3>
-        <p>长按操作键满 2 秒后松开，再在 3 秒内按一次，才会开启设备 WiFi 热点；不是连接家庭 WiFi。</p>
+        <p>长按 BOOT 按钮满 2 秒后松开，再在 3 秒内按一次，才会开启设备 WiFi 热点；不是连接家庭 WiFi。</p>
         <ol>
           <li><b>手机连接设备热点</b><span>在手机 WiFi 设置中选择 <code>BPW_XXXX</code>，密码 <code>12345678</code>。“无互联网”是正常提示，请保持连接。</span></li>
           <li><b>打开手机版配置页</b><span>等待自动弹出的配置页；未弹出时，在手机浏览器输入 <code>http://192.168.4.1</code>。当前 Pages 网站不是设备配置页。</span></li>
@@ -137,7 +137,7 @@
           <div class="practice-row"><button type="button" class="btn primary practice-key" data-practice-key>按住练习</button><output data-practice-output>200 W · 蓝牙工作</output><button type="button" class="btn ghost" data-practice-reset>重新练习</button></div>
           <p data-practice-note role="status" aria-live="polite">初始目标 200 W。短按减 20 W，0.5 秒起持续增加。</p>
         </div></details>
-        <p class="operation-caution"><b>注意</b>先松开再确认；别按左侧复位键。灯色以你的设置为准。</p>
+        <p class="operation-caution"><b>注意</b>先松开再确认；别按左侧的 RST 重启按钮。灯色以你的设置为准。</p>
       </section>
       <section data-operation-panel="save" class="hidden">
         <h3>保存后，数值才生效。</h3>
@@ -206,7 +206,7 @@
       ["重新搜索，就能看到新名称。", 1, ["我的训练伙伴 · 已保存", "我的训练伙伴"], "保存成功", "success"]
     ], note: "修改名称或运动类型后，可能需要删除旧配对再搜索。" },
     step: { title: "调整按钮步进", labels: ["每次调节", "短按后的目标"], frames: [
-      ["打开设备设置，找到调功步进。", 0, ["20 W", "200 W"], "编辑", "ready"],
+      ["打开设备设置，找到按钮步进。", 0, ["20 W", "200 W"], "编辑", "ready"],
       ["改为 10 W，保存。", 0, ["10 W · 已保存", "200 W"], "短按一次", "working"],
       ["短按后，目标从 200 降到 190 W。", 1, ["10 W", "190 W"], "已减少 10 W", "success"]
     ], note: "可设 5–50 W；此演示使用固定骑行模式。" },
@@ -316,9 +316,9 @@
     }
     const instructions = {
       hold: "正在按住。满 2 秒后松开，随后进入确认窗口。",
-      confirm: "已松开，临时调功回滚。请在 3 秒内再按一次。",
+      confirm: "已松开，临时调整的功率恢复原值。请在 3 秒内再按一次 BOOT 按钮。",
       wifi: "二次确认成功，WiFi 热点已开启。手机连接 BPW_XXXX（密码 12345678），再打开 http://192.168.4.1 配置参数。",
-      ble: "蓝牙工作。可以短按调功，或按住至少 2 秒练习配网。"
+      ble: "蓝牙工作中。短按 BOOT 按钮调整功率，或按住 2 秒练习开启热点。"
     };
     let lastExerciseMode = "";
     function paintPractice(now) {

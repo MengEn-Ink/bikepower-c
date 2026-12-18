@@ -124,6 +124,17 @@
 - `python3 tests/check_ble_monitor.py`、`python3 tests/test_prepare_web_flash_site.py`（17 项）、`python3 scripts/tools/sync_user_docs.py --check`、Badcase、Markdown 链接、配置一致性（302/0）与 docs 门禁全部通过。
 - Chrome for Testing（无头 Chromium）复核：首屏无视频请求；悬停后 metadata 就绪，点击可播放；缓冲提示正常出现与清除；播放中切主题保留进度并继续；章节跳转与移动端触摸预热正常；两份视频完整解码通过。
 
+## 真板演示视频与播放按钮状态机（2026-12-18）
+
+用户反馈主题异常切换时黄色播放按钮可能停留在画面上遮挡视频，视频里的开发板与按钮区域过小不直观，要求换成原始蓝色 PCB 开发板、明确 BOOT 按钮操作与 RST 重启按钮、手机连接热点后配置页自动弹出，并去掉“调功”等缩写文案。本轮只改 Pages 文案、视频资产与播放状态机，不修改固件行为。
+
+- 播放覆盖层：`tools/web/pages-experience.js` 以 `overlayVisible()` + `syncOverlay()` 统一推导黄色按钮显隐：换源中、等待起播、正在播放时一律隐藏；`AbortError`、`NotAllowedError` 与加载失败分别处理；`pause` / `seeked` 等事件不再各自调用 `setOverlay(true)`。主题换源开始即给视频框加 `is-switching`，`tools/web/pages-experience.css` 同步 `display:none` 隐藏播放按钮并显示进度光标。旧逻辑在换源后迟到的 `pause` 事件（进度 < 0.1 s）会把黄色按钮放回正在播放的画面，已复现并修复。
+- 视频重制：`usage-demo-template.html` 保留深色 PCB 示意板并重绘质感（金属渐变按钮帽、金色焊盘、丝印 RST / BOOT、LED 光晕与 USB-C 插头动画），板后加柔光舞台底板；板子放大到约 245 px 宽并收紧取景，按钮两章新增 210 px BOOT 按钮放大框并高亮按压，底部图例写明“BOOT 调整功率 / RST 重启设备”。
+- 文案与旁白：统一“通电连接 / 按钮调整功率 / 长按开启热点 / 手机设置保存”四步叫法，去掉“调功”“操作键”“复位键”等缩写与旧称；手机章节改为连接热点后配置页自动弹出，只有未弹出时才提示手动输入 `192.168.4.1`。六段旁白用豆包 TTS 3.0 · 云舟 3.0（语速 1.5）重配，按 0 / 8.75 / 19.2 / 30.5 / 41.8 / 59.3 s 时间轴混音，-15.9 LUFS / 真峰值 -1.4 dBFS。
+- 视频规格：1280×720 / 30 fps / H.264 High L4.0 `yuv420p` / CRF 27 / GOP 60，AAC-LC 80 kbps 单声道 48 kHz，`+faststart`；暗色 3,444,587 字节、亮色 3,457,245 字节；封面 `usage-demo-poster.jpg` / `usage-demo-poster-light.jpg` 取自新片第 3 秒。
+- 页面文案：`ble-monitor.html`、`operation-demos.js`、`pages-experience.js`、`README.md`、`docs/user/01-quickstart.md`、`docs/user/02-user-manual.md` 同步新叫法与自动弹窗流程；操作演示板图标注改为“BOOT 按钮 / RST 重启 / USB-C 供电”。
+- 回归门禁：`tests/test_pages_video_browser.cjs` 新增“播放中换源 + 换源期间 pause/seeked + 连续快速切主题 + 进度接近 0 换源后迟到 pause”回归（旧代码实测会把黄色按钮显示在播放中的画面上）；`tests/test_pages_experience.cjs` 与 `tests/test_pages_operation_demos.cjs` 增加“不使用调功缩写、统一 BOOT 按钮”断言；`tests/check_ble_monitor.py` 增加 `is-switching`、`syncOverlay` 与文案门禁；`docs/user/pages-mobile-guide.html` 由 `sync_user_docs.py` 重新生成。
+
 ## 发布
 
 提交并推送 `main` 后，由 CI 通过触发 `Deploy BLE Monitor and Web Flasher` 工作流部署 GitHub Pages；上线后复核首页、视频 Range 响应、封面与手机端引导页。

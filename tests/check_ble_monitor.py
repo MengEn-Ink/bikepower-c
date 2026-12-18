@@ -380,6 +380,16 @@ def main():
           "视频仅在悬停、触摸或播放意图后按需预热", failures)
     check("is-buffering" in experience_js and ".usage-video-status" in experience_css,
           "视频加载与缓冲状态有独立反馈层", failures)
+    check("is-switching" in experience_js and ".usage-video-frame.is-switching .usage-video-play" in experience_css,
+          "主题换源期间强制隐藏播放按钮，避免遮挡视频", failures)
+    check("syncOverlay" in experience_js and "overlayVisible" in experience_js,
+          "播放覆盖层由统一状态函数同步，异常事件顺序不露出黄色按钮", failures)
+    check("调功" not in html and "调功" not in experience_js and "调功" not in operation_demos,
+          "页面文案不使用“调功”缩写，统一写“调整功率”", failures)
+    check("BOOT 按钮" in html and "BOOT 按钮" in operation_demos and "RST" in html and "重启按钮" in html,
+          "页面与操作演示明确 BOOT 按钮操作、RST 重启按钮", failures)
+    check("自动弹出" in html and "自动弹出" in experience_js and "自动弹出" in operation_demos,
+          "热点连接说明先自动弹出配置页，异常时才手动输入地址", failures)
     check("Cache-Control" in server and "no-store" in server,
           "本地服务禁止缓存旧监控页面", failures)
     check("ble-monitor.html" in server and "127.0.0.1" in server,

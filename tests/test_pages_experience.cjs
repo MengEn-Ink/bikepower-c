@@ -23,11 +23,21 @@ test('短按减一步；中长按累加；2秒松开回滚后等待确认', () =
 });
 test('二次按下才进入配网；不确认会超时恢复蓝牙', () => {
   assert.equal(api.buttonFrame('wifi', 3400).state, 'wifi');
-  assert.match(api.scenes.wifi.title, /开启 WiFi 配网/);
-  assert.match(api.buttonFrame('wifi', 0).text, /热点.*手机.*配置页/);
-  assert.match(api.buttonFrame('wifi', 3400).text, /BPW_XXXX.*12345678.*192\.168\.4\.1/);
+  assert.match(api.scenes.wifi.title, /BOOT 按钮.*开启 WiFi 热点/);
+  assert.match(api.buttonFrame('wifi', 0).text, /BOOT 按钮.*2 秒.*WiFi 热点/);
+  assert.match(api.buttonFrame('wifi', 3400).text, /BPW_XXXX.*12345678.*自动弹出.*192\.168\.4\.1/);
   assert.equal(api.buttonFrame('cancel', 5400).state, 'ble');
   assert.equal(api.buttonFrame('cancel', 5400).power, 200);
+});
+test('文案不用调功缩写，按钮统一称 BOOT 按钮', () => {
+  assert.match(api.scenes.adjust.title, /BOOT 按钮/);
+  for (const scene of Object.keys(api.scenes)) {
+    assert.doesNotMatch(api.scenes[scene].title, /调功|操作键/);
+    for (const t of [0, 500, 2400, 3400, 5400]) {
+      const text = api.buttonFrame(scene, t).text;
+      assert.doesNotMatch(text, /调功|操作键|复位/, `${scene}@${t} 文案不应出现缩写或旧称`);
+    }
+  }
 });
 test('暂停和逐步显示使用相同时间轴；非法场景拒绝', () => {
   assert.equal(api.buttonFrame('wifi', 2400).text, api.buttonFrame('wifi', 2400).text);

@@ -2,9 +2,9 @@
 (function () {
   "use strict";
   const scenes = {
-    short: { title: "短按减功率", duration: 1200, steps: [0, 300, 1000] },
-    adjust: { title: "按住持续调功", duration: 2000, steps: [0, 500, 900, 1300, 1700] },
-    wifi: { title: "长按 + 二次确认 · 开启 WiFi 配网", duration: 4300, steps: [0, 500, 2100, 2300, 3300, 4000] },
+    short: { title: "短按 BOOT 按钮减功率", duration: 1200, steps: [0, 300, 1000] },
+    adjust: { title: "按住 BOOT 按钮持续增加功率", duration: 2000, steps: [0, 500, 900, 1300, 1700] },
+    wifi: { title: "长按 BOOT 按钮 + 二次确认 · 开启 WiFi 热点", duration: 4300, steps: [0, 500, 2100, 2300, 3300, 4000] },
     cancel: { title: "不确认，自动取消", duration: 6000, steps: [0, 2100, 2300, 3800, 5400] }
   };
   function buttonFrame(scene, elapsed) {
@@ -13,13 +13,13 @@
     const t = Math.max(0, Math.min(Number(elapsed) || 0, config.duration));
     const release = scene === "short" ? 300 : scene === "adjust" ? 1500 : 2300;
     const pressed = t < release || scene === "wifi" && t >= 3300 && t < 3500;
-    let power = 200, state = "ble", text = scene === "wifi" ? "长按 + 二次确认用于开启设备 WiFi 热点，再用手机进入配置页。先按住操作键满 2 秒。" : "按下设备操作键，开始计时。";
+    let power = 200, state = "ble", text = scene === "wifi" ? "长按 BOOT 按钮满 2 秒再松开，3 秒内再按一次，才会开启设备 WiFi 热点。" : "按下 BOOT 按钮，开始计时。";
     if (scene === "short") {
       if (t >= release) { power = 180; text = "轻按松开，目标减少 20 W。"; }
     } else {
       const hold = Math.min(t, release, 1999);
       if (hold >= 500) power += (Math.floor((hold - 500) / 200) + 1) * 20;
-      if (t >= 500) text = scene === "wifi" ? "继续按住；满 2 秒后松开，随后二次确认开启 WiFi 配网。期间临时调功会回滚。" : "继续按住，目标逐步增加。";
+      if (t >= 500) text = scene === "wifi" ? "继续按住；满 2 秒后松开，随后二次确认开启 WiFi 热点。期间临时调整的功率会恢复原值。" : "继续按住，目标逐步增加。";
       if (scene === "adjust" && t >= release) text = "不到 2 秒松开，保留调节结果。";
       if (scene !== "adjust" && t >= 2000) text = "满 2 秒了，现在松开。";
       if (scene !== "adjust" && t >= release) {
@@ -29,7 +29,7 @@
       }
       if (scene === "wifi" && t >= 3300) {
         state = "wifi";
-        text = "WiFi 热点已开启。手机连接 BPW_XXXX，密码 12345678；保持无互联网连接，自动弹出或手动打开 http://192.168.4.1 进入配置页。";
+        text = "WiFi 热点已开启。手机连接 BPW_XXXX，密码 12345678；保持无互联网连接，配置页会自动弹出；没有弹出时再手动输入 http://192.168.4.1。";
       }
       if (scene === "cancel" && t >= 5300) {
         state = "ble";
@@ -159,6 +159,7 @@
     let switchToken = 0;
     let savedPlayback = null;
     let pendingPlay = false;
+    let playBlocked = false;
     let playAttempt = 0;
     let seekCleanup = null;
     let hoverTimer = 0;
@@ -181,12 +182,22 @@
       frame.classList.toggle("is-buffering", busy);
       frame.setAttribute("aria-busy", String(busy));
     };
-    const setOverlay = visible => {
+    // 覆盖层只由真实播放状态推导：换源、等待起播或正在播放时一律隐藏，
+    // 避免异常的事件顺序把黄色播放按钮留在画面上遮挡视频。
+    const overlayVisible = () => {
+      if (switchingTheme || pendingPlay) return false;
+      if (loadFailed || playBlocked) return true;
+      if (!video.paused && !video.ended) return false;
+      return video.ended || video.currentTime < 0.1;
+    };
+    const syncOverlay = () => {
+      const visible = overlayVisible();
       if (play) {
         play.hidden = !visible;
         play.setAttribute("aria-hidden", String(!visible));
       }
       frame.classList.toggle("is-playing", !visible);
+      frame.classList.toggle("is-switching", switchingTheme);
     };
     // 首屏保持 preload=none，只在悬停、触摸、聚焦或播放意图出现后预热。
     const warm = (mode = "auto") => {
@@ -223,22 +234,27 @@
     };
     const handlePlayError = (error, token) => {
       if (token !== playAttempt) return;
-      if (error && error.name === "AbortError") {
-        if (!switchingTheme) pendingPlay = false;
-        return;
-      }
       pendingPlay = false;
-      setOverlay(true);
-      if (error && error.name === "NotAllowedError") {
-        setStatus("");
+      if (error && error.name === "AbortError") {
+        syncOverlay();
         return;
       }
+      if (error && error.name === "NotAllowedError") {
+        playBlocked = true;
+        setStatus("");
+        syncOverlay();
+        return;
+      }
+      loadFailed = true;
       video.dataset.themeReady = "false";
       setStatus("视频加载失败，点击重试", "error");
+      syncOverlay();
     };
     const requestPlay = () => {
       if (switchingTheme) return;
       pendingPlay = true;
+      playBlocked = false;
+      syncOverlay();
       const token = ++playAttempt;
       if (video.readyState < 3) setStatus("正在加载视频…");
       let request;
@@ -254,6 +270,7 @@
         if (!video.paused) {
           pendingPlay = false;
           setStatus("");
+          syncOverlay();
         }
       }).catch(error => handlePlayError(error, token));
     };
@@ -280,6 +297,7 @@
         switchingTheme = false;
         savedPlayback = null;
         loadFailed = false;
+        playBlocked = false;
         video.src = nextSrc;
         if (warmIntent) {
           video.preload = "auto";
@@ -287,6 +305,7 @@
         }
         video.poster = nextPoster;
         video.dataset.themeReady = "true";
+        syncOverlay();
         return;
       }
       const state = capturePlayback();
@@ -304,6 +323,7 @@
       video.preload = "auto";
       video.load();
       setStatus("正在切换主题…");
+      syncOverlay();
       let settled = false;
       let timer = 0;
       const cleanup = () => {
@@ -326,9 +346,10 @@
         video.controls = restore.controls || restore.playing;
         if (!ok) {
           pendingPlay = false;
+          loadFailed = true;
           video.dataset.themeReady = "false";
-          setOverlay(true);
           setStatus("视频加载失败，点击重试", "error");
+          syncOverlay();
           return;
         }
         video.dataset.themeReady = "true";
@@ -338,7 +359,7 @@
         } else {
           pendingPlay = false;
           setStatus("");
-          setOverlay(restore.time < 0.1);
+          syncOverlay();
         }
       };
       const onError = () => finish(false);
@@ -387,7 +408,9 @@
       }
       warm("auto");
       pendingPlay = true;
+      playBlocked = false;
       setStatus("正在定位章节…");
+      syncOverlay();
       let finished = false;
       let timer = 0;
       const cleanup = () => {
@@ -430,8 +453,8 @@
           pendingPlay = false;
           loadFailed = true;
           video.dataset.themeReady = "false";
-          setOverlay(true);
           setStatus("视频加载失败，点击重试", "error");
+          syncOverlay();
         }, 20000);
       }
     };
@@ -454,17 +477,18 @@
     frame.addEventListener("touchstart", () => warm("auto"), { passive: true });
     frame.addEventListener("focusin", () => warm("auto"));
     frame.addEventListener("click", event => {
-      if (event.target.closest("button") || video.controls || frame.classList.contains("is-buffering")) return;
+      if (event.target.closest("button") || video.controls || frame.classList.contains("is-buffering") || frame.classList.contains("is-switching")) return;
       playVideo();
     });
     video.addEventListener("play", () => {
       video.dataset.themeReady = "true";
       video.controls = true;
-      setOverlay(false);
+      syncOverlay();
     });
     video.addEventListener("playing", () => {
       pendingPlay = false;
       setStatus("");
+      syncOverlay();
     });
     video.addEventListener("waiting", () => {
       if (!video.paused && !switchingTheme) setStatus("正在缓冲…");
@@ -481,23 +505,21 @@
       loadFailed = true;
       pendingPlay = false;
       video.dataset.themeReady = "false";
-      setOverlay(true);
       setStatus("视频加载失败，点击重试", "error");
+      syncOverlay();
     });
     video.addEventListener("ended", () => {
       pendingPlay = false;
       setStatus("");
-      setOverlay(true);
+      syncOverlay();
     });
     video.addEventListener("pause", () => {
-      if (switchingTheme) return;
       pendingPlay = false;
       if (statusText === "正在缓冲…") setStatus("");
-      if (video.ended || video.currentTime < 0.1) setOverlay(true);
+      syncOverlay();
     });
     video.addEventListener("seeked", () => {
-      if (switchingTheme) return;
-      if (video.currentTime < 0.1) setOverlay(true);
+      syncOverlay();
     });
     chapters.forEach(button => {
       button.addEventListener("click", () => {
@@ -520,7 +542,7 @@
     });
     syncTheme(false);
     new MutationObserver(() => syncTheme(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    setOverlay(true);
+    syncOverlay();
   }
   function initNavigation() {
     const groups = [...document.querySelectorAll("[data-nav-cluster]")];

@@ -92,16 +92,27 @@ test('控制权占用时需先释放再交接', () => {
   assert.equal(state.owner, 'app');
   assert.equal(state.status, 'occupied');
 });
-test('板图保留实际位置，用户只看操作键与指示灯', () => {
+test('板图标注 BOOT 按钮与 RST 重启，用户只看按钮与指示灯', () => {
   if (!api) return;
   const board = api.boardMarkup();
   assert.match(board, /BOOT/);
   assert.match(board, /RST/);
+  assert.match(board, /BOOT 按钮/);
+  assert.match(board, /RST 重启/);
+  assert.match(board, /USB-C 供电/);
+  assert.doesNotMatch(board, /操作键|复位键|底部接电/);
   assert.match(board, /data-board-led/);
   assert.match(board, /指示灯/);
   assert.match(board, /data-led-halo/);
   assert.doesNotMatch(board, /合宙|ESP32|CORE-/);
   assert.match(api.boardSource, /wiki\.luatos\.com\/chips\/esp32c3\/board\.html/);
+});
+test('操作演示文案不用调功缩写，热点提示先自动弹窗', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../tools/web/operation-demos.js'), 'utf8');
+  assert.doesNotMatch(source, /调功/, '操作演示文案不使用调功缩写');
+  assert.match(source, /BOOT 按钮/);
+  assert.match(source, /RST 重启/);
+  assert.match(source, /自动弹出/);
 });
 test('每类使用步骤均有可逐步播放的视觉演示', () => {
   const required = ['install', 'connect', 'hotspot', 'cycling', 'running', 'profile',
