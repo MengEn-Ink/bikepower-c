@@ -77,8 +77,10 @@ const reference = production('index.html').replace('<!-- INLINE_CSS -->', '<styl
       const r = el.getBoundingClientRect();
       window.scrollBy(r.left - Math.round(r.left), r.top - Math.round(r.top));
     });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
     const box = await iframe.boundingBox();
-    const actualPixels = await page.screenshot({ clip: box, animations: 'disabled', caret: 'hide' });
+    const clip = { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
+    const actualPixels = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
     const actualImage = PNG.sync.read(actualPixels);
     await original.setViewportSize({ width: actualImage.width, height: actualImage.height });
     await original.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'));
