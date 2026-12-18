@@ -88,6 +88,9 @@
     holder.style.width = (418 * scale) + "px";
     holder.style.height = (872 * scale) + "px";
     holder.querySelector(".phone-body").style.transform = `scale(${scale})`;
+    holder.style.transform = "none";
+    const rect = holder.getBoundingClientRect();
+    holder.style.transform = `translate(${(Math.round(rect.left) - rect.left).toFixed(3)}px,${(Math.round(rect.top) - rect.top).toFixed(3)}px)`;
   }
   function command(action) {
     return new Promise((resolve, reject) => {

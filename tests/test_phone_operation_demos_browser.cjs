@@ -57,6 +57,9 @@ const reference = production('index.html').replace('<!-- INLINE_CSS -->', '<styl
     const screen = ch05.frameLocator('iframe');
     assert.equal(await iframe.getAttribute('sandbox'), 'allow-scripts');
     assert.equal(await screen.locator('body').evaluate(() => innerWidth), 390);
+    const fitted = await iframe.evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y }; });
+    assert.ok(Math.abs(fitted.x - Math.round(fitted.x)) < .02 && Math.abs(fitted.y - Math.round(fitted.y)) < .02,
+      '手机演示 iframe 对齐到整数像素，避免跨平台子像素渲染差异');
 
     const original = await browser.newPage({ viewport: { width: 390, height: 782 }, colorScheme: 'light' });
     await original.setContent(reference);
