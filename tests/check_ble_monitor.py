@@ -15,6 +15,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / "tools" / "web" / "ble-monitor.html"
 EXPERIENCE_JS = ROOT / "tools" / "web" / "pages-experience.js"
+EXPERIENCE_CSS = ROOT / "tools" / "web" / "pages-experience.css"
+DEVICE_STATUS_JS = ROOT / "tools" / "web" / "device-status.js"
+DEVICE_STATUS_CSS = ROOT / "tools" / "web" / "device-status.css"
 VIDEO = ROOT / "tools" / "web" / "usage-demo.mp4"
 POSTER = ROOT / "tools" / "web" / "usage-demo-poster.jpg"
 VIDEO_LIGHT = ROOT / "tools" / "web" / "usage-demo-light.mp4"
@@ -43,6 +46,9 @@ def main():
     failures = []
     check(HTML.is_file(), "存在 tools/web/ble-monitor.html", failures)
     check(EXPERIENCE_JS.is_file(), "存在 tools/web/pages-experience.js", failures)
+    check(EXPERIENCE_CSS.is_file(), "存在 tools/web/pages-experience.css", failures)
+    check(DEVICE_STATUS_JS.is_file(), "存在 tools/web/device-status.js", failures)
+    check(DEVICE_STATUS_CSS.is_file(), "存在 tools/web/device-status.css", failures)
     check(VIDEO.is_file() and VIDEO.stat().st_size > 1_000_000, "存在同源使用演示视频资源", failures)
     check(POSTER.is_file() and POSTER.stat().st_size > 10_000, "存在使用演示视频封面资源", failures)
     check(VIDEO_LIGHT.is_file() and VIDEO_LIGHT.stat().st_size > 1_000_000, "存在亮色使用演示视频资源", failures)
@@ -57,6 +63,9 @@ def main():
 
     html = HTML.read_text(encoding="utf-8")
     experience_js = EXPERIENCE_JS.read_text(encoding="utf-8")
+    experience_css = EXPERIENCE_CSS.read_text(encoding="utf-8")
+    device_status_js = DEVICE_STATUS_JS.read_text(encoding="utf-8")
+    device_status_css = DEVICE_STATUS_CSS.read_text(encoding="utf-8")
     server = SERVER.read_text(encoding="utf-8")
     op_doc = OP_DOC.read_text(encoding="utf-8")
     tests_readme = TESTS_README.read_text(encoding="utf-8")
@@ -221,9 +230,19 @@ def main():
     check("连接串口并刷写" not in html and "连接串口并刷写" not in operation_demos,
           "手册与演示统一使用开始刷写（选择串口）话术", failures)
     # 暗色表面色只允许出现在 :root 令牌里，组件/弹窗必须走变量，否则亮色主题会漏出暗块
-    for dark_hex in ("#100f0e", "#171614", "#1e1c19", "#2e2c29"):
+    for dark_hex in ("#100f0e", "#171614", "#1e1c19"):
         check(html.count(dark_hex) == 1,
               f"暗色表面色 {dark_hex} 只在主题令牌中定义一次", failures)
+    check("--line:rgba(246,241,231,.10)" in html and "--line-soft:rgba(246,241,231,.055)" in html,
+          "暗色分隔线改为低对比度透明令牌", failures)
+    check("--surface-hairline:" in html and "--surface-shadow:" in html,
+          "亮暗主题均提供柔和描边与轻阴影令牌", failures)
+    check(".wrap{width:100%;max-width:none;margin:0;border:0;background:var(--bg)}" in experience_css,
+          "桌面主面板铺满视口，不再保留两侧画框", failures)
+    check("document.querySelector(\".masthead\").after(bar)" in device_status_js,
+          "遥测条放在顶栏下方独立状态带，不挤占导航", failures)
+    check("body.device-status-mobile .telemetry-bar{top:56px;display:grid" in device_status_css,
+          "移动设备状态页遥测带独立排列并贴顶栏下方", failures)
     check("rgba(11,11,11,.84)" not in html and "rgba(11,11,11,.86)" not in html,
           "遮罩层随主题取色，不写死暗色", failures)
     check(not re.search(r"acceptAllDevices\s*:\s*true", html),

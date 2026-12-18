@@ -13,7 +13,7 @@
   const bar=document.createElement("div");bar.className="telemetry-bar";bar.id="telemetry-bar";
   bar.setAttribute("aria-label","设备实时状态");
   bar.innerHTML=metric("memory","堆")+metric("cpu","CPU")+metric("link","信号");
-  $("theme-btn").before(bar);
+  document.querySelector(".masthead").after(bar);
   const select=(id)=>`<label>指标 <select id="${id}"><option value="memory">内存</option><option value="cpu">CPU</option><option value="link">蓝牙</option></select></label>`;
   const range=(id)=>`<label>时间 <select id="${id}"><option value="60000">最近 1 分钟</option><option value="300000">最近 5 分钟</option></select></label>`;
   host.classList.add("telemetry-page");

@@ -66,10 +66,18 @@ assert.ok(fs.existsSync(path.join(root,"device-status.js")),"缺少设备状态�
       assert.equal(await page.locator("#telemetry-memory-sub").textContent(),"25.0% 空闲");
       assert.equal(await page.locator("#telemetry-cpu-value").textContent(),"25.0%");
       assert.ok(await page.evaluate(()=>{
-        const bar=document.getElementById("telemetry-bar"),theme=document.getElementById("theme-btn");
-        const a=bar.getBoundingClientRect(),b=theme.getBoundingClientRect();
-        return bar.nextElementSibling===theme&&a.width>0&&a.right<=b.left&&Math.abs(a.y+a.height/2-b.y-b.height/2)<2;
-      }),"指标应在右上角主题按钮左侧同排显示");
+        const bar=document.getElementById("telemetry-bar"),mast=document.querySelector(".masthead");
+        const nav=mast.querySelector(".mode-select"),right=mast.querySelector(".masthead-right");
+        const a=bar.getBoundingClientRect(),m=mast.getBoundingClientRect();
+        const navVisible=nav&&getComputedStyle(nav).display!=="none"&&nav.getBoundingClientRect().width>0;
+        const rightVisible=right&&getComputedStyle(right).display!=="none"&&right.getBoundingClientRect().width>0;
+        const n=navVisible?nav.getBoundingClientRect():null,r=rightVisible?right.getBoundingClientRect():null;
+        return bar.parentElement.classList.contains("wrap")
+          &&bar.previousElementSibling===mast
+          &&a.width>0&&a.top>=m.bottom-1
+          &&a.left<=.5&&a.right>=innerWidth-.5
+          &&(!n||!r||n.right<=r.left+1);
+      }),"遥测条应位于顶栏下方并铺满页面，导航与右侧工具不得重叠");
       await page.locator('[data-telemetry-open="cpu"]').click();
       assert.equal(await page.locator("#telemetry-window").isVisible(),true);
       const windowBox=page.locator("#telemetry-window");

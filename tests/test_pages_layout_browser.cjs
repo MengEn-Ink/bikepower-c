@@ -41,6 +41,16 @@ async function routeSite(page) {
         await page.goto('https://layout.test/');
         await page.locator('#mode-home .home-hero h1').waitFor();
 
+        const wrapBox = await page.locator('.wrap').boundingBox();
+        assert.ok(wrapBox && Math.abs(wrapBox.x) < 1 && Math.abs(wrapBox.width - width) < 1, '主面板应铺满桌面视口 ' + width);
+        const shellStyles = await page.evaluate(() => ({
+          wrap: getComputedStyle(document.querySelector('.wrap')),
+          body: getComputedStyle(document.body)
+        }));
+        assert.equal(shellStyles.wrap.borderLeftWidth, '0px', '主面板不保留左侧画框线');
+        assert.equal(shellStyles.wrap.borderRightWidth, '0px', '主面板不保留右侧画框线');
+        assert.equal(shellStyles.body.backgroundColor, shellStyles.wrap.backgroundColor, '页面背景与主面板同色，不形成两侧空白');
+
         assert.equal(await page.locator('#mode-home').isVisible(), true, '默认进入最简首页');
         assert.equal(await page.locator('h1:visible').count(), 1, '首页唯一 h1');
         assert.equal(await page.locator('#mode-home .home-hero .hero-brand').textContent(), 'BikePower C');
@@ -81,6 +91,16 @@ async function routeSite(page) {
         const videoBox = await page.locator('#mode-home .home-video').boundingBox();
         const pageBox = await page.locator('#mode-home').boundingBox();
         assert.ok(videoBox && pageBox && Math.abs((videoBox.x + videoBox.width / 2) - (pageBox.x + pageBox.width / 2)) < 2, '首页视频区居中');
+        if (width >= 1280) assert.ok(pageBox.width > 1080, '宽屏首页应利用更多横向空间');
+        const softSurface = await page.evaluate(() => {
+          const strip = getComputedStyle(document.querySelector('#mode-home .home-strip'));
+          const feature = getComputedStyle(document.querySelector('#mode-home .feature-grid article'));
+          const grid = getComputedStyle(document.querySelector('#mode-home .feature-grid'));
+          return { stripRadius: parseFloat(strip.borderRadius), featureShadow: feature.boxShadow, gridGap: grid.gap };
+        });
+        assert.ok(softSurface.stripRadius >= 16, '平台区使用柔和圆角表面');
+        assert.notEqual(softSurface.featureShadow, 'none', '功能卡片使用轻阴影层级');
+        assert.notEqual(softSurface.gridGap, '1px', '功能卡片不再依赖 1px 实线网格');
         assert.equal(await page.locator('#connect-gate').isVisible(), false, '首页不自动弹出连接门');
         assert.equal(await page.evaluate(() => location.hash), '', '首页加载不自动跳转');
         assert.equal(await page.locator('.home-tools').count(), 0, '首页不展示工具卡');
