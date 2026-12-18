@@ -105,6 +105,13 @@
 - 移动端：60px 页头、规格眉题、2×2 平台网格、5 / 2 列分段目录、计数器章节标题、编号场景与能力网格、深墨电脑端交接卡；离线手册同步生成。
 - 验证：96 Node、20 浏览器入口、17 站点生成、BLE 静态门禁、离线同步、Badcase 0、配置一致性 302/0、Markdown 103 文档 0 错误全部通过；实际 Chrome 复核视频播放、controls、章节跳转、主题切换与移动 GitHub 入口。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
 
+## Pages 文案复核与去时长化（2026-12-18）
+
+- 去掉全站“67 秒 / 67 SEC”时长话术，首页与手册统一为“使用演示 / 观看演示”，保留章节时间点导航；同步 meta、移动引导、离线手册与视频 aria-label。
+- 修正事实口径：桥接校正统一“固定偏移 / 比例 / 不校正”；真实桥接等待保持 0 W、不回退模拟；手册改为支持两个下游连接、仅在控制 / 配置 / 服务表切换时保留一个操作端；刷写七步流程对齐“下载并准备固件 → 开始刷写（选择串口）”。
+- 统一首页与移动话术：`04 FEATURES`、常见使用场景、排查蓝牙适配差异、电脑端工具、与各平台无官方认证或合作关系；`operation-demos.js`、`device-status.js` 与 `docs/user/01-quickstart.md` 同步。
+- 验证：96 Node、20 浏览器入口、17 站点生成、BLE 静态门禁、离线同步、Badcase、配置一致性、Markdown 与 docs 门禁通过；实际 Chrome 复核视频与页面文案。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
+
 ## Pages 主题与体验完善（2026-12-17）
 
 - 连接门：连接成功后解锁蓝牙工具并停留在当前页；未连接 BLE 深链先回首页，连接后再进入目标工具；背景 `inert` + 焦点循环 + 关闭恢复焦点；倒计时与“立即进入”恢复可点击。

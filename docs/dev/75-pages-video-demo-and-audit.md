@@ -63,6 +63,22 @@
 - 实际 Chrome 验证桌面与移动端视频播放、播放后原生 `controls` 出现、章节跳转至 30.5 s 并高亮“03 长按配网”、主题切换与移动端 GitHub 入口。
 - `npm test --prefix tests/web-flash`：96 项 PASS；`npm run browser --prefix tests/web-flash`：20 个入口 PASS；`python3 tests/check_ble_monitor.py`、`test_prepare_web_flash_site.py`（17 项）、离线手册同步、Badcase、配置一致性（302 通过）与 Markdown 链接（103 文档）全部通过。
 
+## 文案复核与去时长化（2026-12-18）
+
+用户反馈“67 秒”属于不必要的时长信息，要求去掉并重新审核网站文案话术。
+
+- 去时长化：首页、移动引导、视频元信息条、视频 aria-label、手册视频入口与分享 meta 全部移除“67 秒 / 67 SEC”；统一使用“使用演示”“观看演示”等自然表达，保留视频章节时间点作为播放导航。
+- 话术统一：首页按钮统一为“观看演示”，功能区元信息由 `04 MODES` 改为 `04 FEATURES`；移动端“你可以这样使用”改为“常见使用场景”，“排查骑行端适配”改为“排查蓝牙适配差异”，“电脑端功能”改为“电脑端工具”；平台免责声明改为“与各平台无官方认证或合作关系”。
+- 事实口径修正：桥接校正统一为“固定偏移 / 比例 / 不校正”，不再写“固定瓦数”；真实桥接等待状态统一为“保持 0 W，持续定向重连”，不再写“60 秒恢复失败后模拟”；手册明确当前开发板支持两个下游连接，仅在 FTMS 控制、配置或切换服务表时建议保留一个操作端；刷写手册七步流程与页面实际按钮“下载并准备固件”“开始刷写（选择串口）”对齐。
+- 同步：`tools/web/operation-demos.js` 安装与真实功率指导同步话术，控制权交接演示改为“控制权”语义；`tools/web/device-status.js` 与 `docs/user/01-quickstart.md` 同步下游连接说明；离线手机手册重新生成。
+- 门禁：`tests/check_ble_monitor.py` 增加“无 67 秒文案”“无固定瓦数 / 回退模拟 / 单下游旧口径 / 连接串口并刷写旧按钮名”检查；`test_pages_layout_browser.cjs`、`test_pages_platforms_browser.cjs`、`test_ble_compatibility_browser.cjs` 同步新文案断言。
+
+### 复核
+
+- `npm test --prefix tests/web-flash`：96 项 PASS；`npm run browser --prefix tests/web-flash`：20 个入口 PASS。
+- `python3 tests/check_ble_monitor.py`、`test_prepare_web_flash_site.py`（17 项）、离线手册同步、Badcase、配置一致性、Markdown 链接与 docs 门禁全部通过。
+- 实际 Chrome 复核：首页、移动端与离线手册不再出现“67 秒 / 67 SEC”，视频播放、章节跳转、主题切换和平台入口正常。
+
 ## 发布
 
 提交并推送 `main` 后，由 CI 通过触发 `Deploy BLE Monitor and Web Flasher` 工作流部署 GitHub Pages；上线后复核首页、视频 Range 响应、封面与手机端引导页。
