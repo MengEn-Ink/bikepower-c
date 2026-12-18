@@ -117,6 +117,12 @@ async function routeSite(page) {
         assert.equal(await page.locator('h1:visible').count(), 1, '刷写页唯一 h1');
         assert.equal(await page.locator('#fw-version-select').count(), 1);
         assert.equal(await page.locator('#fw-changes').evaluate(el => el.compareDocumentPosition(document.getElementById('flash-activate')) & Node.DOCUMENT_POSITION_FOLLOWING), 4, '升级说明先于开始刷写');
+        const progressStyle = await page.locator('#firmware-preparation progress').evaluate(el => {
+          const style = getComputedStyle(el);
+          return { appearance: style.appearance, height: parseFloat(style.height), value: el.value };
+        });
+        assert.equal(progressStyle.appearance, 'none', '刷写进度条使用自定义空轨道，未下载时不显示满格默认样式');
+        assert.ok(progressStyle.height <= 10, '刷写进度条保持轻量高度');
         assert.equal(await page.locator('.nav-ble:visible').count(), 0, '未连接仍隐藏 BLE 导航');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '刷写页无横向溢出');
 

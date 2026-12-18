@@ -239,6 +239,11 @@ def main():
           "亮暗主题均提供柔和描边与轻阴影令牌", failures)
     check(".wrap{width:100%;max-width:none;margin:0;border:0;background:var(--bg)}" in experience_css,
           "桌面主面板铺满视口，不再保留两侧画框", failures)
+    check(".firmware-prep progress::-webkit-progress-value" in experience_css
+          and ".firmware-prep progress::-moz-progress-bar" in experience_css,
+          "刷写进度条使用自定义空轨道与主题填充，未下载时不冒充满格", failures)
+    check(".compat-context,.compat-permissions,.compat-existing,.compat-handoff" in experience_css,
+          "比对页折叠项统一为柔和圆角表面", failures)
     check("document.querySelector(\".masthead\").after(bar)" in device_status_js,
           "遥测条放在顶栏下方独立状态带，不挤占导航", failures)
     check("body.device-status-mobile .telemetry-bar{top:56px;display:grid" in device_status_css,
