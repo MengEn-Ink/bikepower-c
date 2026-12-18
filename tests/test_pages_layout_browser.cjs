@@ -46,6 +46,19 @@ async function routeSite(page) {
         assert.equal(await page.locator('#mode-home .home-hero h1').textContent(), '固件刷写与功能介绍');
         assert.equal(await page.locator('#mode-home .home-actions .btn.primary').count(), 1, '首页仅保留一个主操作');
         assert.equal(await page.locator('#mode-home .home-actions .btn.primary').textContent(), '打开固件刷写');
+        assert.equal(await page.locator('#mode-home .home-actions a.btn').count(), 1, '首页提供次要的视频演示入口');
+        assert.equal(await page.locator('#mode-home .home-actions a.btn').textContent(), '观看使用演示');
+        assert.equal(await page.locator('#mode-home .home-hero').evaluate(el => getComputedStyle(el).textAlign), 'center', '首页主视觉居中');
+        assert.equal(await page.locator('#mode-home .home-video').isVisible(), true, '首页显示使用演示视频区');
+        assert.equal(await page.locator('#mode-home .usage-video-el').count(), 1);
+        assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('preload'), 'none', '视频首屏不预加载');
+        assert.equal(await page.locator('#mode-home .usage-video-el').getAttribute('poster'), './usage-demo-poster.jpg');
+        assert.equal(await page.locator('#mode-home .usage-video-el source').getAttribute('src'), './usage-demo.mp4');
+        assert.equal(await page.locator('#mode-home .video-chapters button').count(), 4, '视频提供四个章节入口');
+        assert.equal(await page.locator('#mode-home .video-chapters button').first().getAttribute('data-video-time'), '8.75');
+        const videoBox = await page.locator('#mode-home .home-video').boundingBox();
+        const pageBox = await page.locator('#mode-home').boundingBox();
+        assert.ok(videoBox && pageBox && Math.abs((videoBox.x + videoBox.width / 2) - (pageBox.x + pageBox.width / 2)) < 2, '首页视频区居中');
         assert.equal(await page.locator('#connect-gate').isVisible(), false, '首页不自动弹出连接门');
         assert.equal(await page.evaluate(() => location.hash), '', '首页加载不自动跳转');
         assert.equal(await page.locator('.home-tools').count(), 0, '首页不展示工具卡');
@@ -73,9 +86,13 @@ async function routeSite(page) {
         assert.equal(await page.locator('h1:visible').count(), 1, '手册唯一 h1');
         assert.equal(await page.locator('#ch03 [data-button-demo], #ch03 [data-operation-demos]').count(), 0, '按钮演示已撤出');
         assert.equal(await page.locator('#ch03 .m-tbl').count(), 1, '按钮章节保留文字操作说明');
+        assert.equal(await page.locator('#ch03 .link-btn').count(), 1, '按钮章节提供视频演示入口');
+        assert.equal(await page.locator('.manual-intro .manual-video-link').isVisible(), true, '手册页头提供视频演示入口');
         assert.equal(await page.locator('#ch14 #ble-troubleshooting').count(), 1, '故障排查保留在手册');
         assert.equal(await page.locator('#mode-manual a[href="#/faq"]').count(), 0, '手册不露出 FAQ 入口');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '手册无横向溢出');
+        await page.locator('.manual-intro .manual-video-link').click();
+        assert.equal(await page.locator('#mode-home').isVisible(), true, '手册视频入口返回首页演示');
 
         await page.goto('https://layout.test/#/monitor');
         await page.locator('#mode-home').waitFor({ state: 'visible' });

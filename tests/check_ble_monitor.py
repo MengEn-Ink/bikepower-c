@@ -14,6 +14,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / "tools" / "web" / "ble-monitor.html"
+EXPERIENCE_JS = ROOT / "tools" / "web" / "pages-experience.js"
+VIDEO = ROOT / "tools" / "web" / "usage-demo.mp4"
+POSTER = ROOT / "tools" / "web" / "usage-demo-poster.jpg"
 SERVER = ROOT / "scripts" / "tools" / "serve_ble_monitor.py"
 OP_DOC = ROOT / "docs" / "dev" / "05-operation-test-gate.md"
 TESTS_README = ROOT / "tests" / "README.md"
@@ -37,6 +40,9 @@ def check(condition, message, failures):
 def main():
     failures = []
     check(HTML.is_file(), "存在 tools/web/ble-monitor.html", failures)
+    check(EXPERIENCE_JS.is_file(), "存在 tools/web/pages-experience.js", failures)
+    check(VIDEO.is_file() and VIDEO.stat().st_size > 1_000_000, "存在同源使用演示视频资源", failures)
+    check(POSTER.is_file() and POSTER.stat().st_size > 10_000, "存在使用演示视频封面资源", failures)
     check(SERVER.is_file(), "存在 scripts/tools/serve_ble_monitor.py", failures)
     check(SITE_BUILDER.is_file(), "存在网页刷写站点生成器", failures)
     check(SITE_BUILDER_TEST.is_file(), "存在网页刷写站点离线回归", failures)
@@ -46,6 +52,7 @@ def main():
         return 1
 
     html = HTML.read_text(encoding="utf-8")
+    experience_js = EXPERIENCE_JS.read_text(encoding="utf-8")
     server = SERVER.read_text(encoding="utf-8")
     op_doc = OP_DOC.read_text(encoding="utf-8")
     tests_readme = TESTS_README.read_text(encoding="utf-8")
@@ -223,6 +230,15 @@ def main():
         ("id=\"help-btn\"", "顶栏新增帮助入口"),
         ("id=\"help-menu\"", "帮助菜单提供重新开始引导等入口"),
         ("重新开始新手引导", "帮助菜单与手册包含重新进入引导入口"),
+        ('id="home-video"', "首页提供居中的使用演示视频区"),
+        ('id="mg-video"', "移动端使用说明页提供使用演示视频区"),
+        ('data-video-demo', "视频演示使用统一交互容器"),
+        ('preload="none"', "视频默认不预加载，避免首屏下载大文件"),
+        ('poster="./usage-demo-poster.jpg"', "视频提供同源封面帧"),
+        ('src="./usage-demo.mp4"', "视频使用同源 MP4 资源"),
+        ('data-video-time="8.75"', "视频章节可跳到上电连接"),
+        ('class="mg-github"', "移动端页头提供 GitHub 仓库入口"),
+        ("function openHomeVideo()", "手册按钮章节可跳转到首页视频演示"),
         ('id="gate-env"', "欢迎卡包含环境检测网格"),
         ('id="gate-env-serial"', "环境检测覆盖 Web Serial"),
         ('id="gate-env-https"', "环境检测覆盖 HTTPS"),
@@ -286,6 +302,10 @@ def main():
 
     check("ThreadingHTTPServer" in server and "tools/web" in server,
           "本地服务脚本从 tools/web 提供页面", failures)
+    check("Content-Range" in server and "206" in server and "Accept-Ranges" in server,
+          "本地预览服务支持视频 Range 分段与拖动", failures)
+    check("function initUsageVideo" in experience_js and "data-video-time" in experience_js,
+          "视频播放覆盖层与章节跳转有独立初始化逻辑", failures)
     check("Cache-Control" in server and "no-store" in server,
           "本地服务禁止缓存旧监控页面", failures)
     check("ble-monitor.html" in server and "127.0.0.1" in server,

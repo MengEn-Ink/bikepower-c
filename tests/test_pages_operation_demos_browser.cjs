@@ -54,13 +54,14 @@ fs.mkdirSync(screenshots, { recursive: true });
           const scope = page.locator('#mode-manual');
           await scope.locator('.manual-chapter').first().waitFor();
           assert.equal(await scope.locator('.manual-chapter').count(), 16, '手册共 16 章');
-          // 章节 03：按钮演示已撤出，保留文字与状态图，后续再补视频
+          // 章节 03：按钮交互演示已撤出，保留文字、状态图与视频演示入口
           const ch03 = scope.locator('#ch03');
           await ch03.locator('summary').click();
           assert.equal(await ch03.locator('[data-button-demo], [data-operation-demos]').count(), 0, '按钮交互演示已撤出');
           assert.equal(await ch03.locator('.m-tbl').count(), 1, '保留按钮操作表');
           assert.equal(await ch03.locator('img[src*="button-led-state"]').count(), 1, '保留按钮/LED 状态图');
-          assert.equal(await ch03.getByText(/视频演示/).count(), 0, '视频未生成前不放占位内容');
+          assert.equal(await ch03.locator('.link-btn').count(), 1, '按钮章节提供视频演示入口');
+          assert.match(await ch03.locator('.link-btn').textContent(), /观看视频演示/, '视频演示入口已接入');
           await ch03.locator('summary').click();
           // 章节 05：手机配置演示（按需加载源码）
           const ch05 = scope.locator('#ch05');

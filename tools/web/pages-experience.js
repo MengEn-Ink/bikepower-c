@@ -145,6 +145,66 @@
     }
     paint(false);
   }
+  function initUsageVideo(container) {
+    const video = container.querySelector(".usage-video-el");
+    const play = container.querySelector("[data-video-play]");
+    const frame = container.querySelector(".usage-video-frame");
+    const section = container.closest(".home-video, .mg-video");
+    const chapters = section ? [...section.querySelectorAll("[data-video-time]")] : [];
+    if (!video || !frame) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const setOverlay = visible => {
+      if (play) {
+        play.hidden = !visible;
+        play.setAttribute("aria-hidden", String(!visible));
+      }
+      frame.classList.toggle("is-playing", !visible);
+    };
+    const playVideo = () => {
+      const request = video.play();
+      if (request && request.catch) request.catch(() => {});
+    };
+    const seekAndPlay = time => {
+      const apply = () => {
+        try { video.currentTime = time; } catch (_) {}
+        playVideo();
+      };
+      if (video.readyState >= 1) apply();
+      else {
+        video.addEventListener("loadedmetadata", apply, { once: true });
+        playVideo();
+      }
+    };
+    if (play) play.addEventListener("click", playVideo);
+    video.addEventListener("play", () => setOverlay(false));
+    video.addEventListener("ended", () => setOverlay(true));
+    video.addEventListener("pause", () => {
+      if (video.ended || video.currentTime < 0.1) setOverlay(true);
+    });
+    video.addEventListener("seeked", () => {
+      if (video.currentTime < 0.1) setOverlay(true);
+    });
+    chapters.forEach(button => {
+      button.addEventListener("click", () => {
+        const time = Number(button.dataset.videoTime) || 0;
+        seekAndPlay(time);
+        if (!motion.matches) video.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+    video.addEventListener("timeupdate", () => {
+      let active = null;
+      for (const button of chapters) {
+        if (video.currentTime >= Number(button.dataset.videoTime) - 0.05) active = button;
+      }
+      for (const button of chapters) {
+        const on = button === active;
+        button.classList.toggle("is-active", on);
+        if (on) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      }
+    });
+    setOverlay(true);
+  }
   function initNavigation() {
     const groups = [...document.querySelectorAll("[data-nav-cluster]")];
     const close = () => groups.forEach(group => { group.open = false; });
@@ -163,6 +223,7 @@
   async function init() {
     initNavigation();
     document.querySelectorAll("[data-button-demo]").forEach(initDemo);
+    document.querySelectorAll("[data-video-demo]").forEach(initUsageVideo);
     if (location.protocol === "file:") {
       document.querySelectorAll("[data-page-release]").forEach(el => el.textContent = "本地预览 · 未发布");
       return;

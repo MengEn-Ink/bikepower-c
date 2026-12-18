@@ -48,6 +48,13 @@ class WebFlashSiteTest(unittest.TestCase):
                 "官方 Logo 必须随 Pages 同源打包",
             )
             self.assertIn(f'./platform-logos/{name}', (site / "index.html").read_text(encoding="utf-8"))
+        for name in ("usage-demo.mp4", "usage-demo-poster.jpg"):
+            self.assertEqual(
+                (site / name).read_bytes(),
+                (ROOT / "tools/web" / name).read_bytes(),
+                "使用演示视频与封面必须随 Pages 同源打包",
+            )
+            self.assertIn(f'./{name}', (site / "index.html").read_text(encoding="utf-8"))
 
     def test_site_materializes_referenced_canonical_manual_image(self):
         (self.source / "ble-monitor.html").write_text(

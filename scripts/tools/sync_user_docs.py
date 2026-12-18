@@ -20,6 +20,8 @@ def render():
     guide = guide.replace("正在读取 Release", "请到在线工具台查看")
     for name in re.findall(r'\./platform-logos/([A-Za-z0-9_.-]+)', guide):
         guide = guide.replace(f"./platform-logos/{name}", f"../../tools/web/platform-logos/{name}")
+    guide = guide.replace("./usage-demo.mp4", "../../tools/web/usage-demo.mp4")
+    guide = guide.replace("./usage-demo-poster.jpg", "../../tools/web/usage-demo-poster.jpg")
     guide = guide.replace(
         "./manual-images/luatos-core-esp32c3-official-reference.png",
         "https://wiki.luatos.com/chips/esp32c3/board.html",
