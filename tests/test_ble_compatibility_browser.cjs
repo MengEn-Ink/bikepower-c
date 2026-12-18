@@ -198,7 +198,7 @@ const root = path.join(__dirname, '..');
     assert.equal(await reopened.evaluate(() => autoLinkUserDisconnected), false);
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.locator('#mobile-guide').isVisible(), true);
-    assert.match(await page.locator('#mobile-guide').innerText(), /排查骑行端适配/);
+    assert.match(await page.locator('#mobile-guide').innerText(), /排查蓝牙适配差异/);
     assert.equal(await page.locator('.mobile-guide .guide-faq, .mobile-guide [data-operation-guide]').count(), 0);
     if (process.env.BP_COMPAT_SCREENSHOT_DIR)
       await page.screenshot({ path: path.join(process.env.BP_COMPAT_SCREENSHOT_DIR, 'compat-mobile.png'), fullPage: true });

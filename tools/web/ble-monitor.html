@@ -15,19 +15,19 @@ d.classList.toggle("dark",t==="dark");
 var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",t==="light"?"#fbfaf7":"#0b0b0b");})();
 </script>
 <title>BikePower C · 使用演示、固件刷写与蓝牙工具台</title>
-<meta name="description" content="BikePower C 使用说明与网页工具台：67 秒视频演示上电、调功、配网与保存，支持固件刷写、蓝牙实时监控、设备比对、通知检查、健康检查与设备状态。">
+<meta name="description" content="BikePower C 使用说明与网页工具台：视频演示上电、调功、配网与保存，支持固件刷写、蓝牙实时监控、设备比对、通知检查器、健康检查与设备状态。">
 <link rel="canonical" href="https://mengen-ink.github.io/bikepower-c/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BikePower C">
 <meta property="og:title" content="BikePower C · 使用演示与蓝牙工具台">
-<meta property="og:description" content="先看 67 秒使用演示，再完成固件刷写、实时监控与蓝牙设备调试。">
+<meta property="og:description" content="先看使用演示，再完成固件刷写、实时监控与蓝牙设备调试。">
 <meta property="og:url" content="https://mengen-ink.github.io/bikepower-c/">
 <meta property="og:image" content="https://mengen-ink.github.io/bikepower-c/usage-demo-poster.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BikePower C · 使用演示与蓝牙工具台">
-<meta name="twitter:description" content="67 秒看懂上电、调功、配网与保存，附固件刷写与蓝牙调试工具。">
+<meta name="twitter:description" content="视频看懂上电、调功、配网与保存，附固件刷写与蓝牙调试工具。">
 <meta name="twitter:image" content="https://mengen-ink.github.io/bikepower-c/usage-demo-poster.jpg">
 <link rel="stylesheet" href="./ble-compatibility.css">
 <script src="./ble-compatibility.js"></script>
@@ -1547,7 +1547,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
   <section class="mg-hero" aria-labelledby="mg-project-title">
     <span class="mg-eyebrow">OPEN SOURCE · BLE 5.0 · ESP32-C3</span>
     <h1 id="mg-project-title">让运动数据，<br>连上你的应用。</h1>
-    <p>BikePower 是开源的蓝牙骑行与跑步工具：模拟运动数据、桥接真实功率计，也帮助排查骑行 App 与码表的适配差异。</p>
+    <p>BikePower 是开源的蓝牙骑行与跑步工具：可模拟运动数据、桥接真实功率计，也能帮助排查骑行 App 与码表的蓝牙适配差异。</p>
     <div class="platform-support" role="group" aria-labelledby="mg-platform-title">
       <h2 id="mg-platform-title">支持骑行平台</h2>
       <ul class="platform-list">
@@ -1556,7 +1556,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <li><a href="https://www.onelap.cn/index.html" target="_blank" rel="noopener noreferrer" aria-label="顽鹿 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/onelap.png" width="264" height="80" alt="" decoding="async"></span><span>顽鹿</span></a></li>
         <li><a href="https://www.weqidou.com/" target="_blank" rel="noopener noreferrer" aria-label="骑鬥 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/qidou.png" width="228" height="86" alt="" decoding="async"></span><span>骑鬥</span></a></li>
       </ul>
-      <p class="platform-note">通过蓝牙连接，具体功能以平台与设备模式为准。<br>骑鬥同屏心率需独立心率带；非官方认证或合作。</p>
+      <p class="platform-note">通过蓝牙连接，具体功能以平台与设备模式为准。<br>骑鬥同屏心率需独立心率带；与各平台无官方认证或合作关系。</p>
     </div>
   </section>
 
@@ -1565,11 +1565,11 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
   </nav>
   <section class="mg-sec mg-video" id="mg-video" aria-labelledby="mg-video-title">
     <h2 class="mg-h" id="mg-video-title">使用演示</h2>
-    <p class="mg-video-lead">67 秒看懂上电连接、按钮调功、长按配网与手机保存退出。</p>
-    <div class="video-meta-bar"><span>USE GUIDE / 67 SEC</span><span>中文字幕 · 模拟演示</span></div>
+    <p class="mg-video-lead">从通电连接到手机保存，一次看懂完整操作流程。</p>
+    <div class="video-meta-bar"><span>USE GUIDE</span><span>中文字幕 · 模拟演示</span></div>
     <figure class="usage-video" data-video-demo>
       <div class="usage-video-frame">
-        <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" width="1280" height="720" aria-label="BikePower C 使用说明演示，67 秒，内嵌中文字幕">
+        <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" width="1280" height="720" aria-label="BikePower C 使用演示，内嵌中文字幕">
           <source src="./usage-demo.mp4" type="video/mp4">
           您的浏览器不支持视频播放，可<a href="./usage-demo.mp4">直接打开使用演示视频</a>。
         </video>
@@ -1591,12 +1591,12 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     <p class="mg-scope">模拟数据用于体验、开发与测试，不是实际运动测量；真实来源以功率计数据为准。</p>
   </section>
   <section class="mg-sec mg-scenes" aria-labelledby="mg-scenes-title">
-    <h2 class="mg-h" id="mg-scenes-title">你可以这样使用。</h2>
+    <h2 class="mg-h" id="mg-scenes-title">常见使用场景</h2>
     <div class="mg-scene-list">
       <article><h3>调试骑行数据链路</h3><p>用可配置的模拟功率、踏频和心率，检查应用的设备连接、读数与数据处理。</p></article>
-      <article><h3>桥接真实功率计</h3><p>接收功率计数据，进行固定瓦数或比例校正，再通过开发板输出；断开或开发板复位后自动恢复连接。</p></article>
+      <article><h3>桥接真实功率计</h3><p>接收功率计数据，进行固定偏移或比例校正，再通过开发板输出；断开或开发板复位后自动恢复连接。</p></article>
       <article><h3>验证跑步模式</h3><p>切换速度、步频与心率等跑步数据，测试应用对跑步传感器的读取。</p></article>
-      <article><h3>排查骑行端适配</h3><p>分别采集正常第三方设备和开发板，比较服务、能力位与通知差异，定位需要补齐的功能。</p></article>
+      <article><h3>排查蓝牙适配差异</h3><p>分别采集第三方设备和开发板，比较服务、能力位与通知差异，定位需要补齐的功能。</p></article>
     </div>
   </section>
   <section class="mg-sec mg-howto" aria-labelledby="mg-howto-title">
@@ -1609,7 +1609,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     </ol>
   </section>
   <section class="mg-desk" aria-labelledby="mg-desk-title">
-    <div class="mg-desk-head"><div><h2 id="mg-desk-title">电脑端功能</h2><p>实时监控、设备比对与固件刷写请在电脑 Chrome / Edge 上使用。</p></div></div>
+    <div class="mg-desk-head"><div><h2 id="mg-desk-title">电脑端工具</h2><p>实时监控、设备比对与固件刷写请在电脑 Chrome / Edge 上使用。</p></div></div>
     <code class="mg-url" id="mg-url">https://mengen-ink.github.io/bikepower-c/</code>
     <div class="mg-actions">
       <button class="btn primary big" id="mg-copy" type="button" onclick="mgCopyLink()">复制桌面端链接</button>
@@ -1627,7 +1627,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
     </dl>
   </section>
 
-  <footer class="mg-foot"><a href="https://github.com/MengEn-Ink/bikepower-c" rel="noopener">项目主页</a><span>安装与电脑工具请使用桌面 Chrome / Edge</span><span data-page-release>本地预览 · 未发布</span></footer>
+  <footer class="mg-foot"><a href="https://github.com/MengEn-Ink/bikepower-c" rel="noopener">项目主页</a><span>固件刷写与电脑工具请使用桌面 Chrome / Edge</span><span data-page-release>本地预览 · 未发布</span></footer>
 </div>
 <div class="wrap">
   <header class="masthead">
@@ -1666,7 +1666,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         </button>
         <div class="help-menu hidden" id="help-menu" role="menu" aria-label="帮助与新手引导">
           <button class="help-item" type="button" role="menuitem" data-theme-follow onclick="closeHelpMenu();followSystemTheme()"><b>主题跟随系统</b><span id="help-theme-state">当前：<em>暗色</em> · 跟随系统</span></button>
-          <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();startOnboardingTour()"><b>重新开始新手引导</b><span>6 步界面导览 · 约 40 秒</span></button>
+          <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();startOnboardingTour()"><b>重新开始新手引导</b><span>6 步界面导览 · 可随时退出</span></button>
           <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();switchMode('flash');openFlashGuide()"><b>打开刷写向导</b><span>插线 → 选串口 → 刷写 → 连蓝牙</span></button>
           <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();openGate({force:true})"><b>连接蓝牙设备</b><span>已授权设备与选择新设备</span></button>
           <a class="help-item" href="https://github.com/MengEn-Ink/bikepower-c" target="_blank" rel="noopener noreferrer" role="menuitem" onclick="closeHelpMenu()"><b>GitHub 仓库</b><span>MengEn-Ink/bikepower-c</span></a>
@@ -1736,10 +1736,10 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <svg class="hero-watermark" viewBox="0 0 64 64" aria-hidden="true"><path d="M37 4 22 28h11l-8 14 19-22H33z" fill="currentColor" opacity=".35"/><path d="M13 19a24 24 0 1 0 34 27M7 12a36 36 0 0 1 13-7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="35" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         <div class="hero-spec" aria-label="硬件规格"><span>ESP32-C3</span><span>BLE 5.0</span><span>USB-C</span></div>
         <h1><span class="hero-brand">BikePower <em>C</em></span><span class="hero-subtitle">固件刷写与功能介绍</span></h1>
-        <p class="lead">开源的蓝牙骑行与跑步工具。看 67 秒演示，或直接刷写固件、连接蓝牙工具。</p>
+        <p class="lead">开源的蓝牙骑行与跑步工具。看一段演示，或直接刷写固件、连接蓝牙设备。</p>
         <div class="home-actions">
           <button class="btn primary big" type="button" onclick="switchMode('flash')">打开固件刷写</button>
-          <a class="btn ghost big" href="#home-video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>观看使用演示</a>
+          <a class="btn ghost big" href="#home-video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>观看演示</a>
         </div>
         <div class="fe-preview" aria-label="最新固件">
           <span class="m-k">TARGET FIRMWARE</span>
@@ -1750,13 +1750,13 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
       <section class="home-video" id="home-video" aria-labelledby="home-video-title">
         <div class="home-section-head">
           <span class="eyebrow">01 / VIDEO GUIDE</span>
-          <h2 id="home-video-title">67 秒使用演示</h2>
+          <h2 id="home-video-title">使用演示</h2>
           <p>上电连接、按钮调功、长按配网，最后在手机里保存并退出。</p>
         </div>
-        <div class="video-meta-bar"><span>USE GUIDE / 67 SEC</span><span>中文字幕 · 模拟演示</span></div>
+        <div class="video-meta-bar"><span>USE GUIDE</span><span>中文字幕 · 模拟演示</span></div>
         <figure class="usage-video" data-video-demo>
           <div class="usage-video-frame">
-            <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" width="1280" height="720" aria-label="BikePower C 使用说明演示，67 秒，内嵌中文字幕">
+            <video class="usage-video-el" preload="none" playsinline poster="./usage-demo-poster.jpg" width="1280" height="720" aria-label="BikePower C 使用演示，内嵌中文字幕">
               <source src="./usage-demo.mp4" type="video/mp4">
               您的浏览器不支持视频播放，可<a href="./usage-demo.mp4">直接打开使用演示视频</a>。
             </video>
@@ -1780,14 +1780,14 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
           <li><a href="https://www.weqidou.com/" target="_blank" rel="noopener noreferrer" aria-label="骑鬥 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/qidou.png" width="228" height="86" alt="" decoding="async"></span><span>骑鬥</span></a></li>
         </ul>
         <div class="strip-capabilities"><span class="strip-cap-label">协议与接口</span><span class="strip-chips"><span>BLE 5.0</span><span>CPS</span><span>HRS</span><span>CSC</span><span>FTMS</span><span>USB-C</span></span></div>
-        <p class="home-strip-note">通过蓝牙连接，具体功能以平台与设备模式为准。骑鬥同屏心率需独立心率带；非官方认证或合作。</p>
+        <p class="home-strip-note">通过蓝牙连接，具体功能以平台与设备模式为准。骑鬥同屏心率需独立心率带；与各平台无官方认证或合作关系。</p>
       </div>
       <section class="home-section home-features" aria-labelledby="home-features-title">
         <div class="features-intro">
           <span class="eyebrow">02 / CAPABILITIES</span>
           <h2 id="home-features-title">一个设备，<br>连接运动与调试。</h2>
           <p>可配置模拟数据、桥接真实功率计，或在手机和电脑上完成配置与适配排查。</p>
-          <div class="features-meta"><span>04 MODES</span><span>ESP32-C3</span><span>BLE 5.0</span></div>
+          <div class="features-meta"><span>04 FEATURES</span><span>ESP32-C3</span><span>BLE 5.0</span></div>
         </div>
         <div class="feature-grid">
           <article>
@@ -1796,7 +1796,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
           </article>
           <article>
             <div class="feature-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 7h4a4 4 0 0 1 0 8h-2M13 17h4"/></svg><span class="feature-num">02</span></div>
-            <h3>真实功率计桥接</h3><p>接收功率计数据，固定瓦数或比例校正后由开发板输出；断开或复位后自动恢复。</p>
+            <h3>真实功率计桥接</h3><p>接收功率计数据，固定偏移或比例校正后由开发板输出；断开或复位后自动恢复。</p>
           </article>
           <article>
             <div class="feature-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg><span class="feature-num">03</span></div>
@@ -1804,7 +1804,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
           </article>
           <article>
             <div class="feature-head"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 8h4M10 12h4M10 16h2"/></svg><span class="feature-num">04</span></div>
-            <h3>手机配置</h3><p>长按进入配网热点，在手机浏览器修改骑行、跑步、用户资料与设备信息。</p>
+            <h3>手机配置</h3><p>长按并二次确认进入配网热点，在手机浏览器修改骑行、跑步、用户资料与设备信息。</p>
           </article>
         </div>
       </section>
@@ -1817,7 +1817,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
       <header class="swap-head">
         <span class="eyebrow">FIRMWARE · USB SERIAL</span>
         <h1>固件刷写</h1>
-        <p class="page-lead">选择版本，连接 USB 数据线，按提示完成安装与校验。</p>
+        <p class="page-lead">选择版本，下载并校验固件，再用 USB 数据线完成刷写。</p>
       </header>
       <div class="swap-grid">
         <aside class="swap-notes" aria-label="版本说明">
@@ -2185,7 +2185,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <h1>使用手册</h1>
             <p>按任务查找步骤；连接异常可在「故障排查」中查看分类处理。</p>
           </div>
-          <button class="link-btn manual-video-link" type="button" onclick="openHomeVideo()">观看 67 秒使用演示 →</button>
+          <button class="link-btn manual-video-link" type="button" onclick="openHomeVideo()">观看演示 →</button>
         </header>
         <details class="home-directory"><summary>查找具体操作 · 详细目录</summary><ol class="toc-list toc-clone" data-toc-clone></ol></details>
         <div class="manual-more"><h2>按步骤操作</h2></div>
@@ -2205,10 +2205,10 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <h3 class="ch-sub">网页端烧录 · 七步流程</h3>
             <ol class="m-steps">
               <li><p>用桌面版 <b>Chrome</b> 或 <b>Edge</b> 打开项目 GitHub Pages 或备用入口。</p></li>
+              <li><p>在「板型」选择开发板类型，在「目标固件」核对版本和文件名；<b>当前发行目标为通用 ESP32-C3 合并固件</b>。需要旧版时选择历史版本并勾选回滚确认。</p></li>
+              <li><p>点击「<b>下载并准备固件</b>」，等待下载和 SHA256 校验完成。</p></li>
               <li><p>用支持数据传输的 USB 线把开发板连接到电脑。</p></li>
-              <li><p>选择对应的开发板，核对版本和文件名。<b>当前发行目标仅通用 ESP32-C3 合并固件，正式版本以刷写页为准</b>；需要旧版时在「目标固件」的版本下拉框选择历史版本，并勾选回滚风险确认。</p></li>
-              <li><p>点击「<b>连接串口并刷写</b>」。</p></li>
-              <li><p>在浏览器弹出的串口列表里<b>选择开发板端口</b>。</p></li>
+              <li><p>点击「<b>开始刷写（选择串口）</b>」，在浏览器弹出的串口列表里选择开发板端口。</p></li>
               <li><p>按网页提示确认并等待烧录完成。</p></li>
               <li><p>重新上电或按一下 <kbd>RST</kbd> 复位键，设备启动。</p></li>
             </ol>
@@ -2290,7 +2290,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
               </div>
             </figure>
             <div class="m-callout">按钮调功步进默认 <code>20 W</code>，在设备配网页「设备设置」中可改为 <code>5-50 W</code>。调功示例适用于模拟固定骑行模式。</div>
-            <div class="m-callout"><b>视频演示：</b>67 秒看懂上电连接、按钮调功、长按配网与手机保存。<button class="link-btn" type="button" onclick="openHomeVideo()">观看视频演示 →</button></div>
+            <div class="m-callout"><b>视频演示：</b>上电连接、按钮调功、长按配网与手机保存。<button class="link-btn" type="button" onclick="openHomeVideo()">观看演示 →</button></div>
           </div>
         </section>
 
@@ -2468,7 +2468,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <ol class="m-steps">
               <li><p>转动曲柄唤醒功率计，解除其他 App 占用；在设备配网页选择「<b>真实</b>」来源并主动扫描。</p></li>
               <li><p>选择命中 <b>CPS</b> 的设备，无名称也可用；点击测试，等待两份合法样本确认来源，0 W 样本也有效。</p></li>
-              <li><p>可保存三台主备设备，设置首选、删除或满容量替换；固定瓦数、比例或不校正三选一，三台共享。</p></li>
+              <li><p>可保存三台主备设备，设置首选、删除或满容量替换；固定偏移、比例或不校正三选一，三台共享。</p></li>
               <li><p>核对名称和有效 DIS 字段；真实来源默认关闭心率，手动开启后心率仍为模拟。</p></li>
               <li><p>点击「<b>保存并启用桥接</b>」正式应用；查看配置来源、实际来源、连接状态以及原始与校正值。</p></li>
             </ol>
@@ -2574,7 +2574,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
               <li><p>点「释放连接并开始实测」后本站所有标签页暂停连接，刷新后仍暂停。在目标端验证发现、连接、数据、重连及可选控制；建议连续连接 5 次、稳定收数 30 分钟。</p></li>
               <li><p>保存人工记录并导出 JSON。导入记录仍是人工证据；关闭目标端连接后，结束实测并手动重新连接网页。</p></li>
             </ol>
-            <div class="m-callout">开发板仅支持一个下游连接。网页占用可能导致目标搜不到或连不上；身份复制不能补齐 GATT、Feature 或私有控制协议。诊断建议需在具体目标版本上验证。</div>
+            <div class="m-callout">开发板支持两个下游连接，但进行 FTMS 控制、修改配置或切换服务表时，仍建议只保留一个操作端；设备比对实测前，本站会主动暂停网页连接。身份复制不能补齐 GATT、Feature 或私有控制协议，诊断建议需在具体目标版本上验证。</div>
             <h3 class="ch-sub">进站连接：蓝牙是主连接，USB 串口只用于刷写</h3>
             <p class="m-p">需要蓝牙工具时，点右上角「<b>连接蓝牙设备</b>」，授权后工具导航、具体工具页和状态栏才会显示；刷新页面时会自动重连上次的设备。页面右上角常驻<b>连接胶囊</b>：绿点 = 已连接，红点 = 已断开，黄点 = 连接中或镜像其他标签页。点胶囊可查看厂商 / 型号 / 固件，切换设备、断开或直接写入身份。</p>
             <div class="m-callout">USB 数据线与 Web Serial 只在「固件刷写」页使用；刷完后拔掉数据线也没关系，其余所有工具都走蓝牙。未连接时只显示首页、固件刷写与使用手册，蓝牙工具全部隐藏。</div>
@@ -3788,7 +3788,7 @@ function renderBridgeConfig(c){
   return '<details class="config-group bridge-config" open><summary>骑行输出来源与功率校正</summary><div class="config-fields">'+
     configSelect("cfg-cycling-source","骑行输出来源",c.cycling_source,[[0,"模拟"],[1,"真实功率计"]],"首次扫描、测试及绑定请在设备配网页完成。")+
     '<div class="form-field"><span class="field-label">已绑定功率计</span><strong>'+escapeHtml(peer)+'</strong><span class="field-hint">'+escapeHtml(address)+' · Pages 保留当前绑定，不更换功率计。</span></div>'+
-    backups+configSelect("cfg-bridge-calibration","功率校正",c.bridge_calibration,[[0,"原始功率"],[1,"固定瓦数偏移"],[2,"百分比比例"]],"停踩 0W 保持为 0；最终输出限制为 0–2000W。")+
+    backups+configSelect("cfg-bridge-calibration","功率校正",c.bridge_calibration,[[0,"原始功率"],[1,"固定偏移"],[2,"百分比比例"]],"停踩 0W 保持为 0；最终输出限制为 0–2000W。")+
     configField("cfg-bridge-watts","瓦数偏移",c.bridge_watts,-200,200,1,"单位 W；仅固定偏移时生效。")+
     configField("cfg-bridge-percent","百分比偏移",(c.bridge_percent_x10/10-100).toFixed(1),-50,200,.1,"相对原功率增减；+200% 表示输入 × 3。旧固件最多支持 +50%，超出会拒绝保存。")+
     '<div class="field-hint span-all">真实桥接提供 CPS/CSC，不提供 FTMS 或模拟速度。来源切换保存后需断开并重建服务。首次切到真实来源时默认关闭模拟心率，可在广播数据项中手动开启。保存后才切换设备输出。</div></div></details>';
@@ -4966,11 +4966,11 @@ const MANUAL_META = {
   "ch08":{num:8,title:"设备配网 · 名称与广播",kicker:"DEVICE",points:["在设备设置区修改名称","保存后可能需要重新配对","身份写入与真实来源选择分别操作"]},
   "ch09":{num:9,title:"设备配网 · 按钮步进",kicker:"BUTTON STEP",points:["范围 5-50 W，默认 20 W","用于模拟固定骑行调功","保存成功后生效"]},
   "ch10":{num:10,title:"电脑工具台 · LED 指示",kicker:"LED",points:["在设备 NVS 中读取并编辑","普通单色 LED 表示节奏，RGB 板表示颜色","写入后回读核对"]},
-  "ch11":{num:11,title:"设备配网 · 真实功率主备",kicker:"POWER BRIDGE",points:["最多三台 CPS，无名称也可用","共享校正，真实 0 W 保持 0 W","60 秒恢复失败后模拟，低频定向探测"]},
+  "ch11":{num:11,title:"设备配网 · 真实功率主备",kicker:"POWER BRIDGE",points:["最多三台 CPS，无名称也可用","共享校正，真实 0 W 保持 0 W","等待时保持 0 W，持续定向重连"]},
   "ch12":{num:12,title:"设备配网 · 设备信息",kicker:"ABOUT",points:["展开设备区","记录板型、版本、Git ID 与构建时间","页面更新与固件发布分别核对"]},
   "ch13":{num:13,title:"保存和退出配网",kicker:"SAVE",points:["整份草稿保存，失败保留修改","默认 300 秒，仅主动续期延长","先保存，再关闭 WiFi 并确认"]},
   "ch14":{num:14,title:"故障排查",kicker:"TROUBLESHOOT",points:["按错误阶段分类，只处理目标设备","不清空全部配对、不改 MAC","刷机后连不上先删除对应 BP_xxxx 旧配对"]},
-  "ch15":{num:15,title:"记住这 4 步",kicker:"TL;DR",points:["连接 → 进配网 → 保存 → 关闭 WiFi","适合贴在设备旁或打印","任何陌生场景都按这 4 步就对了"]},
+  "ch15":{num:15,title:"记住这 4 步",kicker:"TL;DR",points:["连接 → 进配网 → 保存 → 关闭 WiFi","适合贴在设备旁或打印","日常使用按这 4 步即可"]},
   "ch16":{num:16,title:"设备比对与模板写入",kicker:"WEB TOOLS",points:["按 GATT 私有服务识别开发板，不看设备名","参考设备只读，只向开发板写入","写入后回读校验，可一键恢复内置值"]},
 };
 let MANUAL_INITED=false;
@@ -5962,7 +5962,7 @@ async function autoConnect(reason){
       catch(err){log("自动连接「"+name+"」失败："+err.message,"warn");}
     }
     if(!isSingleConnected())setAutoLinkStatus("附近没有发现已授权设备。确认开发板已上电，或点「扫描并连接设备」。","err");
-    if(!isSingleConnected()&&gateOpen&&gateState()==="auto"&&!mirrorState)setGate("choose",{note:"没有找到上次的设备在广播。确认已上电、未被手机 App 占用，或选择其他设备。"});
+    if(!isSingleConnected()&&gateOpen&&gateState()==="auto"&&!mirrorState)setGate("choose",{note:"没有找到上次的设备在广播。确认已上电、未被其他设备占满两个下游连接，或选择其他设备。"});
     return isSingleConnected();
   }finally{autoLinkBusy=false;renderTabRelay();}
 }

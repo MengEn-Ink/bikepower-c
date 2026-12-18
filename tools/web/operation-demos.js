@@ -128,7 +128,7 @@
   }
   function suiteMarkup() {
     return `<nav class="operation-tabs" aria-label="操作演示场景">${[
-      ["button", "按钮配网"], ["save", "保存生效"], ["bridge", "功率校正"], ["handoff", "连接交接"]
+      ["button", "按钮配网"], ["save", "保存生效"], ["bridge", "功率校正"], ["handoff", "控制权交接"]
     ].map(([key, title], i) => `<button type="button" data-operation-tab="${key}" aria-pressed="${i === 0}">${title}</button>`).join("")}</nav>
       <p class="operation-disclaimer">模拟演示 · 可以放心练习</p>
       <section data-operation-panel="button">${buttonMarkup(true)}
@@ -161,16 +161,16 @@
       </section>
       <section data-operation-panel="handoff" class="hidden">
         <h3>先断开网页，再连接 App。</h3>
-        <div class="handoff-diagram" data-handoff-owner="web"><div data-owner-node="web">网页<span data-owner-web>已连接</span></div><svg viewBox="0 0 100 30" aria-hidden="true"><path d="M0 15h100" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/></svg><div data-owner-node="board">BikePower<span>1 个下游连接</span></div><svg viewBox="0 0 100 30" aria-hidden="true"><path d="M0 15h100" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/></svg><div data-owner-node="app">骑行 App<span data-owner-app>等待连接</span></div></div>
-        <p class="operation-feedback" data-handoff-status role="status" aria-live="polite">网页正在占用连接，先释放后再去 App。</p>
-        <div class="operation-controls"><button type="button" class="btn primary" data-handoff-release>演示释放网页连接</button><button type="button" class="btn" data-handoff-app>演示 App 配对</button><button type="button" class="btn ghost" data-handoff-reset>重置</button></div>
-        <div class="story-controls"><button type="button" class="btn" data-story-play="handoff">播放操作</button><button type="button" class="btn ghost" data-story-next="handoff">下一步</button><span data-story-state="handoff">占用失败 → 网页释放 → App 连接</span></div>
-        <p class="operation-caution"><b>注意</b>设备一次只连接一个 App 或网页。实际交接请点连接详情中的“释放网页连接”。</p>
+        <div class="handoff-diagram" data-handoff-owner="web"><div data-owner-node="web">网页<span data-owner-web>已连接</span></div><svg viewBox="0 0 100 30" aria-hidden="true"><path d="M0 15h100" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/></svg><div data-owner-node="board">BikePower<span>2 个下游连接</span></div><svg viewBox="0 0 100 30" aria-hidden="true"><path d="M0 15h100" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/></svg><div data-owner-node="app">骑行 App<span data-owner-app>等待连接</span></div></div>
+        <p class="operation-feedback" data-handoff-status role="status" aria-live="polite">网页正在占用控制权，先释放后再去 App。</p>
+        <div class="operation-controls"><button type="button" class="btn primary" data-handoff-release>演示释放网页控制</button><button type="button" class="btn" data-handoff-app>演示 App 配对</button><button type="button" class="btn ghost" data-handoff-reset>重置</button></div>
+        <div class="story-controls"><button type="button" class="btn" data-story-play="handoff">播放操作</button><button type="button" class="btn ghost" data-story-next="handoff">下一步</button><span data-story-state="handoff">控制冲突 → 网页释放 → App 连接</span></div>
+        <p class="operation-caution"><b>注意</b>进行 FTMS 控制、修改配置或切换服务表时，只保留一个操作端；连接骑行 App 前可先释放网页连接。</p>
       </section>`;
   }
   const guides = {
     install: { title: "电脑安装", device: "computer", labels: ["设备", "安装进度"], frames: [
-      ["接好数据线，选择你的设备。", 0, ["BikePower · 已选择", "等待安装"], "连接串口并刷写", "ready"],
+      ["接好数据线，选择你的设备。", 0, ["BikePower · 已选择", "等待安装"], "开始刷写（选择串口）", "ready"],
       ["按弹窗确认，等待写入。", 1, ["BikePower · 已连接", "正在安装 60%"], "正在安装", "working"],
       ["看到完成提示，关闭弹窗后重新接电。", 1, ["BikePower · 已安装", "Installation complete!"], "关闭", "success"]
     ], note: "电脑 Chrome / Edge + 数据线；安装中别拔线。擦除会清掉配置。" },
@@ -219,7 +219,7 @@
       ["先转动曲柄唤醒，再开始扫描。", 0, ["功率计 · 已发现", "等待测试"], "选择并测试", "ready"],
       ["选择设备，等待实际功率数据。", 1, ["功率计 · 已选择", "200 W → 202 W"], "测试成功", "working"],
       ["测试成功后保存，再核对 App 输出。", 1, ["真实功率计 · 已保存", "原始 200 W → 输出 220 W"], "保存成功", "success"]
-    ], note: "测试不等于保存。断线可能回退模拟，请查看实际来源；最多保存三台，共享校正。" },
+    ], note: "测试不等于保存。真实来源断线或停踩时保持 0 W，不回退模拟；最多保存三台，共享校正。" },
     about: { title: "核对设备版本", labels: ["当前设备", "安装版本"], frames: [
       ["展开设备信息。", 0, ["BikePower", "等待读取"], "查看设备", "ready"],
       ["查看安装版本。", 1, ["BikePower · 已读取", "示例版本"], "核对版本", "working"],
@@ -309,9 +309,9 @@
       q(".handoff-diagram").dataset.handoffOwner = link.owner;
       q("[data-owner-web]").textContent = link.owner === "web" ? "已连接" : "已释放";
       q("[data-owner-app]").textContent = link.owner === "app" ? "已连接 · 接收数据" : "等待连接";
-      q("[data-handoff-status]").textContent = link.status === "occupied" ? "连接失败：另一端仍在占用。请先释放网页连接。" :
+      q("[data-handoff-status]").textContent = link.status === "occupied" ? "控制冲突：另一端仍在操作。请先释放网页控制。" :
         link.owner === "app" ? "交接成功：App 已连接，网页保持断开。" :
-        link.owner === "none" ? "已释放：设备恢复广播，可以在 App 配对。" : "网页正在占用连接，先释放后再去 App。";
+        link.owner === "none" ? "已释放：现在可以在 App 中连接。" : "网页正在占用控制权，先释放后再去 App。";
       q("[data-handoff-release]").disabled = link.owner !== "web";
     }
     const instructions = {

@@ -61,7 +61,7 @@ fs.mkdirSync(screenshots, { recursive: true });
           assert.equal(await ch03.locator('.m-tbl').count(), 1, '保留按钮操作表');
           assert.equal(await ch03.locator('img[src*="button-led-state"]').count(), 1, '保留按钮/LED 状态图');
           assert.equal(await ch03.locator('.link-btn').count(), 1, '按钮章节提供视频演示入口');
-          assert.match(await ch03.locator('.link-btn').textContent(), /观看视频演示/, '视频演示入口已接入');
+          assert.match(await ch03.locator('.link-btn').textContent(), /观看演示/, '视频演示入口已接入');
           await ch03.locator('summary').click();
           // 章节 05：手机配置演示（按需加载源码）
           const ch05 = scope.locator('#ch05');

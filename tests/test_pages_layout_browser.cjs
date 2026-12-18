@@ -51,7 +51,7 @@ async function routeSite(page) {
         assert.equal(await page.locator('#mode-home .home-actions .btn.primary').count(), 1, '首页仅保留一个主操作');
         assert.equal(await page.locator('#mode-home .home-actions .btn.primary').textContent(), '打开固件刷写');
         assert.equal(await page.locator('#mode-home .home-actions a.btn').count(), 1, '首页提供次要的视频演示入口');
-        assert.equal(await page.locator('#mode-home .home-actions a.btn').textContent(), '观看使用演示');
+        assert.equal(await page.locator('#mode-home .home-actions a.btn').textContent(), '观看演示');
         assert.equal(await page.locator('#mode-home .home-hero').evaluate(el => getComputedStyle(el).textAlign), 'center', '首页主视觉居中');
         assert.equal(await page.locator('#mode-home .home-video').isVisible(), true, '首页显示使用演示视频区');
         assert.equal(await page.locator('#mode-home .usage-video-el').count(), 1);

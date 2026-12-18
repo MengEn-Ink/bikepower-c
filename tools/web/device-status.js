@@ -18,7 +18,7 @@
   const range=(id)=>`<label>时间 <select id="${id}"><option value="60000">最近 1 分钟</option><option value="300000">最近 5 分钟</option></select></label>`;
   host.classList.add("telemetry-page");
   host.innerHTML=`<div class="telemetry-heading"><h1>设备状态</h1><div class="actions"><button class="btn primary" id="telemetry-connect">连接设备</button><button class="btn ghost" id="telemetry-release">释放网页连接</button></div></div>
-    <p>观察开发板的内存余量、CPU 百分比与蓝牙链路。与本站其他工具共用连接；连接骑行 App 或码表前，请释放网页连接。</p>
+    <p>观察开发板的内存余量、CPU 百分比与蓝牙链路。与本站其他工具共用连接；进行 FTMS 控制或切换服务前，请先释放网页连接。</p>
     <div id="telemetry-state" class="telemetry-state" role="status">未连接 · 点击连接设备</div>
     <div class="telemetry-controls">${select("telemetry-page-kind")}${range("telemetry-page-range")}<button class="btn ghost sm" id="telemetry-page-pause">暂停画面</button><button class="btn ghost sm" id="telemetry-export">导出真实采样</button></div>
     <div id="telemetry-page-chart"></div><div class="telemetry-grid"><div id="telemetry-page-detail" class="telemetry-detail"></div><div id="telemetry-session" class="telemetry-detail"></div></div>

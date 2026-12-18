@@ -190,6 +190,7 @@ def main():
         ('class="strip-capabilities"', "平台条区分协议与接口能力"),
         ('class="features-intro"', "功能区采用编辑式引言布局"),
         ('class="feature-num"', "功能卡片提供编号与图标层级"),
+        ('04 FEATURES', "功能区元信息使用 FEATURES 而非 MODES"),
         ("--accent-fill:#f5c451", "实心金按钮两种主题都用独立 --accent-fill"),
         ("--on-accent:#0b0b0b", "金色实底上的文字两种主题都保持墨黑"),
         ('bikepower.theme.v1', "主题偏好使用带版本号的 localStorage key"),
@@ -203,6 +204,18 @@ def main():
     ]
     for token, message in required_html_tokens:
         check(token in html, message, failures)
+    # ---------- 网站文案与事实口径 ----------
+    check("67 秒" not in html and "67秒" not in html and "67 SEC" not in html,
+          "网站文案不再突出演示时长", failures)
+    check("固定瓦数" not in html,
+          "桥接校正统一使用固定偏移话术", failures)
+    check("60 秒恢复失败后模拟" not in html,
+          "真实桥接等待状态不再误写为回退模拟", failures)
+    check("开发板仅支持一个下游连接" not in html,
+          "手册不再误写为仅支持单一下游连接", failures)
+    operation_demos = (ROOT / "tools" / "web" / "operation-demos.js").read_text(encoding="utf-8")
+    check("连接串口并刷写" not in html and "连接串口并刷写" not in operation_demos,
+          "手册与演示统一使用开始刷写（选择串口）话术", failures)
     # 暗色表面色只允许出现在 :root 令牌里，组件/弹窗必须走变量，否则亮色主题会漏出暗块
     for dark_hex in ("#100f0e", "#171614", "#1e1c19", "#2e2c29"):
         check(html.count(dark_hex) == 1,

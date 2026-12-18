@@ -79,7 +79,7 @@ test('三种校正保持0W，固定值与比例遵守输出上限', () => {
   assert.equal(api.correctedPower(1900, 'percent', 200), 2000);
   assert.equal(api.correctedPower(10, 'offset', -200), 0);
 });
-test('网页占用时App不能连接，释放后才能交接', () => {
+test('控制权占用时需先释放再交接', () => {
   if (!api) return;
   let state = api.handoff(null, 'app');
   assert.equal(state.owner, 'web');

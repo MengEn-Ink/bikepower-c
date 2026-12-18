@@ -74,7 +74,7 @@ const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript
           assert.equal(layout.touch && layout.contained && layout.text && layout.filter, true);
           assert.ok(layout.noteSize >= 14);
           assert.match(layout.note, /骑鬥同屏心率需独立心率带/);
-          assert.match(layout.note, /非官方认证或合作/);
+          assert.match(layout.note, /无官方认证或合作关系/);
           if (width <= 390) assert.ok(layout.bottom < 700, '平台说明在手机首屏内');
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '页面无横向溢出');
           const first = support.locator('a').first();
