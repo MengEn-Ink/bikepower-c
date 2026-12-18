@@ -57,6 +57,7 @@
 ## Pages 全站布局回归
 
 - `node tests/test_pages_layout_browser.cjs`：浅深主题 × 900/1280/1600 px，七个原路由、三分区导航、激活态、菜单关闭/键盘焦点、首页内容顺序、顶栏文字与横向溢出；已接入 `npm run browser --prefix tests/web-flash`。
+- `node tests/test_pages_video_browser.cjs`：真实 Range 分段下验证首屏不请求视频、悬停/触摸按需预热、播放、缓冲提示、播放中切换主题保留进度、章节跳转与移动端播放；已接入 `npm run browser --prefix tests/web-flash`。
 - 可用 `BIKEPOWER_CHROMIUM_PATH` 显式指定现有 Chromium 可执行文件；未指定时沿用 Playwright 默认。只启动独立无头测试，不读取用户浏览器资料，不触发真实蓝牙或串口请求。
 - 本轮变化及实物/Safari 未覆盖边界见 [布局更新记录](../docs/dev/41-pages-layout-refresh.md)。
 
@@ -294,8 +295,9 @@ python3 scripts/tools/device_acceptance.py init --board generic-c3 --operator "�
 | 文件 | 用途 |
 |------|------|
 | `tools/web/ble-monitor.html` | Web Bluetooth 客户端、全量 NVS 配置编辑器与 ESP Web Tools 刷写页；实时曲线支持四档时间范围、逐点读数、统计、暂停和 CSV 导出 |
-| `tools/web/pages-experience.css` / `.js` | 功能分区、响应布局、按钮四场景教学与独立页面更新时间；教学不操作硬件 |
+| `tools/web/pages-experience.css` / `.js` | 功能分区、响应布局、首页视频播放与独立页面更新时间；不操作硬件 |
 | `tests/test_pages_experience.cjs` | 固定时刻验证长按回滚、确认/超时、短按和页面时间信息 |
+| `tests/test_pages_video_browser.cjs` | Range 分段视频预热、播放、缓冲反馈、主题换源保进度、章节跳转与移动端播放 |
 | `tests/test_pages_experience_browser.cjs` | 两主题 × 六宽度真实操作、播放/暂停/逐步、减少动画、移动介绍/场景/锚点/主题、旧教程无残留与桌面导航 |
 | `tests/test_pages_operation_demos.cjs` | 独立教学模型：持按/回滚/确认边界、草稿失败重试、0W 与连接交接 |
 | `tests/test_pages_operation_demos_browser.cjs` | 浅深主题四宽度、真实控件与键盘持按、减少动画、离线、无 BLE/串口设备请求 |

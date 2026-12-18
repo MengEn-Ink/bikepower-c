@@ -98,12 +98,20 @@
 - 细节续优化：刷写页 `progress` 改为自定义空轨道与金色/绿色填充，未下载时不再显示浏览器默认满格条；比对页 `compat-context`、`compat-permissions`、`compat-existing`、`compat-handoff` 与采集卡片改为圆角软表面，移除硬底边线；`test_pages_layout_browser.cjs` 与 `test_pages_capture_browser.cjs` 增加对应样式断言，离线手机手册同步。
 - 验证：96 项 Node 测试、20 个浏览器入口、17 项站点生成测试、BLE 监控静态门禁、离线手机手册同步、Badcase 0、配置一致性 302/0、Markdown 103 文档 0 错误、docs 门禁 80 PASS / 2 WARN / 0 FAIL 全部通过。真机 `BP_`（`generic-c3`，固件 `4.5.3`）只读遥测 E2E 两轮通过：每轮 32 条通知、8 个完整快照，空闲堆最低 130624 / 130724 B，CPU 峰值 3.52% / 3.44%，RSSI -29 / -30 dBm，uptime 推进、退订与重连通过；串口 `/dev/cu.usbmodem101` 在线，本轮未刷写以避免覆盖 NVS。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
 
+## Pages CSS 深度清理与视频响应优化（2026-12-18）
+
+- CSS 清理：`tools/web/pages-experience.css` 删除历史 `.button-demo` 旧教学样式、无效选择器与重复覆盖声明，合并 80 组同选择器基础规则；859 行 / 76,151 字节收敛为 674 行 / 61,985 字节（规则块 829→644，声明 2,771→2,283，体积约 -18.6%）。清理前后在 320–1600px 边界宽度、亮暗主题、桌面全部模式与移动引导下计算样式 0 差异，关键截图 0 像素差异。
+- 视频资源：暗/亮两版从原始 1080p 源重压为 1280×720 / 30 fps / H.264 High L4.0 `yuv420p` / CRF 25 / GOP 60，AAC-LC 80 kbps 单声道 48 kHz，`moov` 位于 `mdat` 前；暗色 3,142,671 字节（372 kbps）、亮色 3,087,611 字节（366 kbps），较原 5.9 MB / 5.8 MB 各降约 47%；音频 -16.5 LUFS、真峰值 -1.0 dBFS，无单声道降混削波。
+- 播放响应：首屏保持 `preload="none"` 不请求视频；悬停先取 metadata、停留 140 ms 后升级 auto，键盘聚焦 / 按下 / 触摸 / 点击立即预热；新增可访问的加载与缓冲状态层（加载、缓冲、切主题、失败重试），播放 Promise 分类处理 `AbortError` / `NotAllowedError` / 加载失败；播放中切换主题等待 `loadedmetadata → seek → seeked` 后恢复进度、控制条与播放状态；章节跳转等待 metadata 与 `seeked` 再播放。
+- 回归门禁：新增 `tests/test_pages_video_browser.cjs`（真实 HTTP Range 分段：首屏不请求、预热、播放、缓冲提示、换源保进度、章节跳转、移动端触摸）；`tests/check_ble_monitor.py` 增加 4 MB 上限、faststart、状态节点、预热与缓冲层检查；浏览器入口增至 21 个；离线手机手册同步。
+- 验证：96 项 Node、21 个浏览器入口、17 项站点生成、BLE 监控静态门禁、离线同步、Badcase 0、配置一致性 302/0、Markdown 103 文档 0 错误与 docs 门禁全部通过；两份视频完整解码通过。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
+
 ## Pages 首页视频演示与网页端复核（2026-12-18）
 
-- 首页视频：桌面最简首页改为居中主视觉，保留唯一主操作“打开固件刷写”，新增次要入口“观看使用演示”；接入 67.5 秒 1080p 使用演示视频与 1280×720 封面，`preload="none"` 不拖慢首屏，提供播放覆盖层和 4 个章节跳转（上电连接 / 按钮调功 / 长按配网 / 手机保存）。
+- 首页视频：桌面最简首页改为居中主视觉，保留唯一主操作“打开固件刷写”，新增次要入口“观看使用演示”；接入使用演示视频与 1280×720 封面（视频现网约 3.0 MB，见上方 CSS 与视频响应优化），`preload="none"` 不拖慢首屏，提供播放覆盖层和 4 个章节跳转（上电连接 / 按钮调功 / 长按配网 / 手机保存）。
 - 移动端与手册：移动只读引导页新增“视频演示”导航与同源视频区，页头补 GitHub 仓库入口；离线手机手册同步并改写相对路径；手册页头和第 3 章“按钮日常操作”增加视频入口，可返回首页演示。
 - 网页端复核：更新 title/description/OG/Twitter 并补视频封面分享图；本地预览服务支持 HTTP Range（206 / Content-Range / Accept-Ranges），视频可拖动；去除相关标题负字距，保持 9px 圆角、44px 触控目标、亮暗对比度与单主操作预算，900px 边界和短屏无横向溢出。
-- 资源：`tools/web/usage-demo.mp4` 为火山引擎豆包语音 Doubao TTS 3.0 · 云舟 3.0 配音净版（67.5 秒，H.264 + AAC，-16.2 LUFS，真峰值 -1.1 dBFS）；封面 `tools/web/usage-demo-poster.jpg` 86 KB。
+- 资源：`tools/web/usage-demo.mp4` 为火山引擎豆包语音 Doubao TTS 3.0 · 云舟 3.0 配音净版（约 67.5 秒，H.264 + AAC；网页版 1280×720，约 3.0 MB，-16.5 LUFS，真峰值 -1.0 dBFS）；封面 `tools/web/usage-demo-poster.jpg` 86 KB。
 - 细节复核：首页内容统一 1080px 内容轴，视频/章节条/平台条/功能卡片左右对齐；移除固件假进度线并改为状态点；视频初始隐藏原生控制条，播放后显示；900–1100px 未连接首页恢复单行导航；移动导航芯片按宽度切 5 列/2 列，去除相关负字距，强化卡片与标签在亮暗主题下的边界层级。
 - 验证：96 项 Node 测试、20 个浏览器入口、17 项站点生成测试、BLE 监控静态门禁、离线手机手册同步与 Badcase 门禁全部 PASS；实际 Chrome 验证视频播放、章节跳转和手册入口。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
 
@@ -123,7 +131,7 @@
 
 ## Pages 主题自适应演示视频（2026-12-18）
 
-- 新增暖纸亮色版 `usage-demo-light.mp4`（67.5 秒，1080p / 30fps，4.7 MB）与 `usage-demo-poster-light.jpg`，复用原配音和四章节时间点；暗色版保留原视频与封面。
+- 新增暖纸亮色版 `usage-demo-light.mp4`（约 67.5 秒；当前网页版 1280×720 / 30fps / 约 2.9 MB）与 `usage-demo-poster-light.jpg`，复用原配音和四章节时间点；暗色版同步优化为 1280×720 / 约 3.0 MB。
 - 页面按 `data-theme` 自动选择视频与封面，播放中切换主题保存时间并继续播放；视频元信息条、边框、封面与页面亮暗主题统一；`preload="none"` 下播放前不请求视频。
 - 移动端、离线手机手册及 `sync_user_docs.py` 路径改写同步；新增双资源打包、主题切换与离线路径回归。
 - 验证：96 Node、20 浏览器入口、17 站点生成、BLE 静态门禁、离线同步、Badcase、配置一致性 302/0、Markdown 103 文档与 docs 门禁通过；实际 Chrome 验证亮/暗视频播放与播放中主题切换。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
