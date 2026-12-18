@@ -42,6 +42,13 @@ def check(condition, message, failures):
         print(f"{TAG} FAIL {message}")
 
 
+def mp4_faststart(path):
+    data = path.read_bytes()
+    moov = data.find(b"moov")
+    mdat = data.find(b"mdat")
+    return 0 <= moov < mdat
+
+
 def main():
     failures = []
     check(HTML.is_file(), "存在 tools/web/ble-monitor.html", failures)
@@ -49,10 +56,15 @@ def main():
     check(EXPERIENCE_CSS.is_file(), "存在 tools/web/pages-experience.css", failures)
     check(DEVICE_STATUS_JS.is_file(), "存在 tools/web/device-status.js", failures)
     check(DEVICE_STATUS_CSS.is_file(), "存在 tools/web/device-status.css", failures)
-    check(VIDEO.is_file() and VIDEO.stat().st_size > 1_000_000, "存在同源使用演示视频资源", failures)
+    check(VIDEO.is_file() and 1_000_000 < VIDEO.stat().st_size < 4_000_000,
+          "暗色使用演示视频存在且控制在网页版 4 MB 内", failures)
     check(POSTER.is_file() and POSTER.stat().st_size > 10_000, "存在使用演示视频封面资源", failures)
-    check(VIDEO_LIGHT.is_file() and VIDEO_LIGHT.stat().st_size > 1_000_000, "存在亮色使用演示视频资源", failures)
+    check(VIDEO_LIGHT.is_file() and 1_000_000 < VIDEO_LIGHT.stat().st_size < 4_000_000,
+          "亮色使用演示视频存在且控制在网页版 4 MB 内", failures)
     check(POSTER_LIGHT.is_file() and POSTER_LIGHT.stat().st_size > 10_000, "存在亮色使用演示视频封面资源", failures)
+    if VIDEO.is_file() and VIDEO_LIGHT.is_file():
+        check(mp4_faststart(VIDEO) and mp4_faststart(VIDEO_LIGHT),
+              "两份演示视频 moov 位于 mdat 前，支持首字节即起播", failures)
     check(SERVER.is_file(), "存在 scripts/tools/serve_ble_monitor.py", failures)
     check(SITE_BUILDER.is_file(), "存在网页刷写站点生成器", failures)
     check(SITE_BUILDER_TEST.is_file(), "存在网页刷写站点离线回归", failures)
@@ -281,6 +293,7 @@ def main():
         ('id="home-video"', "首页提供居中的使用演示视频区"),
         ('id="mg-video"', "移动端使用说明页提供使用演示视频区"),
         ('data-video-demo', "视频演示使用统一交互容器"),
+        ('data-video-status', "视频区提供可访问的加载与缓冲状态节点"),
         ('preload="none"', "视频默认不预加载，避免首屏下载大文件"),
         ('poster="./usage-demo-poster.jpg"', "视频提供同源封面帧"),
         ('src="./usage-demo.mp4"', "视频使用同源 MP4 资源"),
@@ -363,6 +376,10 @@ def main():
           "视频播放覆盖层与章节跳转有独立初始化逻辑", failures)
     check("syncTheme" in experience_js and "MutationObserver" in experience_js and "data-theme" in experience_js,
           "视频演示会随网页主题同步切换", failures)
+    check("pointerenter" in experience_js and "touchstart" in experience_js and "warm(" in experience_js,
+          "视频仅在悬停、触摸或播放意图后按需预热", failures)
+    check("is-buffering" in experience_js and ".usage-video-status" in experience_css,
+          "视频加载与缓冲状态有独立反馈层", failures)
     check("Cache-Control" in server and "no-store" in server,
           "本地服务禁止缓存旧监控页面", failures)
     check("ble-monitor.html" in server and "127.0.0.1" in server,

@@ -149,14 +149,38 @@
     const video = container.querySelector(".usage-video-el");
     const play = container.querySelector("[data-video-play]");
     const frame = container.querySelector(".usage-video-frame");
+    const status = container.querySelector("[data-video-status]");
     const section = container.closest(".home-video, .mg-video");
     const chapters = section ? [...section.querySelectorAll("[data-video-time]")] : [];
     if (!video || !frame) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let switchingTheme = false;
+    let switchCleanup = null;
+    let switchToken = 0;
+    let savedPlayback = null;
+    let pendingPlay = false;
+    let playAttempt = 0;
+    let seekCleanup = null;
+    let hoverTimer = 0;
+    let warmIntent = false;
+    let loadFailed = false;
+    let statusText = "";
     const themeName = () => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
     const themeSource = theme => video.dataset[theme === "light" ? "srcLight" : "srcDark"] || "";
     const themePoster = theme => video.dataset[theme === "light" ? "posterLight" : "posterDark"] || "";
+    const saveData = () => Boolean(navigator.connection && navigator.connection.saveData);
+    const setStatus = (text = "", state = "") => {
+      if (statusText === text && (status ? status.dataset.state || "" : "") === state) return;
+      statusText = text;
+      if (status) {
+        status.textContent = text;
+        if (state) status.dataset.state = state;
+        else delete status.dataset.state;
+      }
+      const busy = Boolean(text) && state !== "error";
+      frame.classList.toggle("is-buffering", busy);
+      frame.setAttribute("aria-busy", String(busy));
+    };
     const setOverlay = visible => {
       if (play) {
         play.hidden = !visible;
@@ -164,6 +188,76 @@
       }
       frame.classList.toggle("is-playing", !visible);
     };
+    // 首屏保持 preload=none，只在悬停、触摸、聚焦或播放意图出现后预热。
+    const warm = (mode = "auto") => {
+      warmIntent = true;
+      if (switchingTheme || loadFailed) return;
+      const target = mode === "metadata" ? "metadata" : "auto";
+      if (video.preload === "auto" || (video.preload === "metadata" && target === "metadata")) return;
+      video.preload = target;
+      if (video.readyState === 0 && video.networkState === 0) {
+        try { video.load(); } catch (_) {}
+      }
+    };
+    const cancelSwitch = () => {
+      if (switchCleanup) {
+        switchCleanup();
+        switchCleanup = null;
+      }
+    };
+    const cancelSeek = () => {
+      if (seekCleanup) {
+        seekCleanup();
+        seekCleanup = null;
+      }
+    };
+    const capturePlayback = () => {
+      if (savedPlayback) return savedPlayback;
+      const ended = video.ended;
+      return {
+        time: ended ? 0 : Number.isFinite(video.currentTime) ? video.currentTime : 0,
+        playing: !video.paused && !ended,
+        rate: video.playbackRate,
+        controls: video.controls
+      };
+    };
+    const handlePlayError = (error, token) => {
+      if (token !== playAttempt) return;
+      if (error && error.name === "AbortError") {
+        if (!switchingTheme) pendingPlay = false;
+        return;
+      }
+      pendingPlay = false;
+      setOverlay(true);
+      if (error && error.name === "NotAllowedError") {
+        setStatus("");
+        return;
+      }
+      video.dataset.themeReady = "false";
+      setStatus("视频加载失败，点击重试", "error");
+    };
+    const requestPlay = () => {
+      if (switchingTheme) return;
+      pendingPlay = true;
+      const token = ++playAttempt;
+      if (video.readyState < 3) setStatus("正在加载视频…");
+      let request;
+      try {
+        request = video.play();
+      } catch (error) {
+        handlePlayError(error, token);
+        return;
+      }
+      if (!request || typeof request.then !== "function") return;
+      request.then(() => {
+        if (token !== playAttempt) return;
+        if (!video.paused) {
+          pendingPlay = false;
+          setStatus("");
+        }
+      }).catch(error => handlePlayError(error, token));
+    };
+    // 播放中换主题时保留进度与控制条，等待新资源 seek 完成后再恢复播放。
     const syncTheme = preservePlayback => {
       const theme = themeName();
       const nextSrc = themeSource(theme);
@@ -173,79 +267,232 @@
         return;
       }
       const unchanged = video.getAttribute("src") === nextSrc;
-      if (!preservePlayback || unchanged || (video.readyState === 0 && video.currentTime === 0 && !video.controls)) {
-        if (!unchanged) video.src = nextSrc;
+      if (unchanged) {
+        video.poster = nextPoster;
+        if (!switchingTheme) video.dataset.themeReady = "true";
+        return;
+      }
+      const idle = !switchingTheme && !pendingPlay && video.paused && video.currentTime < 0.1 && !video.controls;
+      if (!preservePlayback || idle) {
+        cancelSwitch();
+        cancelSeek();
+        switchToken++;
+        switchingTheme = false;
+        savedPlayback = null;
+        loadFailed = false;
+        video.src = nextSrc;
+        if (warmIntent) {
+          video.preload = "auto";
+          try { video.load(); } catch (_) {}
+        }
         video.poster = nextPoster;
         video.dataset.themeReady = "true";
         return;
       }
-      const wasPlaying = !video.paused && !video.ended;
-      const wasEnded = video.ended;
-      const time = wasEnded ? 0 : video.currentTime;
-      const rate = video.playbackRate;
-      const hadControls = video.controls;
+      const state = capturePlayback();
+      cancelSwitch();
+      cancelSeek();
+      const token = ++switchToken;
       switchingTheme = true;
+      savedPlayback = state;
+      pendingPlay = false;
+      playAttempt++;
+      loadFailed = false;
       video.dataset.themeReady = "false";
       video.poster = nextPoster;
       video.src = nextSrc;
+      video.preload = "auto";
       video.load();
-      let finished = false;
+      setStatus("正在切换主题…");
+      let settled = false;
       let timer = 0;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
+      const cleanup = () => {
         clearTimeout(timer);
-        video.playbackRate = rate;
-        video.controls = hadControls || wasPlaying;
-        video.dataset.themeReady = "true";
-        if (wasPlaying) {
-          const request = video.play();
-          if (request && request.catch) request.catch(() => {});
-        }
-        setOverlay(!wasPlaying && time < 0.1);
-        switchingTheme = false;
+        video.removeEventListener("error", onError);
+        video.removeEventListener("loadedmetadata", onMetadata);
+        video.removeEventListener("loadeddata", onReady);
+        video.removeEventListener("canplay", onReady);
+        video.removeEventListener("seeked", onSeeked);
+        switchCleanup = null;
       };
-      timer = setTimeout(finish, 3000);
-      video.addEventListener("error", finish, { once: true });
-      video.addEventListener("loadedmetadata", () => {
-        if (time > 0.01) {
-          video.addEventListener("seeked", finish, { once: true });
-          try { video.currentTime = Math.min(time, video.duration || time); } catch (_) { finish(); }
-        } else {
-          finish();
+      const finish = ok => {
+        if (settled || token !== switchToken) return;
+        settled = true;
+        cleanup();
+        const restore = savedPlayback || state;
+        switchingTheme = false;
+        savedPlayback = null;
+        video.playbackRate = restore.rate;
+        video.controls = restore.controls || restore.playing;
+        if (!ok) {
+          pendingPlay = false;
+          video.dataset.themeReady = "false";
+          setOverlay(true);
+          setStatus("视频加载失败，点击重试", "error");
+          return;
         }
-      }, { once: true });
+        video.dataset.themeReady = "true";
+        if (restore.playing) {
+          setStatus("正在恢复播放…");
+          requestPlay();
+        } else {
+          pendingPlay = false;
+          setStatus("");
+          setOverlay(restore.time < 0.1);
+        }
+      };
+      const onError = () => finish(false);
+      const onReady = () => finish(true);
+      const onSeeked = () => finish(true);
+      const onMetadata = () => {
+        if (token !== switchToken) return;
+        if (state.time > 0.01) {
+          video.removeEventListener("loadeddata", onReady);
+          video.removeEventListener("canplay", onReady);
+          video.addEventListener("seeked", onSeeked, { once: true });
+          try { video.currentTime = Math.min(state.time, video.duration || state.time); } catch (_) { finish(true); }
+        } else {
+          video.removeEventListener("loadedmetadata", onMetadata);
+        }
+      };
+      switchCleanup = cleanup;
+      timer = setTimeout(() => finish(false), 8000);
+      video.addEventListener("error", onError, { once: true });
+      video.addEventListener("loadedmetadata", onMetadata, { once: true });
+      video.addEventListener("loadeddata", onReady, { once: true });
+      video.addEventListener("canplay", onReady, { once: true });
     };
     const playVideo = () => {
+      if (switchingTheme) return;
+      cancelSeek();
       if (video.ended) {
         try { video.currentTime = 0; } catch (_) {}
       }
-      const request = video.play();
-      if (request && request.catch) request.catch(() => {});
+      const retry = loadFailed || Boolean(video.error);
+      loadFailed = false;
+      if (retry) {
+        try { video.load(); } catch (_) {}
+      }
+      warm("auto");
+      requestPlay();
     };
+    // 章节跳转先等 metadata 与 seeked，避免从旧位置短暂起播。
     const seekAndPlay = time => {
-      const apply = () => {
-        try { video.currentTime = time; } catch (_) {}
-        playVideo();
+      if (switchingTheme) return;
+      cancelSeek();
+      const retry = loadFailed || Boolean(video.error);
+      loadFailed = false;
+      if (retry) {
+        try { video.load(); } catch (_) {}
+      }
+      warm("auto");
+      pendingPlay = true;
+      setStatus("正在定位章节…");
+      let finished = false;
+      let timer = 0;
+      const cleanup = () => {
+        clearTimeout(timer);
+        video.removeEventListener("loadedmetadata", onMetadata);
+        video.removeEventListener("seeked", onSeeked);
+        seekCleanup = null;
       };
-      if (video.readyState >= 1) apply();
+      const start = () => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        if (video.readyState < 3) setStatus("正在加载视频…");
+        else setStatus("");
+        requestPlay();
+      };
+      const onSeeked = () => start();
+      const seek = () => {
+        if (finished) return;
+        const target = Math.min(time, video.duration || time);
+        if (Math.abs(video.currentTime - target) < 0.05 && video.readyState >= 3) {
+          start();
+          return;
+        }
+        video.addEventListener("seeked", onSeeked, { once: true });
+        try { video.currentTime = target; } catch (_) { start(); return; }
+        timer = setTimeout(start, 800);
+      };
+      const onMetadata = () => {
+        if (!finished) seek();
+      };
+      seekCleanup = cleanup;
+      if (video.readyState >= 1) seek();
       else {
-        video.addEventListener("loadedmetadata", apply, { once: true });
-        playVideo();
+        video.addEventListener("loadedmetadata", onMetadata, { once: true });
+        timer = setTimeout(() => {
+          if (finished) return;
+          finished = true;
+          cleanup();
+          pendingPlay = false;
+          loadFailed = true;
+          video.dataset.themeReady = "false";
+          setOverlay(true);
+          setStatus("视频加载失败，点击重试", "error");
+        }, 8000);
       }
     };
+    const clearHover = () => {
+      clearTimeout(hoverTimer);
+      hoverTimer = 0;
+    };
     if (play) play.addEventListener("click", playVideo);
+    frame.addEventListener("pointerenter", event => {
+      if (event.pointerType === "touch" || saveData()) return;
+      warm("metadata");
+      clearHover();
+      hoverTimer = setTimeout(() => {
+        hoverTimer = 0;
+        if (frame.matches(":hover")) warm("auto");
+      }, 140);
+    });
+    frame.addEventListener("pointerleave", clearHover);
+    frame.addEventListener("pointerdown", () => warm("auto"));
+    frame.addEventListener("touchstart", () => warm("auto"), { passive: true });
+    frame.addEventListener("focusin", () => warm("auto"));
     frame.addEventListener("click", event => {
-      if (event.target.closest("button") || video.controls) return;
+      if (event.target.closest("button") || video.controls || frame.classList.contains("is-buffering")) return;
       playVideo();
     });
     video.addEventListener("play", () => {
+      video.dataset.themeReady = "true";
       video.controls = true;
       setOverlay(false);
     });
-    video.addEventListener("ended", () => setOverlay(true));
+    video.addEventListener("playing", () => {
+      pendingPlay = false;
+      setStatus("");
+    });
+    video.addEventListener("waiting", () => {
+      if (!video.paused && !switchingTheme) setStatus("正在缓冲…");
+    });
+    video.addEventListener("stalled", () => {
+      if (!video.paused && !switchingTheme) setStatus("正在缓冲…");
+    });
+    video.addEventListener("canplay", () => {
+      if (!video.paused && !switchingTheme && statusText === "正在缓冲…") setStatus("");
+    });
+    video.addEventListener("loadstart", () => { loadFailed = false; });
+    video.addEventListener("error", () => {
+      if (switchingTheme) return;
+      loadFailed = true;
+      pendingPlay = false;
+      video.dataset.themeReady = "false";
+      setOverlay(true);
+      setStatus("视频加载失败，点击重试", "error");
+    });
+    video.addEventListener("ended", () => {
+      pendingPlay = false;
+      setStatus("");
+      setOverlay(true);
+    });
     video.addEventListener("pause", () => {
       if (switchingTheme) return;
+      pendingPlay = false;
+      if (statusText === "正在缓冲…") setStatus("");
       if (video.ended || video.currentTime < 0.1) setOverlay(true);
     });
     video.addEventListener("seeked", () => {
