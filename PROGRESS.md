@@ -112,6 +112,13 @@
 - 统一首页与移动话术：`04 FEATURES`、常见使用场景、排查蓝牙适配差异、电脑端工具、与各平台无官方认证或合作关系；`operation-demos.js`、`device-status.js` 与 `docs/user/01-quickstart.md` 同步。
 - 验证：96 Node、20 浏览器入口、17 站点生成、BLE 静态门禁、离线同步、Badcase、配置一致性、Markdown 与 docs 门禁通过；实际 Chrome 复核视频与页面文案。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
 
+## Pages 主题自适应演示视频（2026-12-18）
+
+- 新增暖纸亮色版 `usage-demo-light.mp4`（67.5 秒，1080p / 30fps，4.7 MB）与 `usage-demo-poster-light.jpg`，复用原配音和四章节时间点；暗色版保留原视频与封面。
+- 页面按 `data-theme` 自动选择视频与封面，播放中切换主题保存时间并继续播放；视频元信息条、边框、封面与页面亮暗主题统一；`preload="none"` 下播放前不请求视频。
+- 移动端、离线手机手册及 `sync_user_docs.py` 路径改写同步；新增双资源打包、主题切换与离线路径回归。
+- 验证：96 Node、20 浏览器入口、17 站点生成、BLE 静态门禁、离线同步、Badcase、配置一致性 302/0、Markdown 103 文档与 docs 门禁通过；实际 Chrome 验证亮/暗视频播放与播放中主题切换。详见 [docs/dev/75-pages-video-demo-and-audit.md](docs/dev/75-pages-video-demo-and-audit.md)。
+
 ## Pages 主题与体验完善（2026-12-17）
 
 - 连接门：连接成功后解锁蓝牙工具并停留在当前页；未连接 BLE 深链先回首页，连接后再进入目标工具；背景 `inert` + 焦点循环 + 关闭恢复焦点；倒计时与“立即进入”恢复可点击。

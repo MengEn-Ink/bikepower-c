@@ -79,6 +79,22 @@
 - `python3 tests/check_ble_monitor.py`、`test_prepare_web_flash_site.py`（17 项）、离线手册同步、Badcase、配置一致性、Markdown 链接与 docs 门禁全部通过。
 - 实际 Chrome 复核：首页、移动端与离线手册不再出现“67 秒 / 67 SEC”，视频播放、章节跳转、主题切换和平台入口正常。
 
+## 主题自适应演示视频（2026-12-18）
+
+用户确认按推荐方案实现“双视频 + 主题联动”，并要求视频区与页面主题统一。
+
+- 亮色视频：新增 `tools/web/usage-demo-light.mp4`（67.5 秒，1920×1080，30 fps，H.264 + AAC，4.7 MB）和 `tools/web/usage-demo-poster-light.jpg`（1280×720，90 KB）。复用原配音与四章节时间点（8.75 / 19.2 / 30.5 / 41.8 s），画面按网站暖纸亮色主题重绘；暗色版继续使用 `usage-demo.mp4` 与 `usage-demo-poster.jpg`。
+- 页面联动：`ble-monitor.html` 为两处视频声明 `data-src-dark/light` 与 `data-poster-dark/light`，并增加 `--video-poster`、`--video-chrome-*` 令牌；`pages-experience.css` 使封面、元信息条与边框随主题统一；`pages-experience.js` 通过 `MutationObserver` 监听 `data-theme`，初始化时选择对应视频与封面，切换主题时同步换源。
+- 播放中切换：未播放时直接换源；已加载或播放时保存 `currentTime`、暂停状态与 `controls`，换源并恢复时间后继续播放；视频资源就绪前以主题封面占位，避免错误封面闪烁；`preload="none"` 保持首屏不下载，播放前不请求视频。
+- 移动与离线：移动端只读引导页、离线手机手册同步双视频/双封面路径；`sync_user_docs.py` 同时改写 HTML 与内嵌 CSS 中的视频/封面相对路径。
+- 测试：`check_ble_monitor.py` 增加双视频/双封面与主题令牌门禁；`test_prepare_web_flash_site.py` 校验四个资源随 Pages 打包；`test_pages_layout_browser.cjs`、`test_pages_experience_browser.cjs`、`test_pages_operation_demos_browser.cjs` 覆盖主题换源、封面同步与离线路径。
+
+### 复核
+
+- 亮/暗视频均为 67.5 秒、1920×1080、30 fps、H.264 + AAC，四章节时间点一致；亮色视频 4.7 MB，暗色视频 6.0 MB。
+- 实际 Chrome 验证：亮色主题加载亮色视频与封面，暗色主题加载暗色版；播放中切换主题后当前时间保留并继续播放，原生 `controls` 保持；章节跳转、移动端切换与离线手册路径正常。
+- `npm test --prefix tests/web-flash`：96 项 PASS；`npm run browser --prefix tests/web-flash`：20 个入口 PASS；站点生成 17 项、BLE 门禁、离线同步、Badcase、配置一致性、Markdown 与 docs 门禁全部通过。
+
 ## 发布
 
 提交并推送 `main` 后，由 CI 通过触发 `Deploy BLE Monitor and Web Flasher` 工作流部署 GitHub Pages；上线后复核首页、视频 Range 响应、封面与手机端引导页。
