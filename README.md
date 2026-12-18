@@ -4,7 +4,7 @@
 
 [在线工具台与网页刷写](https://mengen-ink.github.io/bikepower-c/) · [快速上手](docs/user/01-quickstart.md) · [用户手册](docs/user/02-user-manual.md) · [文档索引](docs/INDEX.md)
 
-Pages 手册分为设备按键与手机操作：手机机身内复用实际配置页，支持保存失败重试、功率计测试与跑步切换。可查看 [离线操作演示](design-demos/bikepower-ui/operation-demos/index.html) 与 [配网动画](design-demos/bikepower-ui/operation-demos/wifi.gif)；线上页面通过 GitHub Actions 发布，部署状态以最新工作流为准。
+Pages 手册分为设备按键与手机操作：手机机身内复用实际配置页，支持保存失败重试、功率计测试与跑步切换。可查看 [离线操作演示](docs/design/operation-demos/index.html) 与 [配网动画](docs/design/operation-demos/wifi.gif)；线上页面通过 GitHub Actions 发布，部署状态以最新工作流为准。
 
 ## 能力与版本
 
@@ -62,7 +62,7 @@ Pages 手册分为设备按键与手机操作：手机机身内复用实际配�
 | `tools/web/` | Pages 电脑工具台与手机手册 |
 | `test/`、`tests/` | Host 单测、协议向量、静态门禁、浏览器与真机工具 |
 | `scripts/` | 构建、烧录、串口守护与维护工具 |
-| `docs/` | 使用说明、当前技术规范、Code Wiki 与历史归档 |
+| `docs/` | 使用说明、当前技术规范、Code Wiki、设计演示（`docs/design/`）与历史归档 |
 
 准备 ESP-IDF 环境后执行：
 
@@ -87,7 +87,7 @@ python3 scripts/tools/serve_ble_monitor.py
 
 分别访问 `http://127.0.0.1:8080/` 和 `http://127.0.0.1:8766/`。Pages 预览不拉取发行固件，刷写入口显示不可用。
 
-新版配置页先展示核心数值：新设备默认固定模拟功率、踏频与随动心率，其他模式、来源及广播兼容按需展开；已有配置正常恢复，展开不提交、收起保留草稿。月亮/太阳图标切换主题并记住选择，体重、FTP 和阈值心率固定在顶部。五项参数统一为目标与右侧 `±浮动` 同栏，下方滑杆调浮动；配速保留分钟与秒输入，非法值就近提示。机器人强度用分档滑杆，联动 W/kg、功率和 FTP 范围。可打开 [离线交互模拟](design-demos/bikepower-ui/configuration-preview/configuration.html)和[渐进配置与验证说明](docs/dev/62-portal-progressive-configuration.md)。重新生成使用 `python3 scripts/tools/export_configuration_demo.py`；专项入口为 `test_portal_theme_browser.cjs`、`test_portal_intensity_browser.cjs`、`test_portal_inputs_browser.cjs`（均在 `tests/` 下）。离线保存只修改演示数据，设备需安装包含新版页面的固件。
+新版配置页先展示核心数值：新设备默认固定模拟功率、踏频与随动心率，其他模式、来源及广播兼容按需展开；已有配置正常恢复，展开不提交、收起保留草稿。月亮/太阳图标切换主题并记住选择，体重、FTP 和阈值心率固定在顶部。五项参数统一为目标与右侧 `±浮动` 同栏，下方滑杆调浮动；配速保留分钟与秒输入，非法值就近提示。机器人强度用分档滑杆，联动 W/kg、功率和 FTP 范围。可打开 [离线交互模拟](docs/design/configuration-preview/configuration.html)和[渐进配置与验证说明](docs/dev/62-portal-progressive-configuration.md)。重新生成使用 `python3 scripts/tools/export_configuration_demo.py`；专项入口为 `test_portal_theme_browser.cjs`、`test_portal_intensity_browser.cjs`、`test_portal_inputs_browser.cjs`（均在 `tests/` 下）。离线保存只修改演示数据，设备需安装包含新版页面的固件。
 
 保存受非法输入阻止时，“定位错误”会展开并聚焦字段，保留已选运动与模式。“恢复已应用配置”撤销整页草稿并停止临时功率计测试，取消失败保留草稿；恢复不写设备配置。专项入口为 `node tests/test_portal_recovery_browser.cjs`，见[验证报告](docs/dev/64-portal-draft-recovery-validation.md)。
 

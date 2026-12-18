@@ -146,6 +146,7 @@ bikepower-c/
 │   │   ├── 04-memory-and-feature-assessment.md — 内存与新功能评估
 │   │   ├── 06-roadmap-v316.md        — v3.1.6 迭代规划（OTA 已于 v4.0.0 移除）
 │   │   └── 07-remove-ota-plan.md     — v4.0.0 移除 OTA + 网页端精简方案
+│   ├── design/               — 交互演示与设计稿（operation-demos、configuration-preview、core-portal、device-status、power-bridge）
 │   └── images/               — 配图（不编号）
 ├── .trae/rules/            — AI 规则（C/ESP-IDF 版）
 │   ├── general-rules.md      — 项目结构 + 模块边界 + 提交/发版规则

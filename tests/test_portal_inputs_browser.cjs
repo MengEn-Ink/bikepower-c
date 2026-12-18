@@ -347,7 +347,7 @@ const root = path.resolve(__dirname,'..');
     const external = [];
     touch.on('pageerror',error => errors.push(error.message));
     touch.on('request',request => {if (!request.url().startsWith('file:')) external.push(request.url());});
-    await touch.goto('file://' + path.join(root,'design-demos/bikepower-ui/configuration-preview/configuration.html'));
+    await touch.goto('file://' + path.join(root,'docs/design/configuration-preview/configuration.html'));
     await touch.waitForFunction(() => document.querySelector('#heroMetricValue').textContent === '200');
     for (const [id,max] of [['powerFloatRange',100],['cadenceFloatRange',20]]) {
       const slider = await touch.locator('#' + id).boundingBox();

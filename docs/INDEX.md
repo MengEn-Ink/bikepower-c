@@ -17,6 +17,8 @@
 
 | 文档 | 用途 |
 |---|---|
+| [Zwift 搜不到 BLE 设备核对](dev/71-zwift-ble-diagnosis.md) | Windows 11 上 Zwift 客户端 BLE DLL 加载失败的证据与结论 |
+| [Badcase 门禁](dev/73-badcase-gates.md) | 已发生事故固化的自动检查（BC-01..04）与提交流程纪律 |
 | [Pages 首页视频演示与网页端复核](dev/75-pages-video-demo-and-audit.md) | 首页居中视频、移动端演示、手册入口、Range 预览与网页端复核 |
 | [Pages AI Hero 主题与体验完善](dev/74-pages-aihero-refinement.md) | 连接门与焦点、金色预算、左目录与画框、短屏、对比度、性能与发布核验 |
 | [Agent 刷写 Skill](dev/76-agent-flash.md) | 页面复制刷写提示词，交给 WorkBuddy、Trae、Codex 系列等 Agent 按 bikepower-flash 技能用 esptool 自动刷写 |
@@ -109,9 +111,14 @@
 | [26 自动优化报告](archive/26-automatic-optimization-report.md)、[27 Pages 报告](archive/27-pages-experience-test-report.md) | 历史自动化证据 |
 | [28 异常报告](archive/28-stability-exception-test-report.md)、[29 运动交互设计](archive/29-wifi-portal-sport-mode-ux-design.md) | 历史稳定性与交互证据 |
 | [30 源码清理报告](archive/30-local-cleanup-verification-report.md) | 上一轮清理和未验收边界 |
+| [31 文案生成与分享](archive/31-pages-listing-share.md) | 已删除的移动端文案生成模块历史设计与验证记录 |
+
+## 设计资料
+
+交互演示与设计稿位于 `docs/design/`：[操作演示](design/operation-demos/index.html)、[配置页离线交互](design/configuration-preview/configuration.html)、[核心门户原型](design/core-portal/index.html)、[设备状态原型](design/device-status/index.html)、[桥接原型](design/power-bridge/index.html)。方向稿与规范见同目录 `direction-approved.md`、`design-spec.md`、`brand-spec.md`。
 
 ## 配图与维护
 
-配图唯一来源为 `images/`：[引脚](images/hardware-pinout.svg)、[架构](images/architecture.svg)、[按钮状态](images/button-led-state.svg)、[主循环](images/main-loop-flow.svg)、[WiFi 共存](images/rf-wifi-flow.svg) 与[真实串口选择截图](images/web-flash-serial-port.jpg)。Pages 构建只分发实际引用的图片。
+配图唯一来源为 `images/`：[引脚](images/hardware-pinout.svg)、[架构](images/architecture.svg)、[按钮状态](images/button-led-state.svg)、[主循环](images/main-loop-flow.svg)、[WiFi 共存](images/rf-wifi-flow.svg) 与[真实串口选择截图](images/web-flash-serial-port.jpg)。Pages 构建只分发实际引用的图片；对照用“before”截图已随目录整理清理。
 
 [AGENTS](../AGENTS.md) · [更新日志](../CHANGELOG.md) · [项目规则](../.trae/rules/general-rules.md) · [编码风格](../.trae/rules/coding-style.md) · [硬件约束](../.trae/rules/hardware-constraints.md) · [RF 共存](../.trae/rules/wifi-ble-mutex.md)

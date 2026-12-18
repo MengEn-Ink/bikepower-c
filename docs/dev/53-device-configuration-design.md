@@ -17,7 +17,6 @@
 - 页面只有浅色变量，顶栏、操作栏与部分状态色使用固定颜色。
 - 草稿与实际输出已分离，保存失败保留草稿；这一行为必须继续保持。
 
-现状截图：[手机](../images/configuration-before-mobile.png)、[桌面](../images/configuration-before-desktop.png)。
 
 ## 方案比较
 
@@ -172,7 +171,7 @@
 - 三宽浅色与深色保存失败重试、三功率计主备、共享校正、降级恢复、停踩 0 W、跑步切换通过。手机离线演示与同视口生产页面控件及截图完全一致，触屏保存通过。
 - 修正内联 CSS 压缩器：只重命名已声明的自定义变量，单次替换避免名称冲突；保留后代伪类前的空格。原压缩器会错误改写 `status-chip--ok` 等类名；浏览器断言已覆盖状态颜色与分行。
 - HTML/CSS/JS 内联总量为 96,925 字节，比原版 94,528 字节增加 2,397 字节（约 2.34 KiB），仍满足各部分与总量预算：HTML 18,973、CSS 24,542、JS 53,411 字节。页面仍存放在 Flash，由 HTTP 直接发送；没有新增设备配置字段或常驻堆缓冲。未做真机堆峰值测量。
-- [可交互离线配置页](../../design-demos/bikepower-ui/configuration-preview/configuration.html) 使用生产代码和隔离模拟接口，所有保存只作用于演示数据；旧静态设计预览继续作为设计参考。
+- [可交互离线配置页](../design/configuration-preview/configuration.html) 使用生产代码和隔离模拟接口，所有保存只作用于演示数据；旧静态设计预览继续作为设计参考。
 
 页面功能已提交并推送，提交 `ddd71b8`。用户追加授权部署正式 GitHub Pages，部署身份以对应 CI/Pages 的最终 SHA 为准。未烧录或发布新固件；浏览器与内联产物检查不代表新版固件已安装到设备。
 
@@ -191,4 +190,4 @@
 | `python3 scripts/inline_static.py --web-dir main/web --output /tmp/bikepower-config-web-index.h` | 内联 C 资源生成与独立 C 编译、长度检查通过；未执行 ESP-IDF 固件构建 |
 | `python3 scripts/tools/check_markdown_links.py` / `sync_user_docs.py --check` / `build_phone_demo.py --check` | 文档链接及派生来源通过 |
 
-可交互离线文件在手机/桌面双主题下实际修改、保存、主题刷新保持通过，外部网络请求为零；演示刷新会重置模拟配置数据。四张新版截图见预览目录 [说明](../../design-demos/bikepower-ui/configuration-preview/README.md)。
+可交互离线文件在手机/桌面双主题下实际修改、保存、主题刷新保持通过，外部网络请求为零；演示刷新会重置模拟配置数据。四张新版截图见预览目录 [说明](../design/configuration-preview/README.md)。

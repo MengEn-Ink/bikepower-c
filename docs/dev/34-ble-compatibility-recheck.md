@@ -102,7 +102,7 @@
 - `8e387fe`：Pages 兼容诊断、连接交接及回归接线，已推送。
 - 文档批同步规范、手册与验证记录；最终远端 CI 和 Pages 结果需按最终提交核对，源码推送不代表固件已发布或真机通过。
 
-独立的 `design-demos/bikepower-ui/device-status/` 原型保持未跟踪，未纳入本轮提交。
+独立的 `docs/design/device-status/` 原型保持未跟踪，未纳入本轮提交。
 
 FTMS 控制点 Encryption 尚未实现，因此不能宣称完整 FTMS 规范合规。配对/绑定策略、profile 切换后的旧客户端缓存，以及参考功率计私有协议都需要独立设计或设备证据。
 

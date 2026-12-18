@@ -31,7 +31,7 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(workspace_audit.classify('??', '__pycache__/x.cpython-311.pyc'), 'generated')
 
     def test_unknown_untracked_needs_review(self):
-        self.assertEqual(workspace_audit.classify('??', 'design-demos/bikepower-ui/pages-refresh/index.html'), 'review')
+        self.assertEqual(workspace_audit.classify('??', 'docs/design/pages-refresh/index.html'), 'review')
         self.assertEqual(workspace_audit.classify('??', 'tests/test_sc_send_timing.c'), 'review')
 
     def test_classify_is_not_destructive(self):

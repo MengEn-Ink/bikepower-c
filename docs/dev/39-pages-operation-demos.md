@@ -12,7 +12,7 @@
 
 新增文件：`phone-operation-demos.js/.css`、`phone-demo-adapter.js`、生成的 `phone-portal-source.js`、`build_phone_demo.py`、`export_operation_demo.py` 和 `test_phone_operation_demos_browser.cjs`。构建自动同步生产页面；离线内联。只保留一个活动屏幕，以脚本权限 sandbox、CSP、内存接口和会话消息校验隔离。
 
-交付：[手机交互演示](../../design-demos/bikepower-ui/operation-demos/index.html)、[手机 GIF](../../design-demos/bikepower-ui/operation-demos/phone.gif)、[手机 MP4](../../design-demos/bikepower-ui/operation-demos/phone.mp4) 与 [设备+手机视频](../../design-demos/bikepower-ui/operation-demos/operations.mp4)。视频分别约 14.5 秒与 21.5 秒、960 × 1280 / 25 fps；GIF 720 × 960、约 14.5 秒。点击光圈在反馈后淡出，避免弹窗出现后误指向新按钮。手机双主题、移动端、扫描与跑步效果图见目录 README。
+交付：[手机交互演示](../design/operation-demos/index.html)、[手机 GIF](../design/operation-demos/phone.gif)、[手机 MP4](../design/operation-demos/phone.mp4) 与 [设备+手机视频](../design/operation-demos/operations.mp4)。视频分别约 14.5 秒与 21.5 秒、960 × 1280 / 25 fps；GIF 720 × 960、约 14.5 秒。点击光圈在反馈后淡出，避免弹窗出现后误指向新按钮。手机双主题、移动端、扫描与跑步效果图已随目录整理清理，交互以 `index.html` 为准。
 
 验证：生产页控件位置、尺寸、标签与嵌入页一致；截图使用 PNG 解码和标准 Pixelmatch 排除抗锯齿。真实按钮的保存失败、草稿保留、重试成功、关闭确认、扫描测试、0 W、跑步、名称和骑行均通过。浅深主题四宽度、键盘、离线与单屏回归通过；最终 HTTP 构建站点在 390/1280 px 双主题实际点击通过，演示没有设备接口请求。Node 46 项、站点 14 项与 BLE 页面静态门禁通过；文档门禁 79 PASS / 2 工作区 WARN / 0 FAIL。
 
@@ -110,13 +110,12 @@
 
 ### 动画交付
 
-文件在 [操作演示目录](../../design-demos/bikepower-ui/operation-demos/)：
+文件在 [操作演示目录](../design/operation-demos/)：
 
-- [独立交互 HTML](../../design-demos/bikepower-ui/operation-demos/index.html)：离线可打开，包含四类主操作与 15 类步骤动画、播放/暂停/逐步、键盘与指针练习、主题切换。
-- [配网 GIF](../../design-demos/bikepower-ui/operation-demos/wifi.gif) 与 [配网 MP4](../../design-demos/bikepower-ui/operation-demos/wifi.mp4)：同一按钮时间轴，先按住、松开回滚、窗口内二次确认。
-- [四类操作视频](../../design-demos/bikepower-ui/operation-demos/operations.mp4)：25 秒，960 × 800，15 fps，依次展示配网、保存失败重试、校正/停踩、连接交接。
-- `wifi.png`、`save.png`、`bridge.png`、`handoff.png` 和桌面双主题/手机预览：均从实际交付页面生成。
-- `pages-390/1280-light/dark.png` 与 `hotspot-390/1280-light/dark.png`：最终本地 HTTP 站点的首页与热点步骤截图；四组合和全部 15 类补充步骤实际点击通过。
+- [独立交互 HTML](../design/operation-demos/index.html)：离线可打开，包含四类主操作与 15 类步骤动画、播放/暂停/逐步、键盘与指针练习、主题切换。
+- [配网 GIF](../design/operation-demos/wifi.gif) 与 [配网 MP4](../design/operation-demos/wifi.mp4)：同一按钮时间轴，先按住、松开回滚、窗口内二次确认。
+- [四类操作视频](../design/operation-demos/operations.mp4)：25 秒，960 × 800，15 fps，依次展示配网、保存失败重试、校正/停踩、连接交接。
+- 截图类（`wifi.png`、`save.png`、`bridge.png`、`handoff.png`、桌面/手机预览与站点预览）已随目录整理清理；交互、动画与媒体文件仍可离线查看。
 
 本站学习 BikeControl 的任务入口、分步操作和成功反馈表达；保留 BikePower 自己的工具、运动模式和配置行为。没有借用第三方 App 页面来冒充实测。
 

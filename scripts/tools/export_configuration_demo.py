@@ -5,7 +5,7 @@ from pathlib import Path
 from build_phone_demo import render
 
 ROOT = Path(__file__).resolve().parents[2]
-TARGET = ROOT / "design-demos/bikepower-ui/configuration-preview/configuration.html"
+TARGET = ROOT / "docs/design/configuration-preview/configuration.html"
 
 
 if __name__ == "__main__":

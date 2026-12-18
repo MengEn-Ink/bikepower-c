@@ -268,7 +268,7 @@ const root = path.resolve(__dirname, '..');
     offline.on('request', request => {
       if (!request.url().startsWith('file:')) external.push(request.url());
     });
-    await offline.goto('file://' + path.join(root,'design-demos/bikepower-ui/configuration-preview/configuration.html'));
+    await offline.goto('file://' + path.join(root,'docs/design/configuration-preview/configuration.html'));
     await offline.waitForFunction(() => document.querySelector('#heroMetricValue').textContent === '200');
     await offline.locator('#sourceOptions summary').tap();
     await offline.locator('[data-sim-mode="pacer"]').tap();

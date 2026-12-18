@@ -37,7 +37,7 @@ Devices.css 提供纯 CSS 手机和平板外观，仓库许可为 MIT；可作�
 - 本次只验证页面渲染与嵌入可行性，数据来自本地 mock，未连接或修改实体设备。
 - 本地 Chromium 可用，WebKit 二进制未安装。本图不是 iOS 真机或 Safari 验收结果。
 
-[查看手机框内的真实页面渲染](../../design-demos/bikepower-ui/operation-demos/phone-real-page-feasibility.png)。
+[查看手机框内的真实页面渲染](../design/operation-demos/phone-real-page-feasibility.png)。
 
 ## 推荐实现
 
@@ -81,4 +81,4 @@ Devices.css 提供纯 CSS 手机和平板外观，仓库许可为 MIT；可作�
 - 手机主场景覆盖修改/失败/重试/关闭、扫描/选择测试/校正/0W、跑步、骑行与名称。体重、步进、版本、功率计接入和退出等补充教程复用同一真实屏幕。
 - 原页面没有跑步暂停控制按钮，因此手机配置教程只演示实际支持的配速与运动类型切换；运行/暂停由运动 App 控制，不在配置页虚构按钮。手机系统及 App 步骤明确为示意，尚未获得对应版本的实录素材。
 
-产物位于 [操作演示目录](../../design-demos/bikepower-ui/operation-demos/)；独立交互 HTML 为同源快照，手机 MP4/GIF 从其真实操作流程录制。浏览器测试与实物边界见 [实施记录](39-pages-operation-demos.md)。
+产物位于 [操作演示目录](../design/operation-demos/)；独立交互 HTML 为同源快照，手机 MP4/GIF 从其真实操作流程录制。浏览器测试与实物边界见 [实施记录](39-pages-operation-demos.md)。

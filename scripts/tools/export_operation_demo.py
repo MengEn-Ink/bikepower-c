@@ -5,7 +5,7 @@ from pathlib import Path
 from build_phone_demo import render as render_phone
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "design-demos/bikepower-ui/operation-demos"
+OUT = ROOT / "docs/design/operation-demos"
 
 
 def render():

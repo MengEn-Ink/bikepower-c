@@ -142,7 +142,7 @@ const reference = production('index.html').replace('<!-- INLINE_CSS -->', '<styl
 
     const touch = await browser.newPage({ viewport: { width: 390, height: 844 },
       deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-    await touch.goto('file://' + path.join(root, 'design-demos/bikepower-ui/operation-demos/index.html'));
+    await touch.goto('file://' + path.join(root, 'docs/design/operation-demos/index.html'));
     const touchSuite = touch.locator('[data-operation-demos]');
     await touchSuite.locator('[data-operation-tab="phone"]').tap();
     await touchSuite.locator('.phone-demo[data-ready="true"]').waitFor();
