@@ -475,3 +475,28 @@ test('manual-only checksum failure never enables serial and expired cache never 
   await h.session.start(item,'4.2.1');assert.equal(h.counts().picks,0);assert.equal(requests,4);
   h.dispose();
 });
+
+test('Agent auto-retry redownloads before opening the port and stops after three attempts', async () => {
+  const h = harness(); let requests = 0;
+  h.w.fetch = async url => {
+    requests++;
+    if (requests <= 2) throw new Error('offline');
+    return new Response(url.endsWith('.json') ? JSON.stringify(manifest) : bytes);
+  };
+  const pending = h.session.start(item, '4.2.1', { autoRetry: true, allowUnprepared: true });
+  await tick();
+  const first = [...h.timers.values()].find(t => t.ms === 400);
+  assert.ok(first, '第一次失败后应安排 400ms 自动重试');
+  first.fn();
+  await tick();
+  const second = [...h.timers.values()].find(t => t.ms === 800);
+  assert.ok(second, '第二次失败后应安排 800ms 自动重试');
+  second.fn();
+  await pending;
+  assert.equal(requests, 4, '前两次失败各 1 个清单请求，第三次成功下载清单和固件');
+  assert.equal(h.counts().opens, 1);
+  assert.equal(h.session.isBusy(), true);
+  assert.match(h.messages.join('\n'), /Agent 正在自动重试/);
+  await h.close();
+  h.dispose();
+});

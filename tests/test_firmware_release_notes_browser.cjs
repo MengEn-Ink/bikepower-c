@@ -51,8 +51,9 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
       await page.evaluate(()=>selectFirmwareRelease(null));
       assert.equal(await page.locator('#fw-version-select').inputValue(),releases[0].tag,'回到最新');
       await page.setViewportSize({width:704,height:874});
-      assert.equal(await page.locator('.mobile-guide').isVisible(),true,'窄屏进入只读手机引导');
-      assert.equal(await page.locator('#mg-flash').count(),0,'移动端不提供刷写入口');
+      assert.equal(await page.locator('.mobile-guide').isVisible(),true,'窄屏进入移动首页');
+      assert.equal(await page.locator('#mg-copy-agent-prompt').isVisible(),true,'移动端提供复制 Agent 提示词按钮');
+      assert.equal(await page.locator('#mg-listing-share, #listing-dialog').count(),0,'移动端文案生成模块已移除');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       await page.setViewportSize({width:1280,height:900});
       await page.evaluate(()=>selectFirmwareRelease(null));
@@ -74,6 +75,6 @@ const releases = Object.entries(catalog.releases).map(([tag, changes], i) => ({t
     await page.evaluate(()=>{firmwareReleases=[];renderSelectedFirmware();});
     assert.equal(await page.locator('#fw-changes').isVisible(),false,'unavailable catalog hides stale version notes');
     assert.deepEqual(errors,[]);
-    console.log(`PASS: ${releases.length} sourced versions, two themes, dropdown history, mobile read-only, full original notes, rollback protection, safe text/URLs, unknown/latest-only/empty fallbacks; no hardware`);
+    console.log(`PASS: ${releases.length} sourced versions, two themes, dropdown history, mobile Agent prompt, full original notes, rollback protection, safe text/URLs, unknown/latest-only/empty fallbacks; no hardware`);
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

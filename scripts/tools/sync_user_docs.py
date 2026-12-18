@@ -16,7 +16,7 @@ def render():
     guide = '<div class="mobile-guide"' + source.split(
         '<div class="mobile-guide"', 1
     )[1].split('<div class="wrap">', 1)[0]
-    guide = guide.replace("移动端 · 只读", "离线使用手册")
+    guide = guide.replace('id="mg-capability-chip">移动端<', 'id="mg-capability-chip">离线使用手册<')
     guide = guide.replace("正在读取 Release", "请到在线工具台查看")
     for name in re.findall(r'\./platform-logos/([A-Za-z0-9_.-]+)', guide):
         guide = guide.replace(f"./platform-logos/{name}", f"../../tools/web/platform-logos/{name}")
@@ -31,7 +31,6 @@ def render():
     css += (ROOT / "tools/web/operation-demos.css").read_text(encoding="utf-8")
     css += (ROOT / "tools/web/phone-operation-demos.css").read_text(encoding="utf-8")
     css += (ROOT / "tools/web/pages-experience.css").read_text(encoding="utf-8")
-    css += (ROOT / "tools/web/listing-share.css").read_text(encoding="utf-8")
     for old, new in (
         ("./usage-demo-light.mp4", "../../tools/web/usage-demo-light.mp4"),
         ("./usage-demo.mp4", "../../tools/web/usage-demo.mp4"),
@@ -44,7 +43,7 @@ def render():
     script += (ROOT / "tools/web/phone-operation-demos.js").read_text(encoding="utf-8")
     script += (ROOT / "tools/web/operation-demos.js").read_text(encoding="utf-8")
     script += (ROOT / "tools/web/pages-experience.js").read_text(encoding="utf-8")
-    script += (ROOT / "tools/web/listing-share.js").read_text(encoding="utf-8")
+    script += (ROOT / "tools/web/agent-prompt.js").read_text(encoding="utf-8")
     script = script.replace(
         "./manual-images/luatos-core-esp32c3-official-reference.png",
         "https://wiki.luatos.com/chips/esp32c3/board.html",

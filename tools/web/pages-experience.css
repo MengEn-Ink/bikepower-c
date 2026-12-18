@@ -492,7 +492,7 @@ body.ble-locked .nav-ble{display:none!important}
   .guide-index a:nth-last-child(-n+2){border-bottom:0}
   .guide-index a:last-child:nth-child(odd){grid-column:1/-1;border-right:0}
 }
-.mobile-guide h1,.mobile-guide h2,.mobile-guide h3,.listing-dialog h1,.listing-dialog h2,.listing-dialog h3{letter-spacing:0}
+.mobile-guide h1,.mobile-guide h2,.mobile-guide h3{letter-spacing:0}
 
 /* ===== 全宽与柔和表面：去除画框，改用层级、间距、圆角和轻阴影 ===== */
 .masthead .mode-btn.active,.tool-cluster.is-active>summary{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 26%,transparent)}
@@ -672,4 +672,24 @@ body.ble-locked .nav-ble{display:none!important}
   .feature-grid article{padding:22px}
   .ch{padding:24px 20px}
   .ch-body{padding-left:0}
+}
+
+/* ===== Agent 提示词复制 ===== */
+.swap-page{padding:10px var(--site-gutter) 64px}
+.swap-head{padding:0 0 8px}
+.swap-head h1{margin:4px 0 0;font-size:32px}
+.swap-head .page-lead{margin:4px auto 0}
+.agent-prompt{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:1180px;margin:8px auto 0;padding:9px 12px;border:0;border-radius:12px;background:var(--panel);box-shadow:var(--surface-hairline),var(--surface-shadow-soft);text-align:left}
+.agent-prompt-copy{min-width:0;flex:1}
+.agent-prompt-copy b{display:block;color:var(--strong);font-size:14px;line-height:1.4}
+.agent-prompt-copy span{display:block;margin-top:2px;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.agent-prompt .btn{flex:0 0 auto;white-space:nowrap}
+.agent-prompt-status{min-height:18px;max-width:1180px;margin:4px auto 0;color:var(--green);font-size:12px;line-height:1.5;text-align:left}
+.mg-agent-cta{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:420px;margin:16px auto 0}
+.mg-agent-cta .btn{width:100%;min-height:46px}
+.mg-agent-cap{display:block;max-width:100%;color:var(--muted);font-size:12px;line-height:1.55;text-align:center;overflow-wrap:anywhere}
+@media(max-width:899px){
+  .agent-prompt{align-items:stretch;flex-direction:column;gap:10px}
+  .agent-prompt .btn{width:100%}
+  .agent-prompt-status{text-align:center}
 }

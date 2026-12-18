@@ -9,6 +9,18 @@
   const JOURNAL_KEY = 'bikepower.flash.pending.v1';
   const CACHE_TTL_MS = 10 * 60 * 1000;
 
+  function delay(ms, signal) {
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) { reject(new Error('会话已取消')); return; }
+      const timer = setTimeout(() => {
+        signal.removeEventListener('abort', abort);
+        resolve();
+      }, ms);
+      const abort = () => { clearTimeout(timer); reject(new Error('会话已取消')); };
+      signal.addEventListener('abort', abort, { once: true });
+    });
+  }
+
   async function verifyBytes(bytes, item) {
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
     if (bytes.length !== item.size || digest !== item.sha256.toLowerCase()) throw new Error('固件大小或 SHA256 校验失败；已阻止写入');
@@ -171,7 +183,7 @@
       if (active !== session) return;
       session.stage = name;
       journal(session);
-      snapshot = { name, text, busy: true, version: session.version, canCancel: ['manifest', 'download', 'verify', 'component', 'ready'].includes(name) && !session.cleaning };
+      snapshot = { name, text, busy: true, version: session.version, error: null, canCancel: ['manifest', 'download', 'verify', 'component', 'ready', 'retrying'].includes(name) && !session.cleaning };
       options.stage?.({ ...snapshot });
       notify(text);
     }
@@ -189,7 +201,7 @@
       session.controller.abort();
       clearTimeout(session.timer);
       if (session.adapter) session.adapter.stop();
-      if (session.disconnect) navigator.serial.removeEventListener('disconnect', session.disconnect);
+      if (session.disconnect && session.serial?.removeEventListener) session.serial.removeEventListener('disconnect', session.disconnect);
       try {
         if (session.opened && (session.port.readable || session.port.writable)) {
           stage(session, 'cleanup', '正在释放串口；释放完成前不允许再次刷写。');
@@ -201,7 +213,7 @@
         active = null;
         const outcome = session.result || 'unknown';
         const text = session.errorText || (outcome === 'success' ? '刷写完成，串口已释放。请等待设备启动，再点击连接蓝牙。' : outcome === 'failed' ? '刷写失败，串口已释放。请检查数据线、BOOT 和串口占用后主动重试。' : '安装弹窗已关闭，串口已释放；未确认刷写成功。需要时重新点击刷写。');
-        snapshot = { name: session.cancelled ? 'cancelled' : session.errorText ? 'failed' : outcome === 'success' ? 'complete' : outcome === 'failed' ? 'failed' : 'closed', text, busy: false, canCancel: false, version: session.version, outcome };
+        snapshot = { name: session.cancelled ? 'cancelled' : session.errorText ? 'failed' : outcome === 'success' ? 'complete' : outcome === 'failed' ? 'failed' : 'closed', text, busy: false, canCancel: false, version: session.version, outcome, error: session.error || session.dialogError || null };
         options.stage?.({ ...snapshot });
         options.busy(false);
         notify(text);
@@ -212,17 +224,25 @@
         stage(session, 'blocked', '串口资源尚未释放，已禁止重复刷写。请关闭占用终端/其他标签页，关闭本页后重新打开；不要继续点击安装。');
       }
     }
-    async function start(item, version) {
-      if (active) { notify('已有串口/安装/日志会话，请先返回并关闭安装弹窗。'); return; }
-      if (!global.isSecureContext || !navigator.serial) { notify('刷写需要安全上下文和 Web Serial，请使用支持该 API 的桌面浏览器访问 HTTPS 页面。'); return; }
-      if (!item) { notify('没有可刷写固件'); return; }
-      if (options.requirePrepared && options.preparation?.status(item, version).name !== 'ready') { notify('请先点击“下载并准备固件”，等待校验通过后再连接串口；不会自动下载。'); return; }
-      const session = { controller: new AbortController(), urls: [], opened: false, cleaning: false, version, startedAt: Date.now() };
+    async function start(item, version, startOptions = {}) {
+      if (active) { const message = '已有串口/安装/日志会话，请先返回并关闭安装弹窗。'; notify(message); return { started: false, message }; }
+      if (options.ensureSerial) {
+        try { await options.ensureSerial(); }
+        catch (error) { const message = 'USB 串口初始化失败：' + (error.message || String(error)) + '；尚未连接或写入。'; notify(message); return { started: false, message }; }
+      }
+      const serial = options.getSerial?.() || global.BikePowerSerialRuntime?.getSerial?.() || navigator.serial;
+      if (!global.isSecureContext || !serial) { const message = '刷写需要安全上下文和 Web Serial / WebUSB 串口，请使用支持该 API 的浏览器访问 HTTPS 页面。'; notify(message); return { started: false, message }; }
+      if (!item) { const message = '没有可刷写固件'; notify(message); return { started: false, message }; }
+      const autoRetry = !!startOptions.autoRetry;
+      const allowUnprepared = !!startOptions.allowUnprepared;
+      const readyOnly = !!options.requirePrepared && !allowUnprepared;
+      if (options.requirePrepared && !allowUnprepared && options.preparation?.status(item, version).name !== 'ready') { const message = '请先点击“下载并准备固件”，等待校验通过后再连接串口；不会自动下载。'; notify(message); return { started: false, message }; }
+      const session = { controller: new AbortController(), urls: [], opened: false, cleaning: false, version, startedAt: Date.now(), serial, error: null, dialogError: null };
       active = session;
       options.busy(true);
-      stage(session, 'picker', options.requirePrepared ? '固件已下载并校验；请选择开发板串口，尚未写入。' : '请选择开发板串口；授权后先下载并校验固件，尚未写入。');
+      stage(session, 'picker', readyOnly ? '固件已下载并校验；请选择开发板串口，尚未写入。' : '请选择开发板串口；选择后会自动下载并校验固件，尚未写入。');
       try {
-        session.port = await navigator.serial.requestPort();
+        session.port = await serial.requestPort();
         stage(session, 'lock', '串口已选择；正在检查本站其他刷写页面，尚未写入。');
         if (navigator.locks) {
           await new Promise((resolve, reject) => {
@@ -239,11 +259,30 @@
           session.controller.abort();
           stage(session, 'disconnected', '开发板串口已断开；不要重试写入。等待安装弹窗返回/关闭后检查线材、供电和 BOOT。');
         };
-        navigator.serial.addEventListener('disconnect', session.disconnect);
+        if (serial.addEventListener) serial.addEventListener('disconnect', session.disconnect);
         const report = (name, text) => stage(session, name === 'ready' ? 'verify' : name, '串口已选择；' + text);
-        const prepared = options.preparation ? await options.preparation.get(item, version, session.controller.signal, report, !!options.requirePrepared) : await prepare(item, version, session.controller.signal, report);
+        let prepared;
+        for (let attempt = 0; ; attempt++) {
+          try {
+            prepared = options.preparation
+              ? await options.preparation.get(item, version, session.controller.signal, report, readyOnly)
+              : await prepare(item, version, session.controller.signal, report);
+            break;
+          } catch (error) {
+            if (!autoRetry || attempt >= 2 || session.controller.signal.aborted) throw error;
+            stage(session, 'retrying', '固件准备失败，Agent 正在自动重试（第 ' + (attempt + 2) + ' / 3 次）：' + (error.message || String(error)) + '；尚未写入。');
+            await delay(400 * (attempt + 1), session.controller.signal);
+          }
+        }
         stage(session, 'component', '固件下载与 SHA256 校验通过；正在加载本站安装组件，尚未写入。');
-        await options.loadDialog();
+        for (let attempt = 0; ; attempt++) {
+          try { await options.loadDialog(); break; }
+          catch (error) {
+            if (!autoRetry || attempt >= 1 || session.controller.signal.aborted) throw error;
+            stage(session, 'component', '安装组件加载失败，Agent 正在重新加载一次；尚未写入。');
+            await delay(400, session.controller.signal);
+          }
+        }
         if (session.controller.signal.aborted) throw new Error('会话已取消或设备已断开，未开始写入');
         const binary = URL.createObjectURL(new Blob([prepared.bytes]));
         session.urls.push(binary);
@@ -260,9 +299,14 @@
         dialog.port = session.port;
         dialog.manifestPath = manifest;
         dialog.addEventListener('closed', () => { void cleanup(session); }, { once: true });
+        dialog.addEventListener('bikepower-flash-failed', event => {
+          if (active !== session) return;
+          session.dialogError = event.detail || { message: '安装组件报告刷写失败', stage: 'install-failed' };
+          options.onFailure?.(session.dialogError, session);
+        });
         if (global.BikePowerFlashDialog) session.adapter = global.BikePowerFlashDialog.attach(dialog, {
           message: notify,
-          result: outcome => { if (active === session) session.result = outcome; },
+          result: (outcome, detail) => { if (active === session) { session.result = outcome; if (detail) session.dialogError = detail; } },
           stage: state => { if (!session.cleaning && !session.controller.signal.aborted) stage(session, state.name, state.text); },
         });
         session.dialog = dialog;
@@ -272,14 +316,17 @@
         session.timer = setTimeout(() => {
           if (active === session) notify('串口会话超过 3 分钟（可能正在查看日志/等待确认）。若进度卡住，请保持页面可见并检查安装弹窗；不强制中断、不自动重试。无法返回时关闭本页再排障。');
         }, SESSION_NOTICE_MS);
+        return { started: true };
       } catch (error) {
         const cancelled = error.name === 'NotFoundError' && session.stage === 'picker';
+        session.error = { name: error?.name || 'Error', message: error?.message || String(error), stage: session.stage || 'start' };
         session.errorText = session.cancelled ? '已取消准备，未开始写入。需要时重新选择串口。' : cancelled ? '已取消串口选择，未开始写入。需要时再次点击即可。' : '未开始写入：' + error.message + '。关闭占用串口的软件，检查网络/线材后主动重试。';
         if (cancelled) session.cancelled = true;
         await cleanup(session);
+        return { started: false, message: session.errorText };
       }
     }
-    function canCancel() { return !!active && ['manifest', 'download', 'verify', 'component'].includes(active.stage) && !active.cleaning; }
+    function canCancel() { return !!active && ['manifest', 'download', 'verify', 'component', 'retrying'].includes(active.stage) && !active.cleaning; }
     async function cancel() {
       if (!canCancel()) { if (active) notify('当前串口或安装组件仍在工作，请在安装弹窗安全返回/关闭；不强制中断、不自动重试。'); return; }
       active.cancelled = true;

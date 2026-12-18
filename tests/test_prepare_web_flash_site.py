@@ -38,9 +38,10 @@ class WebFlashSiteTest(unittest.TestCase):
             site = web_flash.initialize_site(ROOT / "tools/web", self.base / "site")
         self.assertEqual((site / "flash-dialog.js").read_bytes(), (ROOT / "tools/web/flash-dialog.js").read_bytes())
         self.assertIn('<script src="./flash-dialog.js"></script>', (site / "index.html").read_text(encoding="utf-8"))
-        for name in ("listing-share.js", "listing-share.css"):
-            self.assertEqual((site / name).read_bytes(), (ROOT / "tools/web" / name).read_bytes())
-            self.assertIn(f'./{name}', (site / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual((site / "agent-prompt.js").read_bytes(), (ROOT / "tools/web/agent-prompt.js").read_bytes())
+        self.assertIn('./agent-prompt.js', (site / "index.html").read_text(encoding="utf-8"))
+        for name in ("listing-share.js", "listing-share.css", "agent-flash.js", "serial-runtime.js", "mobile-agent.js"):
+            self.assertFalse((site / name).exists(), f"已移除的模块不得随站点打包: {name}")
         for name in ("zwift.svg", "mywhoosh.png", "onelap.png", "qidou.png"):
             self.assertEqual(
                 (site / "platform-logos" / name).read_bytes(),

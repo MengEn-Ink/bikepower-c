@@ -30,6 +30,7 @@ const manifest = { name: 'BikePower', version: '4.2.1', new_install_prompt_erase
       if (url.pathname.endsWith('/ble-connection-help.js')) return route.fulfill({ path: path.join(root, 'tools/web/ble-connection-help.js'), contentType: 'text/javascript' });
       if (url.pathname.endsWith('/flash-dialog.js')) return route.fulfill({ path: path.join(root, 'tools/web/flash-dialog.js'), contentType: 'text/javascript' });
       if (url.pathname.endsWith('/flash-session.js')) return route.fulfill({ path: path.join(root, 'tools/web/flash-session.js'), contentType: 'text/javascript' });
+      if (url.pathname.endsWith('/agent-prompt.js')) return route.fulfill({ path: path.join(root, 'tools/web/agent-prompt.js'), contentType: 'text/javascript' });
       if (url.pathname.endsWith('/firmware/latest.json')) return route.fulfill({json:{schema_version:1,available:true,tag:'v4.2.1',version:'4.2.1',boards:{'generic-c3':item}}});
       if (url.pathname.endsWith('/firmware/releases.json')) return route.fulfill({json:{schema_version:1,releases:[{tag:'v4.2.1',version:'4.2.1',latest:true,boards:{'generic-c3':item}}]}});
       if (url.pathname.endsWith('/manifest.json')) return route.fulfill({ json: manifest });
@@ -75,8 +76,9 @@ const manifest = { name: 'BikePower', version: '4.2.1', new_install_prompt_erase
       webInstallerReady = true; selectFirmwareRelease(null);
     }, { item });
     await page.setViewportSize({width:704,height:874});
-    assert.equal(await page.locator('.mobile-guide').isVisible(), true, '窄屏进入只读手机引导');
-    assert.equal(await page.locator('#mg-flash').count(), 0, '移动端不提供刷写入口');
+    assert.equal(await page.locator('.mobile-guide').isVisible(), true, '窄屏进入移动首页');
+    assert.equal(await page.locator('#mg-copy-agent-prompt').isVisible(), true, '移动端提供复制 Agent 提示词按钮');
+    assert.equal(await page.locator('#mg-listing-share, #listing-dialog').count(), 0, '移动端文案生成模块已移除');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     await page.setViewportSize({width:1280,height:900});
     await page.evaluate(() => switchMode('flash'));

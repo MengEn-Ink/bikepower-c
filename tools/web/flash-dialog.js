@@ -99,8 +99,15 @@
         else report('dialog', '安装组件正在处理；请查看安装弹窗，当前无法确认写入进度。');
       } else report('dialog', '串口已连接、固件已校验。请在安装弹窗选择安装并确认刷写，不需再次选择串口。');
       if (failed) {
+        const detail = {
+          name: 'InstallError',
+          heading: heading || 'Installation failed',
+          message: (typeof message?.label === 'string' && message.label) || heading || '安装组件报告刷写失败',
+          stage: 'install-failed',
+        };
         outcome = 'failed'; clearTimeout(timer); timer = null;
-        options.result?.(outcome);
+        options.result?.(outcome, detail);
+        try { host.dispatchEvent(new CustomEvent('bikepower-flash-failed', { detail })); } catch (_) {}
         const dialog = root.querySelector('ew-dialog');
         if (dialog && !dialog.querySelector('[data-bp-failed-close]')) {
           const button = document.createElement('button');

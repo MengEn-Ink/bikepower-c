@@ -30,6 +30,7 @@ OP_GATE = ROOT / "tests" / "operation_gate.py"
 SITE_BUILDER = ROOT / "scripts" / "tools" / "prepare_web_flash_site.py"
 SITE_BUILDER_TEST = ROOT / "tests" / "test_prepare_web_flash_site.py"
 PAGES_WORKFLOW = ROOT / ".github" / "workflows" / "deploy-web-tools.yml"
+AGENT_PROMPT = ROOT / "tools" / "web" / "agent-prompt.js"
 
 TAG = "[ble-monitor-check]"
 
@@ -69,6 +70,7 @@ def main():
     check(SITE_BUILDER.is_file(), "存在网页刷写站点生成器", failures)
     check(SITE_BUILDER_TEST.is_file(), "存在网页刷写站点离线回归", failures)
     check(PAGES_WORKFLOW.is_file(), "存在 GitHub Pages 部署工作流", failures)
+    check(AGENT_PROMPT.is_file(), "存在 Agent 提示词复制模块", failures)
     if failures:
         print(f"{TAG} 结果: {len(failures)} 失败")
         return 1
@@ -85,6 +87,7 @@ def main():
     op_gate = OP_GATE.read_text(encoding="utf-8")
     site_builder = SITE_BUILDER.read_text(encoding="utf-8")
     pages_workflow = PAGES_WORKFLOW.read_text(encoding="utf-8")
+    agent_prompt = AGENT_PROMPT.read_text(encoding="utf-8")
 
     required_html_tokens = [
         ("navigator.bluetooth.requestDevice", "支持首次授权选择 BikePower 设备"),
@@ -172,6 +175,10 @@ def main():
         ("bikepower-flash-helper", "安装进度弹窗提供中文小白说明"),
         ("--md-sys-color-surface", "安装进度弹窗使用 BikePower 暗色表面令牌"),
         ('webInstallerReady=!!window.BikePowerFlash', "根据安全会话和Web Serial判断准备能力，组件加载失败由阶段提示"),
+        ("./agent-prompt.js", "加载 Agent 提示词复制模块"),
+        ('id="copy-agent-prompt"', "刷写页提供复制 Agent 提示词按钮"),
+        ('id="mg-copy-agent-prompt"', "移动首页提供复制 Agent 提示词按钮"),
+        ("copyAgentPrompt()", "复制按钮调用 Agent 提示词"),
         ("./firmware/latest.json", "自动读取部署生成的最新固件索引"),
         ('value="generic-c3"', "支持通用 ESP32-C3 固件"),
         ("renderSelectedFirmware", "板型切换会更新刷写 manifest"),
@@ -201,8 +208,8 @@ def main():
         ("--sig-hr", "心率使用独立数据信号色"),
         ('class="hero-value sig-power"', "实时功率读数用功率黄突出"),
         ("function pulseReadout", "真实通知数值变化时读数轻量脉冲"),
-        ('id="mobile-guide"', "移动端只显示引导页"),
-        ("@media(max-width:899px)", "900px 以下隐藏工具台，仅保留引导页"),
+        ('id="mobile-guide"', "移动端首页保留功能介绍与 Agent 提示词入口"),
+        ("@media(max-width:899px)", "900px 以下显示移动首页或 Agent 刷写工作区"),
         ("function mgCopyLink", "移动端可复制桌面端链接"),
         ("body.gate-lock .wrap>:not(#connect-gate) .btn.primary", "弹窗时背后主按钮降级，视口内只保留一个实心金按钮"),
         # ---------- 亮 / 暗双主题 ----------
@@ -356,6 +363,14 @@ def main():
     ]
     for token, message in onboarding_tokens:
         check(token in html, message, failures)
+    check("listing-share" not in html and "listing-dialog" not in html and "mg-listing-share" not in html,
+          "移动端文案生成模块已完全移除", failures)
+    check("文案生成" not in html and "生成文案" not in html,
+          "页面不再出现文案生成入口或弹窗文案", failures)
+    check("esptool" in agent_prompt and "SHA256" in agent_prompt and "0x0" in agent_prompt,
+          "Agent 提示词包含网页刷写、esptool 备用方案与 SHA256 校验", failures)
+    check("agent-flash" not in html and "serial-runtime" not in html and "mobile-agent" not in html,
+          "复杂 Agent 工作流与 WebUSB 工作区已移除", failures)
     # 不得再出现笼统、无法指导选口的旧文案 / 笼统“USB设备xxx”表述
     check("USB Serial、CP210x、CH34x 或 JTAG/Serial" not in html,
           "删除笼统的串口选择旧文案，改为已核验的精确文案", failures)
