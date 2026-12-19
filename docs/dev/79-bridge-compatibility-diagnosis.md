@@ -119,13 +119,13 @@
 
 领域测试最初一次 shell 命令因 Windows/WSL 引号传递令输出路径变量为空，编译器没有生成可执行文件；此为测试命令失败，不是代码失败。保留 `domain-bridge.log`，改由独立 Python runner 驱动编译后，两组均通过，证据为 `domain-bridge-rerun.log`。未把首次失败记录改写为通过。
 
-证据目录：[bridge-compatibility-20261207](../../tests/reports/bridge-compatibility-20261207/)。
+证据目录：`tests/reports/bridge-compatibility-20261207/`（本地产物，未入库）。
 
 可复跑脚本：
 
-- [C 边界探针](../../tests/reports/bridge-compatibility-20261207/probe_bridge_compatibility.py)：WSL python3 执行；只在临时目录生成测试 C 和二进制。
-- [网页失败探针](../../tests/reports/bridge-compatibility-20261207/probe_portal_failure.py)：本机项目 test-venv 执行，SYSTEM_CHROME 指向现有无头 Chromium；mock 仅监听本机回环。
-- [C 复现结果](../../tests/reports/bridge-compatibility-20261207/compatibility-probe.json)、[网页复现结果](../../tests/reports/bridge-compatibility-20261207/portal-failure-probe.json)。
+- `tests/reports/bridge-compatibility-20261207/probe_bridge_compatibility.py`：WSL python3 执行；只在临时目录生成测试 C 和二进制。
+- `tests/reports/bridge-compatibility-20261207/probe_portal_failure.py`：本机项目 test-venv 执行，SYSTEM_CHROME 指向现有无头 Chromium；mock 仅监听本机回环。
+- 复现结果：`tests/reports/bridge-compatibility-20261207/compatibility-probe.json`、`tests/reports/bridge-compatibility-20261207/portal-failure-probe.json`。
 
 ## 7. 实物验收矩阵
 
