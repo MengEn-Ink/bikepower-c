@@ -34,15 +34,7 @@ static int running_equivalent_power(power_engine_t *e, int speed_x100_kmh)
 
 static void ride_dynamics_reset(ride_dynamics_t *d)
 {
-    d->slow_value = 0.0f;
-    d->slow_start = 0.0f;
-    d->fast_value = 0.0f;
-    d->slow_target = 0;
-    d->slow_hold = 0;
-    d->slow_duration = 0;
-    d->slow_elapsed = 0;
-    d->fast_hold = 0;
-    d->init = false;
+    *d = (ride_dynamics_t){0};
 }
 
 /*
@@ -295,7 +287,7 @@ int power_engine_adjust_power(power_engine_t *e, int delta)
 {
     if (e->mode != RIDE_MODE_STEADY) return e->base_power;
     int old_power = e->base_power;
-    e->base_power = clamp_power(e->base_power + delta);
+    e->base_power += clampi(delta, POWER_MIN - old_power, POWER_MAX - old_power);
     if (old_power != e->base_power) e->dirty = true;
     return e->base_power;
 }
@@ -327,7 +319,7 @@ int power_engine_adjust_cadence(power_engine_t *e, int delta)
 {
     if (e->mode != RIDE_MODE_STEADY) return e->cadence_base;
     int old = e->cadence_base;
-    e->cadence_base = clamp_cadence(e->cadence_base + delta);
+    e->cadence_base += clampi(delta, CADENCE_MIN - old, CADENCE_MAX - old);
     if (old != e->cadence_base) e->dirty = true;
     return e->cadence_base;
 }
@@ -498,7 +490,7 @@ const char *power_engine_get_current_pacer(power_engine_t *e)
 bool power_engine_set_device_name(power_engine_t *e, const char *name)
 {
     if (name == NULL || name[0] == '\0') return false;
-    if (strncmp(e->device_name, name, DEVICE_NAME_MAX) == 0) return false;
+    if (strncmp(e->device_name, name, DEVICE_NAME_MAX - 1) == 0) return false;
     strncpy(e->device_name, name, DEVICE_NAME_MAX - 1);
     e->device_name[DEVICE_NAME_MAX - 1] = '\0';
     e->dirty = true;

@@ -187,6 +187,7 @@ static void process_control_mailbox(void)
             || !ble_bikepower_control_current(command.ticket, command.rsc)) return;
     if (command.rsc) {
         s_engine.running.distance_x1000_m = (uint64_t)command.distance_dm * 100u;
+        s_engine.running.distance_remainder_360 = 0;
         s_engine.running.snapshot.total_distance_m = command.distance_dm / 10u;
         s_engine.running.snapshot.total_distance_dm = command.distance_dm;
     } else {

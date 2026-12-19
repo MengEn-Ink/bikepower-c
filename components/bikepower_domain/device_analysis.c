@@ -2,6 +2,7 @@
  * 外部 BLE 运动设备分析纯逻辑实现。
  */
 #include "device_analysis.h"
+#include "cps_input_codec.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -92,61 +93,40 @@ void device_analysis_defaults(device_analysis_t *a)
     snprintf(a->summary, sizeof(a->summary), "尚未收到运动数据");
 }
 
+static void record_sample(device_analysis_t *a, unsigned service, const uint8_t *data,
+                          size_t len, char hex[DEVICE_ANALYSIS_RAW_HEX_MAX])
+{
+    bytes_to_hex(data, len, hex, DEVICE_ANALYSIS_RAW_HEX_MAX);
+    a->service_flags |= service;
+    if (a->sample_count < UINT16_MAX) a->sample_count++;
+}
+
 bool device_analysis_parse_cps(device_analysis_t *a, const uint8_t *data, size_t len)
 {
-    if (!a || !data || len < 4) return false;
-    bytes_to_hex(data, len, a->last_cps_hex, sizeof(a->last_cps_hex));
-    a->service_flags |= DEVICE_TEMPLATE_SVC_CPS;
-    uint16_t flags = le16u(data);
-    size_t off = 2;
-    if ((flags & 0x01) == 0) {
-        if (len < off + 2) return false;
-        a->power_watts = le16s(data + off);
-        off += 2;
-    }
-    if (flags & 0x20) {
-        off += 4;
-        if (len >= off + 2) off += 2;
-    }
-    if (flags & 0x04) {
-        off += 4;
-        if (len >= off + 2) off += 2;
-    }
-    a->sample_count++;
+    cps_input_t sample;
+    if (!a || !cps_input_decode(data, len, &sample)) return false;
+    a->power_watts = sample.power_w;
+    record_sample(a, DEVICE_TEMPLATE_SVC_CPS, data, len, a->last_cps_hex);
     return true;
 }
 
 bool device_analysis_parse_hr(device_analysis_t *a, const uint8_t *data, size_t len)
 {
     if (!a || !data || len < 2) return false;
-    bytes_to_hex(data, len, a->last_hrs_hex, sizeof(a->last_hrs_hex));
-    a->service_flags |= DEVICE_TEMPLATE_SVC_HRS;
-    if ((data[0] & 0x01) != 0) {
-        if (len < 3) return false;
-        a->heart_rate_bpm = le16u(data + 1);
-    } else {
-        a->heart_rate_bpm = data[1];
-    }
-    a->sample_count++;
+    size_t required = 2u + (data[0] & 1u) + ((data[0] & 8u) ? 2u : 0u);
+    if (len < required || ((data[0] & 16u) && (len - required < 2 || (len - required) % 2))) return false;
+    a->heart_rate_bpm = (data[0] & 1u) ? le16u(data + 1) : data[1];
+    record_sample(a, DEVICE_TEMPLATE_SVC_HRS, data, len, a->last_hrs_hex);
     return true;
 }
 
 bool device_analysis_parse_csc(device_analysis_t *a, const uint8_t *data, size_t len)
 {
     if (!a || !data || len < 1) return false;
-    bytes_to_hex(data, len, a->last_csc_hex, sizeof(a->last_csc_hex));
     uint8_t flags = data[0];
-    size_t off = 1;
-    a->service_flags |= DEVICE_TEMPLATE_SVC_CSC;
-    if (flags & 0x01) {
-        if (len < off + 6) return false;
-        off += 6;
-    }
-    if (flags & 0x02) {
-        if (len < off + 4) return false;
-        a->cadence_rpm = 1;
-    }
-    a->sample_count++;
+    if (len < 1u + ((flags & 1) ? 6u : 0u) + ((flags & 2) ? 4u : 0u)) return false;
+    if (flags & 2) a->cadence_rpm = 1;
+    record_sample(a, DEVICE_TEMPLATE_SVC_CSC, data, len, a->last_csc_hex);
     return true;
 }
 
@@ -166,53 +146,24 @@ bool device_analysis_parse_ftms_feature(device_analysis_t *a, const uint8_t *dat
 bool device_analysis_parse_ftms_bike(device_analysis_t *a, const uint8_t *data, size_t len)
 {
     if (!a || !data || len < 2) return false;
-    bytes_to_hex(data, len, a->last_ftms_hex, sizeof(a->last_ftms_hex));
-    uint16_t flags = le16u(data);
+    uint16_t flags = le16u(data) ^ 1u;
+    static const uint8_t widths[] = {2, 2, 2, 2, 3, 2, 2, 2, 5, 1, 1, 2, 2};
     size_t off = 2;
-    a->service_flags |= DEVICE_TEMPLATE_SVC_FTMS;
-
-    if ((flags & 0x0001) == 0) {
-        if (len < off + 2) return false;
-        a->speed_x10_kmh = le16u(data + off) / 10;
-        off += 2;
+    for (unsigned bit = 0; bit < sizeof(widths); bit++)
+        if (flags & (1u << bit)) off += widths[bit];
+    if (len < off) return false;
+    off = 2;
+    for (unsigned bit = 0; bit < sizeof(widths); bit++) {
+        if (!(flags & (1u << bit))) continue;
+        switch (bit) {
+        case 0: a->speed_x10_kmh = le16u(data + off) / 10; break;
+        case 2: a->cadence_rpm = le16u(data + off) / 2; break;
+        case 6: a->power_watts = le16s(data + off); break;
+        case 9: a->heart_rate_bpm = data[off]; break;
+        }
+        off += widths[bit];
     }
-    if (flags & 0x0002) {
-        if (len < off + 2) return false;
-        off += 2;
-    }
-    if (flags & 0x0004) {
-        if (len < off + 2) return false;
-        a->cadence_rpm = le16u(data + off) / 2;
-        off += 2;
-    }
-    if (flags & 0x0008) {
-        if (len < off + 2) return false;
-        off += 2;
-    }
-    if (flags & 0x0010) {
-        if (len < off + 3) return false;
-        off += 3;
-    }
-    if (flags & 0x0020) {
-        if (len < off + 2) return false;
-        off += 2;
-    }
-    if (flags & 0x0040) {
-        if (len < off + 2) return false;
-        a->power_watts = le16s(data + off);
-        off += 2;
-    }
-    if (flags & 0x0080) {
-        if (len < off + 2) return false;
-        off += 2;
-    }
-    if (flags & 0x0100) {
-        if (len < off + 1) return false;
-        a->heart_rate_bpm = data[off];
-        off += 1;
-    }
-    (void)off;
-    a->sample_count++;
+    record_sample(a, DEVICE_TEMPLATE_SVC_FTMS, data, len, a->last_ftms_hex);
     return true;
 }
 

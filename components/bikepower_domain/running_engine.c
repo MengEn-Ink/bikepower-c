@@ -32,10 +32,7 @@ static uint64_t saturating_add(uint64_t value, uint64_t delta)
 
 static void running_walk_reset(running_walk_t *w)
 {
-    w->value = 0.0f;
-    w->target = 0;
-    w->hold = 0;
-    w->init = false;
+    *w = (running_walk_t){0};
 }
 
 static int running_walk_step(running_walk_t *w, int amp)
@@ -97,6 +94,7 @@ void running_engine_init(running_engine_t *e)
     running_walk_reset(&e->pacer_pace_walk);
     e->elapsed_ms = 0;
     e->distance_x1000_m = 0;
+    e->distance_remainder_360 = 0;
     e->snapshot = (running_snapshot_t){ 0 };
     e->running = true;
     e->snapshot.running = true;
@@ -138,8 +136,9 @@ running_snapshot_t running_engine_snapshot(running_engine_t *e, uint32_t dt_ms)
     int output_cadence_spm = clamp_int(e->cadence_spm + running_walk_step(&e->cadence_walk, e->cadence_float_spm),
                                        RUN_CADENCE_MIN, RUN_CADENCE_MAX);
 
-    uint64_t delta_x1000_m = ((uint64_t)output_speed_x100 * 10000u * dt_ms) / 3600000u;
-    e->distance_x1000_m = saturating_add(e->distance_x1000_m, delta_x1000_m);
+    uint64_t distance_units = (uint64_t)output_speed_x100 * dt_ms + e->distance_remainder_360;
+    e->distance_x1000_m = saturating_add(e->distance_x1000_m, distance_units / 360u);
+    e->distance_remainder_360 = (uint16_t)(distance_units % 360u);
 
     uint16_t rsc_speed = (uint16_t)(((uint32_t)output_speed_x100 * 256u + 180u) / 360u);
     uint16_t stride_cm = 0;
@@ -291,6 +290,7 @@ void running_engine_reset_session(running_engine_t *e)
     if (!e) return;
     e->elapsed_ms = 0;
     e->distance_x1000_m = 0;
+    e->distance_remainder_360 = 0;
     e->snapshot.total_distance_m = 0;
     e->snapshot.total_distance_dm = 0;
     e->snapshot.elapsed_time_s = 0;

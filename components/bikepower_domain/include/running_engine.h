@@ -42,6 +42,7 @@ typedef struct {
     running_walk_t pacer_pace_walk;
     uint64_t elapsed_ms;
     uint64_t distance_x1000_m;
+    uint16_t distance_remainder_360;
     bool running;
     running_snapshot_t snapshot;
 } running_engine_t;

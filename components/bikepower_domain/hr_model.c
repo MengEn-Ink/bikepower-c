@@ -29,30 +29,10 @@ int hr_clamp(int v)
  */
 void hr_model_init(hr_state_t *st, int initial_hr)
 {
-    st->load_power = 0.0f;
-    st->load_power_init = false;
-    st->hr_float = (float)initial_hr;
-    st->hr_float_init = true;
-    st->hrv_tick = 0;
-    st->hrv_sec_counter = 0;
-    st->drift_bpm = 0.0f;
-    st->hrv_cached = 0.0f;
-    st->hrv_init = true;
-    st->wander_value = 0.0f;
-    st->wander_start = 0.0f;
-    st->wander_target = 0;
-    st->wander_hold = 0;
-    st->wander_duration = 0;
-    st->wander_elapsed = 0;
-    st->emit_hr = 0;
-    st->emit_init = false;
-    st->emit_tick = 0;
-    st->user_hr_float = (float)initial_hr;
-    st->user_hr_float_init = false;
-    st->user_hr_target = initial_hr;
-    st->user_hr_hold = 0;
-    st->user_hr_target_init = false;
-    st->last_clamped_hr = 0;
+    *st = (hr_state_t){
+        .hr_float = (float)initial_hr, .hr_float_init = true, .hrv_init = true,
+        .user_hr_float = (float)initial_hr, .user_hr_target = initial_hr,
+    };
 }
 
 void hr_model_reset_load(hr_state_t *st, int power)

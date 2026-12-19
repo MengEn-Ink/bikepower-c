@@ -137,7 +137,9 @@ int main(void){
  assert(on_erg_target(200));assert(!on_run_control(BLE_RUN_CTRL_SPEED,1000));assert(!on_erg_clear(1));
  process_control_mailbox();assert(applied==1&&completed==1&&last.data==200);
  assert(on_erg_clear(1));process_control_mailbox();assert(applied==2&&completed==2);
+ s_engine.running.distance_remainder_360=359;
  assert(on_rsc_distance(UINT32_MAX));process_control_mailbox();
+ assert(s_engine.running.distance_remainder_360==0);
  assert(s_engine.running.distance_x1000_m==(uint64_t)UINT32_MAX*100u);
  assert(s_engine.running.snapshot.total_distance_dm==UINT32_MAX&&completed==3);
  assert(on_rsc_distance(101));process_control_mailbox();assert(s_engine.running.distance_x1000_m==10100u);

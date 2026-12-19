@@ -229,6 +229,11 @@ static void test_adjust_power(void)
     e.base_power = 10;
     int p3 = power_engine_adjust_power(&e, -50);
     CHECK(p3 == POWER_MIN, "调功钳制到下限0");
+    e.base_power = DEFAULT_POWER;
+    CHECK(power_engine_adjust_power(&e, INT32_MAX) == POWER_MAX, "最大正增量不能回绕为零功率");
+    CHECK(power_engine_adjust_power(&e, INT32_MIN) == POWER_MIN, "最小负增量钳制为零功率");
+    CHECK(power_engine_adjust_cadence(&e, INT32_MAX) == CADENCE_MAX, "最大正增量钳制到踏频上限");
+    CHECK(power_engine_adjust_cadence(&e, INT32_MIN) == CADENCE_MIN, "最小负增量钳制到踏频下限");
 }
 
 static void test_erg(void)
@@ -307,6 +312,8 @@ static void test_setters_edge(void)
     longname[63] = '\0';
     CHECK(power_engine_set_device_name(&e, longname) == true, "超长设备名接受");
     CHECK((int)strlen(e.device_name) == DEVICE_NAME_MAX - 1, "超长设备名截断到MAX-1");
+    power_engine_clear_dirty(&e);
+    CHECK(!power_engine_set_device_name(&e, longname) && !power_engine_is_dirty(&e), "重复设置相同超长名字不重复标脏");
 
     // set_cadence / adjust_cadence 仅 steady + 范围 + 同值
     power_engine_init(&e);
@@ -1765,6 +1772,14 @@ static void test_json_miniparse(void)
 
     CHECK(!json_get_str(json, "nonexistent", out, sizeof(out)), "不存在键返回 false");
 
+    char spaced[CONFIG_JSON_MAX_LEN], normalized[CONFIG_JSON_MAX_LEN];
+    memset(spaced, ' ', sizeof(spaced));
+    memcpy(spaced + sizeof(spaced) - 3, "{}", 3);
+    CHECK(json_normalize_object(spaced, normalized, sizeof(normalized)) && !strcmp(normalized, "{}"),
+          "容量边界长空白只移除字符串外内容");
+    CHECK(!json_normalize_object("{\"p\":1   2}", normalized, sizeof(normalized)), "不能跨空白拼接数字");
+    CHECK(json_normalize_object("{ \"s\" : \"a  b\" }", normalized, sizeof(normalized)) && !strcmp(normalized, "{\"s\":\"a  b\"}"),
+          "字符串内空白保持原样");
     const char *array =
         "{\"items\":[{\"name\":\"A\\\\\\\"B\",\"nested\":{\"v\":1}},"
         "{\"name\":\"C\"}],\"tail\":1}";
@@ -1864,6 +1879,28 @@ static void test_device_analysis(void)
     CHECK(strstr(json, "\"last_csc_hex\":\"0231008010\"") != NULL, "JSON 含踏频原始通知");
     CHECK(strstr(json, "\"last_ftms_hex\":\"44001c0ba400be00\"") != NULL, "JSON 含智能骑行台原始通知");
     CHECK(strstr(json, "\"ftms_feature_hex\":\"0000000020000000\"") != NULL, "JSON 含智能骑行台能力原始数据");
+
+    const uint8_t balance[] = {1, 0, 77, 0, 40};
+    CHECK(device_analysis_parse_cps(&a, balance, sizeof(balance)) && a.power_watts == 77,
+          "CPS 踏板平衡字段不替代必选瞬时功率");
+    device_analysis_t before = a;
+    CHECK(!device_analysis_parse_cps(&a, cps, sizeof(cps) - 1) && memcmp(&before, &a, sizeof(a)) == 0,
+          "截断 CPS 不提交分析结果");
+    const uint8_t bad_hr[] = {1, 23};
+    CHECK(!device_analysis_parse_hr(&a, bad_hr, sizeof(bad_hr)) && memcmp(&before, &a, sizeof(a)) == 0,
+          "截断 16 位心率不修改上次样本");
+    CHECK(!device_analysis_parse_csc(&a, csc, sizeof(csc) - 1) && memcmp(&before, &a, sizeof(a)) == 0,
+          "截断 CSC 不修改上次样本");
+    const uint8_t bike_energy_hr[] = {1, 3, 1, 2, 3, 4, 5, 150};
+    CHECK(device_analysis_parse_ftms_bike(&a, bike_energy_hr, sizeof(bike_energy_hr)) && a.heart_rate_bpm == 150,
+          "FTMS 跳过完整五字节能量再读取心率");
+    before = a;
+    for (size_t n = 2; n < sizeof(bike_energy_hr); n++)
+        CHECK(!device_analysis_parse_ftms_bike(&a, bike_energy_hr, n) && memcmp(&before, &a, sizeof(a)) == 0,
+              "FTMS 可选字段截断不提交部分结果");
+    a.sample_count = UINT16_MAX;
+    CHECK(device_analysis_parse_hr(&a, hr8, sizeof(hr8)) && a.sample_count == UINT16_MAX,
+          "长会话计数饱和而非回绕为未收到数据");
 
     device_analysis_t empty;
     device_analysis_defaults(&empty);
@@ -2000,6 +2037,13 @@ static void test_running_engine_defaults(void)
     running_engine_t e;
     running_engine_init(&e);
     CHECK(e.running, "跑步引擎默认处于运行态");
+    running_engine_t split = e;
+    running_engine_set_pace_float(&split, 0);
+    for (int i = 0; i < 72000; i++) running_engine_snapshot(&split, 50);
+    CHECK(split.snapshot.total_distance_m == 10000 && split.snapshot.total_distance_dm == 100000,
+          "10km/h 每 50ms 积分一小时应为 10km");
+    running_engine_reset_session(&split);
+    CHECK(running_engine_snapshot(&split, 0).total_distance_dm == 0, "复位后零时间不累计里程");
 
     running_snapshot_t first = running_engine_snapshot(&e, 1000);
     CHECK(first.running, "默认跑步快照标记运行中");

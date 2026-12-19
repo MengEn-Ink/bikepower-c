@@ -145,6 +145,7 @@ bool json_normalize_object(const char *json, char *out, size_t capacity)
             while (json_space((unsigned char)*next)) next++;
             if (n && *next && !strchr("{}[],:", out[n - 1])
                 && !strchr("{}[],:", *next)) return false;
+            p = next - 1;
             continue;
         }
         if (n + 1 >= capacity) return false;
