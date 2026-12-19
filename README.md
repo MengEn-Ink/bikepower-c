@@ -1,70 +1,110 @@
-# BikePower C
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/readme-banner-light.svg">
+    <img src="docs/images/readme-banner-light.svg" alt="BikePower C，把骑行数据变成可控的信号" width="100%">
+  </picture>
+</p>
 
-运行在 ESP32-C3 上的蓝牙骑行与跑步模拟器，使用 C11、ESP-IDF v5.5.4 和 NimBLE。开机通过 BLE 工作，按钮二次确认后才开启临时 WiFi 配网。
+<p align="center">
+  <a href="https://github.com/MengEn-Ink/bikepower-c/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/MengEn-Ink/bikepower-c/ci.yml?branch=main&amp;style=flat-square&amp;labelColor=171512&amp;color=f5c451"></a>
+  <img alt="ESP32-C3" src="https://img.shields.io/badge/ESP32--C3-BLE%205.0-f5c451?style=flat-square&amp;labelColor=171512">
+  <img alt="C11" src="https://img.shields.io/badge/C11-ESP--IDF%205.5.4-f5c451?style=flat-square&amp;labelColor=171512">
+  <img alt="Source" src="https://img.shields.io/badge/source-v4.5.3-f5c451?style=flat-square&amp;labelColor=171512">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-f5c451?style=flat-square&amp;labelColor=171512"></a>
+</p>
 
-[在线工具台与网页刷写](https://mengen-ink.github.io/bikepower-c/) · [快速上手](docs/user/01-quickstart.md) · [用户手册](docs/user/02-user-manual.md) · [文档索引](docs/INDEX.md)
+<p align="center">
+  <a href="https://mengen-ink.github.io/bikepower-c/"><b>打开在线工具台</b></a>
+  &nbsp;·&nbsp;
+  <a href="docs/user/01-quickstart.md">快速上手</a>
+  &nbsp;·&nbsp;
+  <a href="docs/user/02-user-manual.md">用户手册</a>
+  &nbsp;·&nbsp;
+  <a href="docs/INDEX.md">文档索引</a>
+</p>
 
-Pages 手册分为设备按键与手机操作：手机机身内复用实际配置页，支持保存失败重试、功率计测试与跑步切换。线上页面通过 GitHub Actions 发布，部署状态以最新工作流为准。
+> **一瓦一踏，皆有回声。**
+>
+> BikePower C 是一块把骑行数据变成可验证信号的 ESP32-C3 开发板。它在 BLE 侧模拟骑行与跑步设备，在真实功率计侧接收并校正 CPS 数据，再用一套手机和电脑都能读懂的界面，把配置、刷写与适配排查收进同一块屏幕。
 
-## 能力与版本
+## 01 · 信号
 
-- 骑行：模拟功率、踏频、心率，支持固定模式、配速机器人及 FTMS ERG。
-- 跑步：模拟速度、步频、心率与累计距离，支持 FTMS 开始、暂停、重置；骑行与跑步 GATT 表互斥。
-- 真实功率桥接：最多保存三台 CPS 功率计，共享固定瓦数或整数百分比校正；真实 0 W 保持 0 W。重启、断线或功率计停脚无样本时保持 0 W / 0 rpm 并持续搜索，60 秒快速恢复失败后每 3 秒定向轮转已保存设备，取得两份合法样本后恢复真实输出。
-- v4.5.3 三链路：最多两个下游客户端同时接收，同一快照分发；预留一个真实 CPS 上游连接。模拟 FTMS 只有一个控制者，真实桥接不提供 FTMS 或上游阻力控制。
-- 设备配网：参数保存到 NVS，普通配网保持 BLE 在线，默认 300 秒，可信页面操作续期；后台轮询不续期。
-- 电脑工具台：网页刷写、实时监控、设备比对、配置读写、健康检查与[设备状态](https://mengen-ink.github.io/bikepower-c/#/device-status)。含遥测的候选固件支持内存/CPU 百分比、RSSI 与独立详情窗口；手机可打开状态页面，蓝牙连接需浏览器支持 Web Bluetooth。
+BikePower C 面向的从来不只是“能连上”。它更关心三件事：数据是否真实、状态是否可读、异常之后能否自己回来。
 
-**网页刷写只提供正式 GitHub Release。** 当前固件 v4.5.3 为通用 ESP32-C3 候选版（待发布）；最新正式版可在 Releases/Pages 中核对，M5Stamp C3 保留历史版本。完整设备矩阵、三链路/WiFi峰值、SC直接指示与其他系统兼容性未取得具体证据，不宣称Bluetooth完整认证。精确构建、验收和发行状态见 [PROGRESS](PROGRESS.md)。
+| 维度 | BikePower C |
+|---|---|
+| 形态 | ESP32-C3 单板，C11 + ESP-IDF v5.5.4 + NimBLE |
+| 协议 | BLE 5.0 · CPS · HRS · CSC · FTMS · DIS |
+| 链路 | 2 个下游客户端 + 1 个上游 CPS 功率计 |
+| 骑行 | 固定功率、配速机器人、FTMS ERG、真实功率计桥接 |
+| 跑步 | 速度、步频、心率、累计距离；FTMS Start / Stop / Reset |
+| 配网 | BLE 共存 SoftAP，300 秒会话，参数写入 NVS |
+| 工具 | 网页刷写、实时监控、设备比对、健康检查、设备状态 |
 
-## 硬件
+## 02 · 能力
 
-| 板型 | 操作按钮 | 状态 LED |
-|---|---|---|
-| 通用 ESP32-C3 | GPIO9，按下为低电平 | GPIO12，低电平点亮 |
-| M5Stamp C3 | GPIO3，外部上拉 | GPIO2，SK6812 RGB |
+| 能力 | 你会得到什么 |
+|---|---|
+| **模拟骑行 / 跑步** | 可配置功率、踏频、心率、配速与距离；骑行和跑步使用互斥的 GATT 服务表，避免客户端读到矛盾的设备身份。 |
+| **真实功率计桥接** | 最多保存 3 台 CPS 功率计，共享固定偏移或整数百分比校正。真实 0 W 保持 0 W；掉线、复位或停脚后持续搜索，恢复两份合法样本才重新输出。 |
+| **双下游 + 单上游** | 最多两个下游客户端同时接收同一份运动快照；一个真实 CPS 上游连接保留给功率计。模拟 FTMS 只有一个控制者，真实桥接不提供 FTMS 或上游阻力控制。 |
+| **设备配网** | 长按 BOOT 并二次确认后才开启临时热点。手机连接 `BPW_XXXX` 后配置页自动弹出；保存、续期和关闭都走带 revision 的事务，失败保留草稿。 |
+| **Pages 工具台** | 电脑端完成网页刷写、实时曲线、GATT 比对、配置读写、健康检查与设备状态；手机端打开同一套配置页和离线使用手册。 |
 
-启动时用 GPIO3 输入下拉检测外部上拉，识别后恢复引脚。详细接线、供电与检测限制见 [硬件指南](docs/user/03-hardware.md)。
+> 在线入口：**[mengen-ink.github.io/bikepower-c](https://mengen-ink.github.io/bikepower-c/)**。网页刷写只提供正式 GitHub Release；当前源码版本为 `v4.5.3` 候选，正式状态以 [PROGRESS](PROGRESS.md) 和 [Releases](https://github.com/MengEn-Ink/bikepower-c/releases) 为准。
 
-![双板型引脚](docs/images/hardware-pinout.svg)
+## 03 · 一眼看懂
 
-## 烧录与日常使用
+```text
+真实功率计 ──CPS──┐
+                  ├── 校正 / 失效保护 ── 同一快照 ──┬── 下游客户端 A
+模拟引擎 ──功率/踏频/心率/配速──┘                  └── 下游客户端 B
 
-1. 电脑 Chrome / Edge 打开[在线工具台](https://mengen-ink.github.io/bikepower-c/)，用数据 USB 线连接开发板。
-2. 选择正确板型，核对正式版本、文件名与 SHA256，点击“连接串口并刷写”并主动选择串口。
-3. 按安装弹窗提示完成，释放串口后复位或重新上电，在运动 App 中搜索 `BikePower`。
+BOOT 按钮 ──长按确认── SoftAP ── 手机配置页 ── NVS
+电脑 Chrome / Edge ── Web Serial ── 正式 Release 固件
+```
 
-完整刷写流程与恢复方法见 [快速上手](docs/user/01-quickstart.md)。设备内 OTA 已移除，升级统一走电脑网页刷写。
+应用层在 `main/`，纯 C 领域算法在 `components/bikepower_domain/`。BLE 配置、上游桥接、射频生命周期和网页门户各自有明确边界，状态变化尽量收敛成可测试的领域结果。
 
-默认按钮操作适用于模拟固定骑行模式：
+## 04 · 硬件
+
+| 板型 | BOOT 按钮 | 状态 LED | 识别方式 |
+|---|---|---|---|
+| 通用 ESP32-C3 | GPIO9，按下为低电平 | GPIO12，低电平点亮 | 启动时检测外部上拉 |
+| M5Stamp C3 | GPIO3，外部上拉 | GPIO2，SK6812 RGB | GPIO3 输入下拉读高 |
+
+启动时先用 GPIO3 输入下拉检测外部上拉，识别板型后恢复引脚。接线、供电和检测限制见 [硬件指南](docs/user/03-hardware.md)。
+
+<p align="center">
+  <img src="docs/images/hardware-pinout.svg" alt="BikePower C 双板型引脚图" width="92%">
+</p>
+
+### 按钮与配网
 
 | 操作 | 行为 |
 |---|---|
-| 短按 BOOT 按钮 | 功率减小一档（默认 20 W） |
-| 按住 BOOT 按钮超过 0.5s（0.5 秒） | 每 200ms 增加一档 |
-| 按住 BOOT 按钮满 2s（2 秒）后松开 | 临时调整恢复原值，进入开启热点确认 |
-| 在 3 秒确认窗口内再按一次 BOOT 按钮 | 开启 WiFi 热点 |
+| 短按 BOOT 按钮 | 功率减小一档，默认 20W |
+| 按住超过 0.5s | 每 200ms 增加一档 |
+| 按住满 2s 后松开 | 临时调整恢复原值，进入开启热点确认窗口 |
+| 3s 确认窗口内再按一次 | 开启 WiFi 热点 |
 | 确认窗口内不操作 | 自动取消，保持 BLE 工作 |
 
-手机连接 `BPW_XXXX`，密码 `12345678`；配置页会自动弹出，只有没有弹出时才需要手动打开 `http://192.168.4.1`。点击“保存并应用”并等待成功回显，再点击“关闭 WiFi”并确认，或等待倒计时结束。关闭热点不提交未保存草稿；运动类型或广播服务改变时，App 可能需要重新配对。
+手机连接 `BPW_XXXX`，密码 `12345678`。配置页会自动弹出，只有没有弹出时才需要手动打开 `http://192.168.4.1`。点击“保存并应用”并等待成功回显，再点击“关闭 WiFi”并确认，或等待倒计时结束。关闭热点不提交未保存草稿。
 
-默认 LED 慢闪表示广播、常亮表示已连接、快闪表示确认窗口；配网慢闪。M5Stamp C3 对应蓝/绿/黄/青色，自定义和静默配置以设备实际设置为准。详见 [用户手册](docs/user/02-user-manual.md)；手机离线阅读见 [离线手册](docs/user/pages-mobile-guide.html)。
+默认 LED：慢闪表示广播，常亮表示已连接，快闪表示确认窗口，配网时慢闪。M5Stamp C3 对应蓝 / 绿 / 黄 / 青色；自定义和静默配置以设备实际设置为准。详见 [用户手册](docs/user/02-user-manual.md)。
 
-## 开发与验证
+## 05 · 开始使用
 
-CI 在 Ubuntu 与 macOS 上使用 ESP-IDF v5.5.4 构建实际 ESP32-C3 固件；本地优先运行 host 单测、静态门禁与 Node/Playwright 网页回归，再按需做真机验收。
+1. 电脑 Chrome / Edge 打开[在线工具台](https://mengen-ink.github.io/bikepower-c/)，用能传数据的 USB 线连接开发板。
+2. 选择板型，核对正式版本、文件名与 SHA256，点击“连接串口并刷写”，在浏览器弹窗里主动选择串口。
+3. 完成后释放串口并复位或重新上电，在运动 App 中搜索 `BikePower`。
 
-应用层位于 `main/`；纯 C 领域算法位于 `components/bikepower_domain/`，可在宿主机测试。BLE 配置、上游桥接与 RF 生命周期分别由专属模块维护。
+完整刷写流程、失败恢复和离线手册见 [快速上手](docs/user/01-quickstart.md) 与 [手机离线手册](docs/user/pages-mobile-guide.html)。设备内 OTA 已移除，升级统一走电脑网页刷写。
 
-| 目录 | 用途 |
-|---|---|
-| `main/web/` | 设备门户，构建时内联 |
-| `tools/web/` | Pages 电脑工具台与手机手册 |
-| `test/`、`tests/` | Host 单测、协议基准、静态门禁与网页回归 |
-| `scripts/` | 构建、烧录、发布与维护工具 |
-| `docs/` | 使用说明、技术参考与开发文档 |
+## 06 · 开发与验证
 
-准备 ESP-IDF 环境后执行：
+准备 ESP-IDF v5.5.4 后：
 
 ```bash
 idf.py build
@@ -72,13 +112,15 @@ make -C test run
 python3 scripts/tools/quality_gate.py --no-build
 ```
 
-需要烧录时使用 `./scripts/flash_latest.sh`；双板构建使用 `./scripts/build_all.sh`。构建、真机证据和发布流程见 [技术参考](docs/dev/01-technical-reference.md)，分发固件必须是校验后的 merged bin。
+CI 在 Ubuntu 与 macOS 上构建实际 ESP32-C3 固件，同时运行文档门禁、Node 测试和 Playwright 浏览器回归。日常增量构建可以用：
 
-日常增量构建可用 `python3 scripts/tools/dev_workflow.py build --mode production --board generic`；
-切换 `--board m5stamp` 会使板型配置失效并重新构建。开发缓存记录源码、配置、
-Git 和三个镜像的哈希；候选打包仍需校验这些身份，正式发行额外要求当前实物证据。
+```bash
+python3 scripts/tools/dev_workflow.py build --mode production --board generic
+```
 
-本地门户预览：
+需要烧录时使用 `./scripts/flash_latest.sh`，双板构建使用 `./scripts/build_all.sh`。构建缓存会记录源码、配置、Git 身份与三个镜像的哈希；候选打包仍需校验这些身份，正式发行额外要求当前版本的真机证据。
+
+本地预览 Pages 与设备门户：
 
 ```bash
 python3 tests/mock_server.py --bind 127.0.0.1 --port 8080
@@ -87,8 +129,38 @@ python3 scripts/tools/serve_ble_monitor.py
 
 分别访问 `http://127.0.0.1:8080/` 和 `http://127.0.0.1:8766/`。Pages 预览不拉取发行固件，刷写入口显示不可用。
 
-新版配置页先展示核心数值：新设备默认固定模拟功率、踏频与随动心率，其他模式、来源及广播兼容按需展开；已有配置正常恢复，展开不提交、收起保留草稿。月亮/太阳图标切换主题并记住选择，体重、FTP 和阈值心率固定在顶部。五项参数统一为目标与右侧 `±浮动` 同栏，下方滑杆调浮动；配速保留分钟与秒输入，非法值就近提示。机器人强度用分档滑杆，联动 W/kg、功率和 FTP 范围。专项入口为 `test_portal_theme_browser.cjs`、`test_portal_intensity_browser.cjs`、`test_portal_inputs_browser.cjs`（均在 `tests/` 下）。离线保存只修改演示数据，设备需安装包含新版页面的固件。
+### 目录
 
-保存受非法输入阻止时，“定位错误”会展开并聚焦字段，保留已选运动与模式。“恢复已应用配置”撤销整页草稿并停止临时功率计测试，取消失败保留草稿；恢复不写设备配置。专项入口为 `node tests/test_portal_recovery_browser.cjs`。
+| 目录 | 用途 |
+|---|---|
+| `main/` | 应用入口、状态机、BLE 服务、配网门户与射频控制 |
+| `components/bikepower_domain/` | 纯 C 领域算法，可 host 单测 |
+| `main/web/` | 设备门户前端三件套，编译时内联 |
+| `tools/web/` | Pages 电脑工具台与手机离线手册 |
+| `test/`、`tests/` | C host 单测、协议基准、静态门禁与网页回归 |
+| `scripts/` | 构建、烧录、发布与维护工具 |
+| `docs/` | 使用说明、技术参考、诊断记录与配图 |
 
-文档改动运行 `python3 scripts/tools/quality_gate.py --level docs`；源码事实由 `doc_facts.py --write` 更新，手机离线手册由 `sync_user_docs.py` 同步。协作规则见 [AGENTS](AGENTS.md)，当前实现见 [技术参考](docs/dev/01-technical-reference.md)，历史变化见 [CHANGELOG](CHANGELOG.md)。
+## 07 · 文档地图
+
+| 想了解 | 从这里开始 |
+|---|---|
+| 第一次刷写与连接 | [快速上手](docs/user/01-quickstart.md) |
+| 按钮、配网、模拟与桥接 | [用户手册](docs/user/02-user-manual.md) |
+| 接线、供电与双板差异 | [硬件指南](docs/user/03-hardware.md) |
+| 当前实现与协议边界 | [技术参考](docs/dev/01-technical-reference.md) |
+| 固件安全与发布门禁 | [固件安全](docs/dev/02-firmware-security.md) · [Badcase 门禁](docs/dev/73-badcase-gates.md) |
+| Pages 页面与演示视频 | [视频演示与网页端复核](docs/dev/75-pages-video-demo-and-audit.md) |
+| Agent 自动刷写 | [Agent 刷写 Skill](docs/dev/76-agent-flash.md) |
+| 当前进度与已知限制 | [PROGRESS](PROGRESS.md) · [CHANGELOG](CHANGELOG.md) |
+| 全部文档与配图 | [文档索引](docs/INDEX.md) |
+
+## 08 · 运行边界
+
+**网页刷写只提供正式 GitHub Release。** 当前固件 `v4.5.3` 为通用 ESP32-C3 候选版，M5Stamp C3 保留历史版本。完整设备矩阵、三链路 / WiFi 峰值、SC 直接指示与其他系统兼容性尚未取得全部实板证据，不宣称 Bluetooth 完整认证。
+
+物理按钮、LED 灯效、真实功率计物理断电恢复和第三方 App 兼容性仍需按设备实际验证；自动化通过不等于全部硬件验收通过。精确构建、验收和发行状态以 [PROGRESS](PROGRESS.md) 与对应镜像证据为准。
+
+<p align="center">
+  <sub>BikePower C · C11 / ESP-IDF v5.5.4 / NimBLE · 为每一次踩踏，留下一条可验证的信号。</sub>
+</p>

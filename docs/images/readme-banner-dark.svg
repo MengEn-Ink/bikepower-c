@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">BikePower C</title>
+  <desc id="desc">BikePower C，运行在 ESP32-C3 上的开源蓝牙骑行与跑步模拟器。</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#f6f1e7" stroke-opacity=".065"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="360" fill="#0b0b0b"/>
+  <rect width="1200" height="360" fill="url(#grid)"/>
+  <rect width="10" height="360" fill="#f5c451"/>
+  <text x="1010" y="324" text-anchor="middle" font-family="'DM Sans','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="286" font-weight="800" fill="#f6f1e7" fill-opacity=".035">C</text>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
+    <text x="72" y="78" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="2.4" fill="#a49e92">OPEN SOURCE / ESP32-C3 / BLE 5.0</text>
+    <rect x="72" y="94" width="58" height="3" fill="#f5c451"/>
+    <text x="72" y="184" font-size="76" font-weight="800" letter-spacing="-3" fill="#f6f1e7">BikePower<tspan fill="#f5c451"> C</tspan></text>
+    <text x="75" y="232" font-size="27" font-weight="600" fill="#d0cbc0">把骑行数据，变成可控的信号。</text>
+    <text x="75" y="310" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="11" font-weight="600" letter-spacing="1.2" fill="#8a8680">C11 · ESP-IDF v5.5.4 · NIMBLE</text>
+  </g>
+  <g transform="translate(820 72)" font-family="'JetBrains Mono',Menlo,Consolas,monospace">
+    <text x="0" y="0" font-size="11" font-weight="700" letter-spacing="1.8" fill="#a49e92">LIVE SIGNAL / 1 HZ</text>
+    <text x="0" y="82" font-family="'DM Sans','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-2" fill="#f6f1e7">250<tspan font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="26" font-weight="700" fill="#f5c451"> W</tspan></text>
+    <path d="M0 112H368" fill="none" stroke="#f6f1e7" stroke-opacity=".14"/>
+    <path d="M0 168L44 168L68 134L94 186L126 154L160 154L188 108L224 176L260 142L298 142L332 124L368 124" fill="none" stroke="#f5c451" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="188" cy="108" r="5" fill="#f5c451"/>
+    <circle cx="224" cy="176" r="4" fill="#f5c451"/>
+    <circle cx="332" cy="124" r="4" fill="#f5c451"/>
+    <g transform="translate(0 230)" font-size="10" font-weight="700" letter-spacing="1.2" fill="#a49e92">
+      <text x="0" y="0">CPS</text>
+      <text x="72" y="0">HRS</text>
+      <text x="144" y="0">CSC</text>
+      <text x="216" y="0">FTMS</text>
+      <text x="310" y="0" fill="#8a8680">ESP32-C3</text>
+    </g>
+    <path d="M0 214H368" fill="none" stroke="#f6f1e7" stroke-opacity=".09"/>
+  </g>
+  <text x="1128" y="322" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" letter-spacing="1" fill="#8a8680">mengen-ink.github.io/bikepower-c</text>
+</svg>
