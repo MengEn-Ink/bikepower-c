@@ -6,11 +6,11 @@
 > 发布与部署：GitHub Release + GitHub Actions + GitHub Pages（唯一链路）
 > 完整历史版本记录、实板证据与失败项见 [CHANGELOG](CHANGELOG.md)。
 
-## 当前状态（2026-12-19）
+## 当前状态（2026-12-20）
 
 - 固件：v4.5.3 候选已编译通过；C + ESP-IDF v5.5.4 + NimBLE，ESP32-C3；真实桥接、模拟骑行/跑步、WiFi 配网门户、BLE 配置与遥测均已实现。
 - 最新修复：配置空白重复扫描、跑步里程逐拍截断、功率/踏频极值及设备分析解码不一致；Pages 长曲线光标改为有界查询。领域 6273/0，控制 mailbox、Badcase、页面审计/门户输入/恢复浏览器回归与 ESP-IDF 构建通过（应用 1,206,224 字节）；测试口径与待验项见[性能与边界复核](docs/dev/08-performance-boundaries.md)。
-- 门户与 Pages：设备门户为前端三件套 `main/web/`（`scripts/inline_static.py` 编译时内联）；Pages 以 `tools/web/` 为唯一站点来源，`docs/user/04-mobile-guide.html` 由 `python3 scripts/tools/sync_user_docs.py` 生成；视频演示、固件刷写、BLE 工具与手机手册已上线。
+- 门户与 Pages：设备门户为前端三件套 `main/web/`（`scripts/inline_static.py` 编译时内联）；Pages 以 `tools/web/` 为唯一站点来源，`docs/user/04-mobile-guide.html` 由 `python3 scripts/tools/sync_user_docs.py` 生成；视频演示、固件刷写、BLE 工具与手机手册已上线。2026-12-20 完成 AI Hero 主题深化：新增 `--band` / `--accent-panel` / `--accent-line` / `--ring` 令牌与主题焦点环、首页五入口任务导航、整幅分段带、平面卡片、四栏站点地图页脚；门户中性表面与品牌色对齐 Pages 暖纸 / 暖黑。
 - 升级方式：当前固件升级走电脑端网页烧录，手机端不支持烧录。
 - 刷写：网页端 Web Serial 刷写 + `.trae/skills/bikepower-flash`（esptool 自动刷写技能，站点发布到 `/skills/bikepower-flash/`）。
 - 门禁：`python3 scripts/tools/quality_gate.py --level docs`（文档与常量门禁）、`npm test --prefix tests/web-flash`、`npm run browser --prefix tests/web-flash`。

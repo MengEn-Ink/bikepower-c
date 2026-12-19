@@ -227,6 +227,17 @@ def main():
         ('04 FEATURES', "功能区元信息使用 FEATURES 而非 MODES"),
         ("--accent-fill:#f5c451", "实心金按钮两种主题都用独立 --accent-fill"),
         ("--on-accent:#0b0b0b", "金色实底上的文字两种主题都保持墨黑"),
+        ("--band:#0e0d0c", "暗色提供整幅分段带令牌"),
+        ("--band:#f4f0e7", "亮色提供整幅分段带令牌"),
+        ("--accent-panel:", "强调面板令牌独立定义"),
+        ("--accent-line:", "强调描边令牌独立定义"),
+        ("--ring:", "焦点环按主题取色"),
+        ('class="home-band home-tasks"', "首页提供任务导航分段"),
+        ('class="home-tasks-head"', "任务导航使用编辑式标题区"),
+        ("你现在想做什么？", "首页按任务而不是功能组织入口"),
+        ('class="home-footer"', "首页提供站点地图页脚"),
+        ("function homeOpenBle", "BLE 任务入口先连接再进入目标工具"),
+        ("function homeOpenPhoneConfig", "手机配置任务直达手册配网章节"),
         ('bikepower.theme.v1', "主题偏好使用带版本号的 localStorage key"),
         ("prefers-color-scheme: light", "未手动选择时跟随系统主题"),
         ('id="theme-btn"', "桌面顶栏提供主题切换入口"),
@@ -238,6 +249,12 @@ def main():
     ]
     for token, message in required_html_tokens:
         check(token in html, message, failures)
+    check(html.count('class="task-row"') == 5, "任务导航提供五个入口", failures)
+    check(html.count('class="home-footer-col"') == 4, "首页页脚提供四栏站点地图", failures)
+    check(".home-band{background:var(--band)" in experience_css, "首页使用整幅分段带节奏", failures)
+    check(".task-row{" in experience_css and ".task-go{" in experience_css, "任务导航行与操作按钮有独立样式", failures)
+    check(".home-footer-inner{display:grid" in experience_css, "页脚站点地图使用网格布局", failures)
+    check(".feature-grid article{border:1px solid var(--line)" in experience_css, "功能卡片采用 1px 细线平面表面", failures)
     # ---------- 网站文案与事实口径 ----------
     check("67 秒" not in html and "67秒" not in html and "67 SEC" not in html,
           "网站文案不再突出演示时长", failures)

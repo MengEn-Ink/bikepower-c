@@ -92,15 +92,28 @@ async function routeSite(page) {
         const pageBox = await page.locator('#mode-home').boundingBox();
         assert.ok(videoBox && pageBox && Math.abs((videoBox.x + videoBox.width / 2) - (pageBox.x + pageBox.width / 2)) < 2, '首页视频区居中');
         if (width >= 1280) assert.ok(pageBox.width > 1080, '宽屏首页应利用更多横向空间');
-        const softSurface = await page.evaluate(() => {
+        const surfaces = await page.evaluate(() => {
           const strip = getComputedStyle(document.querySelector('#mode-home .home-strip'));
           const feature = getComputedStyle(document.querySelector('#mode-home .feature-grid article'));
           const grid = getComputedStyle(document.querySelector('#mode-home .feature-grid'));
-          return { stripRadius: parseFloat(strip.borderRadius), featureShadow: feature.boxShadow, gridGap: grid.gap };
+          return {
+            stripRadius: parseFloat(strip.borderRadius),
+            stripBorderBottom: parseFloat(strip.borderBottomWidth),
+            featureShadow: feature.boxShadow,
+            featureBorder: parseFloat(feature.borderTopWidth),
+            featureRadius: parseFloat(feature.borderRadius),
+            gridGap: grid.gap
+          };
         });
-        assert.ok(softSurface.stripRadius >= 16, '平台区使用柔和圆角表面');
-        assert.notEqual(softSurface.featureShadow, 'none', '功能卡片使用轻阴影层级');
-        assert.notEqual(softSurface.gridGap, '1px', '功能卡片不再依赖 1px 实线网格');
+        assert.equal(surfaces.stripRadius, 0, '平台区使用整幅分段带');
+        assert.ok(surfaces.stripBorderBottom >= 1, '平台分段带保留细分隔线');
+        assert.equal(surfaces.featureShadow, 'none', '功能卡片采用平面细线表面');
+        assert.ok(surfaces.featureBorder >= 1, '功能卡片保留 1px 边框');
+        assert.ok(surfaces.featureRadius <= 12, '功能卡片圆角收敛到 12px 内');
+        assert.notEqual(surfaces.gridGap, '1px', '功能卡片不再依赖 1px 实线网格');
+        assert.equal(await page.locator('#mode-home .home-tasks .task-row').count(), 5, '任务导航提供五个入口');
+        assert.equal(await page.locator('#mode-home .home-footer .home-footer-col').count(), 4, '页脚提供四栏站点地图');
+        assert.equal(await page.locator('#mode-home .home-tasks .task-row').first().getAttribute('data-task'), 'flash');
         assert.equal(await page.locator('#connect-gate').isVisible(), false, '首页不自动弹出连接门');
         assert.equal(await page.evaluate(() => location.hash), '', '首页加载不自动跳转');
         assert.equal(await page.locator('.home-tools').count(), 0, '首页不展示工具卡');
@@ -111,6 +124,17 @@ async function routeSite(page) {
         assert.equal(await page.locator('#mode-faq, .faq-item, .manual-faq-link, a[href="#/faq"]').count(), 0, 'FAQ 已隐藏');
         assert.equal(await page.locator('[data-operation-demos], [data-button-demo]').count(), 0, '首页不加载按钮演示');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '首页无横向溢出 ' + width);
+
+        await page.locator('#mode-home .home-tasks [data-task="flash"] .task-go').click();
+        assert.equal(await page.locator('#mode-flash').isVisible(), true, '任务导航可直接进入固件刷写');
+        await page.locator('.nav-link[data-mode="home"]').click();
+        assert.equal(await page.locator('#mode-home').isVisible(), true);
+        await page.locator('#mode-home .home-tasks [data-task="monitor"] .task-go').click();
+        assert.equal(await page.locator('#connect-gate').isVisible(), true, '未连接时 BLE 任务先打开连接门');
+        assert.equal(await page.evaluate(() => pendingBleMode), 'connect', '连接后进入实时监控');
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#connect-gate').isVisible(), false, '连接门可取消');
+        await page.evaluate(() => { pendingBleMode = null; });
 
         await page.locator('.nav-link[data-mode="flash"]').click();
         assert.equal(await page.locator('#mode-flash').isVisible(), true);

@@ -17,7 +17,7 @@
     var label = theme === "dark" ? "切换为浅色主题":"切换为深色主题";
     $("themeToggle").setAttribute("aria-label",label);
     $("themeToggle").title = label;
-    document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#14161a":"#f3f4f6";
+    document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0b0b0b":"#f4f0e7";
   }
   $("themeToggle").addEventListener("click",function() {
     themeChoice = document.documentElement.dataset.theme === "dark" ? "light":"dark";

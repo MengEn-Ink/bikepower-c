@@ -42,6 +42,7 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --panel:#100f0e;
   --panel-2:#171614;
   --panel-3:#1e1c19;
+  --band:#0e0d0c;
   --line:rgba(246,241,231,.10);
   --line-soft:rgba(246,241,231,.055);
   --line-strong:rgba(246,241,231,.18);
@@ -52,6 +53,9 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --accent:#f5c451;
   --accent-dark:#5c4716;
   --accent-soft:rgba(245,196,81,.13);
+  --accent-panel:#1d1a11;
+  --accent-line:rgba(245,196,81,.35);
+  --ring:rgba(245,196,81,.38);
   --green:#6fd39a;
   --green-soft:rgba(111,211,154,.12);
   --red:#ff6b6b;
@@ -105,6 +109,7 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --panel:#ffffff;
   --panel-2:#f4f0e7;
   --panel-3:#eae4d8;
+  --band:#f4f0e7;
   --line:rgba(23,21,18,.10);
   --line-soft:rgba(23,21,18,.055);
   --line-strong:rgba(23,21,18,.18);
@@ -115,6 +120,9 @@ var m=document.getElementById("theme-color-meta");if(m)m.setAttribute("content",
   --accent:#7a5400;
   --accent-dark:#e3c77e;
   --accent-soft:rgba(245,196,81,.22);
+  --accent-panel:#f6eed9;
+  --accent-line:rgba(122,84,0,.30);
+  --ring:rgba(23,21,18,.38);
   --accent-wash:rgba(245,196,81,.12);
   --surface-hairline:inset 0 0 0 1px rgba(23,21,18,.06);
   --surface-shadow-soft:0 12px 30px rgba(48,39,24,.07);
@@ -167,7 +175,7 @@ body{
   min-height:100vh;-webkit-font-smoothing:antialiased;
 }
 button,a,select,summary{font:inherit}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 .wrap{min-height:100vh}
 .hidden{display:none!important}
 
@@ -535,7 +543,7 @@ esp-web-install-button{--esp-tools-button-color:var(--accent-fill);--esp-tools-b
 .trace-meta{min-height:39px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line-soft);color:var(--muted);font:12px/1.4 var(--mono)}
 .trace-meta strong{color:var(--accent);font-weight:800}.trace-meta span:last-child{text-align:right}
 .trace-window{position:relative;height:300px;overflow:hidden;touch-action:none;background-image:linear-gradient(var(--line-soft) 1px,transparent 1px);background-size:100% 25%}
-.trace-window:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.trace-window:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
 .trace-window svg{display:block;width:100%;height:100%;overflow:hidden}
 .trace-window path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
 .trace-axis line{stroke:var(--line-soft);stroke-width:1;vector-effect:non-scaling-stroke}.trace-axis text{fill:var(--faint);font:11px var(--mono)}
@@ -1762,7 +1770,43 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
           <button type="button" data-video-time="41.8" aria-label="跳到手机保存 00:42"><b>04</b><span>手机保存</span><small>00:42</small></button>
         </div>
       </section>
-      <div class="home-strip" aria-label="支持平台与能力">
+    </div>
+    <section class="home-band home-tasks" id="home-tasks" aria-labelledby="home-tasks-title">
+      <div class="home-band-inner">
+        <div class="home-tasks-head">
+          <div>
+            <span class="eyebrow">02 / START HERE</span>
+            <h2 id="home-tasks-title">你现在想做什么？</h2>
+            <p>按任务进入，不用先读完整手册。</p>
+          </div>
+          <button class="home-tasks-all" type="button" onclick="switchMode('manual')">打开完整手册<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <ol class="task-list">
+          <li class="task-row" data-task="flash">
+            <div class="task-copy"><span class="task-tag">USB</span><h3>刷写或升级固件</h3><p>选择正式版本，下载并校验后通过 USB 数据线写入开发板。</p></div>
+            <button class="task-go" type="button" onclick="switchMode('flash')">打开固件刷写<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </li>
+          <li class="task-row" data-task="monitor">
+            <div class="task-copy"><span class="task-tag">BLE</span><h3>连接设备实时监控</h3><p>查看功率、踏频与心率曲线，读取并保存开发板配置。</p></div>
+            <button class="task-go" type="button" onclick="homeOpenBle('connect')">连接蓝牙设备<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </li>
+          <li class="task-row" data-task="compare">
+            <div class="task-copy"><span class="task-tag">BLE</span><h3>比对第三方设备</h3><p>分别采集第三方设备与开发板，比较服务、能力位与通知差异。</p></div>
+            <button class="task-go" type="button" onclick="homeOpenBle('compare')">开始设备比对<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </li>
+          <li class="task-row" data-task="phone">
+            <div class="task-copy"><span class="task-tag">PHONE</span><h3>手机配网与调参</h3><p>长按 BOOT 按钮开启热点，在手机浏览器修改骑行、跑步与用户资料。</p></div>
+            <button class="task-go" type="button" onclick="homeOpenPhoneConfig()">查看配置步骤<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </li>
+          <li class="task-row" data-task="manual">
+            <div class="task-copy"><span class="task-tag">MANUAL</span><h3>查阅完整使用手册</h3><p>16 章操作说明、蓝牙适配排查、故障恢复与硬件信息。</p></div>
+            <button class="task-go" type="button" onclick="switchMode('manual')">打开使用手册<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="home-band home-strip" aria-label="支持平台与能力">
+      <div class="home-band-inner home-strip-grid">
         <div class="strip-head"><span class="strip-label">支持平台</span><span class="strip-kicker">COMPATIBLE APPS</span></div>
         <ul class="strip-platforms">
           <li><a href="https://www.zwift.com/" target="_blank" rel="noopener noreferrer" aria-label="Zwift 官方网站（新窗口）"><span class="platform-mark"><img src="./platform-logos/zwift.svg" width="26" height="25" alt="" decoding="async"></span><span>Zwift</span></a></li>
@@ -1773,9 +1817,11 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         <div class="strip-capabilities"><span class="strip-cap-label">协议与接口</span><span class="strip-chips"><span>BLE 5.0</span><span>CPS</span><span>HRS</span><span>CSC</span><span>FTMS</span><span>USB-C</span></span></div>
         <p class="home-strip-note">通过蓝牙连接，具体功能以平台与设备模式为准。骑鬥同屏心率需独立心率带；与各平台无官方认证或合作关系。</p>
       </div>
+    </section>
+    <div class="home-page">
       <section class="home-section home-features" aria-labelledby="home-features-title">
         <div class="features-intro">
-          <span class="eyebrow">02 / CAPABILITIES</span>
+          <span class="eyebrow">03 / CAPABILITIES</span>
           <h2 id="home-features-title">一个设备，<br>连接运动与调试。</h2>
           <p>可配置模拟数据、桥接真实功率计，或在手机和电脑上完成配置与适配排查。</p>
           <div class="features-meta"><span>04 FEATURES</span><span>ESP32-C3</span><span>BLE 5.0</span></div>
@@ -1800,6 +1846,35 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         </div>
       </section>
     </div>
+    <footer class="home-footer" aria-label="站点导航">
+      <div class="home-footer-inner">
+        <div class="home-footer-col"><h3>工具</h3><ul>
+          <li><button type="button" onclick="switchMode('flash')">固件刷写</button></li>
+          <li><button type="button" onclick="homeOpenBle('connect')">实时监控</button></li>
+          <li><button type="button" onclick="homeOpenBle('compare')">设备比对</button></li>
+          <li><button type="button" onclick="homeOpenBle('health')">健康检查</button></li>
+        </ul></div>
+        <div class="home-footer-col"><h3>文档</h3><ul>
+          <li><button type="button" onclick="switchMode('manual')">使用手册</button></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/blob/main/docs/user/01-quickstart.md" target="_blank" rel="noopener noreferrer">快速上手</a></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/blob/main/docs/user/02-user-manual.md" target="_blank" rel="noopener noreferrer">用户手册</a></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/blob/main/docs/user/03-hardware.md" target="_blank" rel="noopener noreferrer">硬件指南</a></li>
+        </ul></div>
+        <div class="home-footer-col"><h3>固件</h3><ul>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/releases" target="_blank" rel="noopener noreferrer">正式版本</a></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/releases/latest" target="_blank" rel="noopener noreferrer">最新发布</a></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">更新日志</a></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/actions/workflows/deploy-web-tools.yml" target="_blank" rel="noopener noreferrer">页面部署记录</a></li>
+        </ul></div>
+        <div class="home-footer-col"><h3>项目</h3><ul>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c" target="_blank" rel="noopener noreferrer">GitHub 仓库</a></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/issues" target="_blank" rel="noopener noreferrer">问题反馈</a></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 许可</a></li>
+          <li><a href="https://github.com/MengEn-Ink/bikepower-c#readme" target="_blank" rel="noopener noreferrer">项目说明</a></li>
+        </ul></div>
+      </div>
+      <div class="home-footer-bar"><span>BikePower C · 开源 ESP32-C3 蓝牙骑行与跑步工具</span><button class="footer-theme" type="button" onclick="followSystemTheme()">跟随系统主题</button></div>
+    </footer>
   </section>
 
   <!-- ============ 模式一：固件刷写（Swap 单卡） ============ -->
@@ -3030,7 +3105,7 @@ const traceSeriesVisible = {power:true,cadence:true,hr:true};
 function $(id){return document.getElementById(id);}
 // ===== 亮 / 暗主题：显式选择写入 localStorage；未选择时跟随系统 prefers-color-scheme =====
 const THEME_KEY = "bikepower.theme.v1";
-const THEME_META = {light:"#fbfbfc",dark:"#0b0b0b"};
+const THEME_META = {light:"#fbfaf7",dark:"#0b0b0b"};
 const themeMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
 function storedTheme(){try{const v=localStorage.getItem(THEME_KEY);return v==="light"||v==="dark"?v:null;}catch(e){return null;}}
 function systemTheme(){return themeMedia&&themeMedia.matches?"light":"dark";}
@@ -4032,6 +4107,17 @@ function openHomeVideo(){
     const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
     target.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
   });
+}
+
+function homeOpenBle(mode){
+  if(bleUnlocked()){switchMode(mode);return;}
+  pendingBleMode=mode;
+  openGate({force:true});
+}
+
+function homeOpenPhoneConfig(){
+  switchMode("manual");
+  setTimeout(()=>{if(typeof scrollToChapter==="function")scrollToChapter("ch05");},80);
 }
 
 function bleUnlocked(){return isSingleConnected()||!!mirrorState;}

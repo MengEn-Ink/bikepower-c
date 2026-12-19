@@ -135,6 +135,23 @@
 - 页面文案：`ble-monitor.html`、`operation-demos.js`、`pages-experience.js`、`README.md`、`docs/user/01-quickstart.md`、`docs/user/02-user-manual.md` 同步新叫法与自动弹窗流程；操作演示板图标注改为“BOOT 按钮 / RST 重启 / USB-C 供电”。
 - 回归门禁：`tests/test_pages_video_browser.cjs` 新增“播放中换源 + 换源期间 pause/seeked + 连续快速切主题 + 进度接近 0 换源后迟到 pause”回归（旧代码实测会把黄色按钮显示在播放中的画面上）；`tests/test_pages_experience.cjs` 与 `tests/test_pages_operation_demos.cjs` 增加“不使用调功缩写、统一 BOOT 按钮”断言；`tests/check_ble_monitor.py` 增加 `is-switching`、`syncOverlay` 与文案门禁；`docs/user/04-mobile-guide.html` 由 `sync_user_docs.py` 重新生成。
 
+## AI Hero 主题深化与任务导航（2026-12-20）
+
+用户确认按 AI Hero 站点对照建议继续优化主题设计、色彩搭配与前端审美，并在核对后发布。本轮只改 Pages 静态站、离线手册、设备配网门户配色与测试文档，不修改固件行为、BLE/NVS/配网逻辑与版本号。
+
+- 主题令牌：`tools/web/ble-monitor.html` 暗色补 `--band:#0e0d0c`、`--accent-panel:#1d1a11`、`--accent-line:rgba(245,196,81,.35)`、`--ring:rgba(245,196,81,.38)`；亮色补 `--band:#f4f0e7`、`--accent-panel:#f6eed9`、`--accent-line:rgba(122,84,0,.30)`、`--ring:rgba(23,21,18,.38)`；焦点环改为按主题取色（亮色墨色、暗色金色），并修正 `THEME_META.light` 为 `#fbfaf7`。
+- 首页信息架构：视频区之后新增“你现在想做什么？”任务导航分段（USB 刷写 / BLE 实时监控 / BLE 设备比对 / 手机配网 / 完整手册），沿用 AI Hero 的任务入口与行尾箭头交互；BLE 任务在未连接时先打开连接门并把目标写入 `pendingBleMode`，连接成功直达对应工具；手机配网任务直达手册第 5 章。
+- 分段节奏与平面卡片：平台条与任务区改为整幅 `--band` 分段带（1px 细线分隔，不再套大圆角卡片）；功能卡片收平为 1px 边框 + 12px 圆角、无默认阴影，hover 才抬升并显示金色描边；视频章节、固件状态条、平台卡片同步收平；区块 H2 提升到 `clamp(32px,3.2vw,42px)`，功能区引言标题 `clamp(32px,3vw,40px)` 并平衡换行。
+- 页脚与主题：首页新增四栏站点地图（工具 / 文档 / 固件 / 项目）与底栏“跟随系统主题”，复用现有 `followSystemTheme()`。
+- 离线手册与门户：离线手册同步 `.mg-about` 16px/1.9、场景与步骤正文 14.5px、inline code 边框与章节间金色折线分隔；`main/web/app.css` 将配网页中性表面从冷灰调整为暖纸 / 暖黑（`#f4f0e7` / `#0b0b0b` / `#100f0e` / `#171614` / `#1e1c19`），`--brand` 对齐 `#7a5400` / `#f5c451`，保留系统字体、语义色与全部交互行为。
+- 回归门禁：`tests/test_pages_layout_browser.cjs` 改断言分段带、平面卡片、5 个任务入口、4 栏页脚及任务跳转 / 连接门；`tests/check_ble_monitor.py` 增加新令牌与结构检查；`scripts/tools/build_phone_demo.py` 与 `sync_user_docs.py` 重新生成手机演示来源和离线手册。
+
+### 复核
+
+- `npm test --prefix tests/web-flash`：92 项 PASS；`npm run browser --prefix tests/web-flash`：21 个入口全部 PASS。
+- `python3 tests/check_ble_monitor.py`、`python3 scripts/tools/quality_gate.py --level docs`（53 PASS / 2 WARN / 0 FAIL）、Badcase 0、离线手册同步与手机演示来源同步全部通过。
+- 1440px 亮暗主题实拍：任务导航、分段带、平面卡片与四栏页脚无横向溢出；390px 离线手册无溢出；门户双主题四宽对比度回归通过。
+
 ## 发布
 
 提交并推送 `main` 后，由 CI 通过触发 `Deploy BLE Monitor and Web Flasher` 工作流部署 GitHub Pages；上线后复核首页、视频 Range 响应、封面与手机端引导页。
