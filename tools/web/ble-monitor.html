@@ -3312,7 +3312,7 @@ function traceWindowFor(rec){
   const start=traceRangeMs?Math.max(sessionStart,end-traceRangeMs):sessionStart;
   const from=lowerBoundSample(all,start);
   const to=lowerBoundSample(all,end+1);
-  return {history:all.slice(from,to),start,end,sessionStart};
+  return {all,from,to,start,end,sessionStart};
 }
 function formatElapsed(ms){
   const total=Math.max(0,Math.round(ms/1000));
@@ -3395,12 +3395,12 @@ function renderTraceStats(range){
   for(const key of ["power","cadence","hr"])setText("trace-stat-"+key,formatSeriesStats(summarizeSeries(range.history,key),key));
   setText("trace-stat-session",formatElapsed(range.end-range.start)+" · "+range.history.length+" 点");
 }
-function nearestTraceSample(history,target){
-  if(!history.length)return null;
-  const index=lowerBoundSample(history,target);
-  if(index<=0)return history[0];
-  if(index>=history.length)return history[history.length-1];
-  return target-history[index-1].t<=history[index].t-target?history[index-1]:history[index];
+function nearestTraceSample({all,from,to},target){
+  if(from>=to)return null;
+  const index=lowerBoundSample(all,target);
+  if(index<=from)return all[from];
+  if(index>=to)return all[to-1];
+  return target-all[index-1].t<=all[index].t-target?all[index-1]:all[index];
 }
 function renderTraceCursor(rec,sample,range,announce=false){
   if(!rec||!sample){hideTraceInspector();return;}
@@ -3432,11 +3432,11 @@ function hideTraceInspector(event){
 }
 function inspectTraceAtPointer(event){
   if(!singleDevice||!singleDevice.history.length)return;
-  const range=traceWindowFor(singleDevice);if(!range.history.length)return;
+  const range=traceWindowFor(singleDevice);if(range.from>=range.to)return;
   const rect=$("trace-window").getBoundingClientRect();
   const viewX=Math.max(TRACE_PLOT.left,Math.min(TRACE_PLOT.right,((event.clientX-rect.left)/rect.width)*900));
   const target=range.start+((viewX-TRACE_PLOT.left)/(TRACE_PLOT.right-TRACE_PLOT.left))*(range.end-range.start);
-  const sample=nearestTraceSample(range.history,target);if(!sample)return;
+  const sample=nearestTraceSample(range,target);if(!sample)return;
   traceSelectedTime=sample.t;renderTraceCursor(singleDevice,sample,range,false);
 }
 function handleTraceKey(event){
@@ -3444,10 +3444,10 @@ function handleTraceKey(event){
   event.preventDefault();
   if(event.key==="Escape"){hideTraceInspector();return;}
   if(!singleDevice)return;
-  const range=traceWindowFor(singleDevice);if(!range.history.length)return;
-  let index=traceSelectedTime===null?range.history.length-1:lowerBoundSample(range.history,traceSelectedTime);
-  if(event.key==="Home")index=0;else if(event.key==="End")index=range.history.length-1;else if(event.key==="ArrowLeft")index=Math.max(0,index-1);else index=Math.min(range.history.length-1,index+1);
-  const sample=range.history[index];traceSelectedTime=sample.t;renderTraceCursor(singleDevice,sample,range,true);
+  const range=traceWindowFor(singleDevice);if(range.from>=range.to)return;
+  let index=traceSelectedTime===null?range.to-1:lowerBoundSample(range.all,traceSelectedTime);
+  if(event.key==="Home")index=range.from;else if(event.key==="End")index=range.to-1;else index=Math.max(range.from,Math.min(range.to-1,index+(event.key==="ArrowLeft"?-1:1)));
+  const sample=range.all[index];traceSelectedTime=sample.t;renderTraceCursor(singleDevice,sample,range,true);
 }
 function updateTraceControls(){
   document.querySelectorAll(".trace-range-btn").forEach(button=>{
@@ -3493,6 +3493,7 @@ function clearSignalHistory(){
 }
 function renderSignalTrace(rec){
   const range=traceWindowFor(rec);
+  range.history=range.from===0&&range.to===range.all.length?range.all:range.all.slice(range.from,range.to);
   for(const key of ["power","cadence","hr"]){
     const path=$("trace-"+key);path.setAttribute("d",signalPath(range.history,key,range));path.style.display=traceSeriesVisible[key]?"":"none";
   }
@@ -3504,7 +3505,7 @@ function renderSignalTrace(rec){
   const sessionDuration=rec?Math.max(0,range.end-range.sessionStart):0;
   setText("trace-range-label",rec?(traceRangeMs?"VISIBLE "+formatElapsed(range.end-range.start):"SESSION "+formatElapsed(sessionDuration)):"SESSION / 等待数据");
   setText("trace-session-meta","本地会话最多保留 12 小时 · "+(rec?rec.history.length:0)+" 个样本"+(tracePaused?" · 图表已暂停":""));
-  if(traceSelectedTime!==null&&range.history.length){const sample=nearestTraceSample(range.history,traceSelectedTime);renderTraceCursor(rec,sample,range,false);}else hideTraceInspector();
+  if(traceSelectedTime!==null&&range.history.length){const sample=nearestTraceSample(range,traceSelectedTime);renderTraceCursor(rec,sample,range,false);}else hideTraceInspector();
 }
 /* 真实通知到达且数值变化时，读数做一次短促的“心跳”，不制造任何演示值 */
 function pulseReadout(el,value){

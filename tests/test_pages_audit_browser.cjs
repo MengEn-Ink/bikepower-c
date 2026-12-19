@@ -34,6 +34,14 @@ for(const theme of ['light','dark']){
   const state=await readDeviceConfig(cfg);const complete=state.supported&&state.current.bridge_backup_1_wire.join()===fixture.bridge_backup_1_wire.join();
   const previous=state.current;changed=true;await readDeviceConfig(cfg);const fence=cfg.configState.current===previous&&cfg.configState.statusKind==='warn';
   const unknown={server:cfg.server};await readDeviceConfig(unknown);const refused=!unknown.configState.supported;
+  const timeline={history:[1000,1200,1400,1600,1800,2000].map(t=>({t,power:200})),sessionStartedAt:1000,sessionEndedAt:2000};
+  singleDevice=timeline;traceRangeMs=600;tracePaused=true;tracePauseAt=1800;
+  renderSignalTrace(timeline);
+  for(const [key,want] of [['Home',1200],['ArrowLeft',1200],['End',1800],['ArrowRight',1800],['ArrowLeft',1600]]){
+    handleTraceKey({key,preventDefault(){}});if(traceSelectedTime!==want)throw Error(`曲线键盘 ${key}: ${traceSelectedTime} ≠ ${want}`);
+  }
+  const rect=document.getElementById('trace-window').getBoundingClientRect();
+  inspectTraceAtPointer({clientX:rect.right});if(traceSelectedTime!==1800)throw Error('指针超出暂停窗口');
   return{combined,rollover,display,unchanged,rejected,freshCsc,staleCsc,complete,fence,refused,metaReads,backups:requested.filter(u=>/000a|000b/.test(u)).length};
  });
  assert.equal(result.combined,61);assert.equal(result.rollover,59);assert.deepEqual(result.display,{speed:'15.00',cadence:'90',power:'250'});assert.equal(result.unchanged,true);assert.equal(result.rejected,3);assert.equal(result.freshCsc,61);assert.equal(result.staleCsc,110);assert.equal(result.complete,true);assert.equal(result.fence,true);assert.equal(result.refused,true);assert.equal(result.metaReads,6);assert.equal(result.backups,6);assert.deepEqual(errors,[]);
