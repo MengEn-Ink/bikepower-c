@@ -12,7 +12,7 @@ const root = path.resolve(__dirname,'..');
   await new Promise(resolve => socket.listen(0,'127.0.0.1',resolve));
   const port = socket.address().port;
   await new Promise(resolve => socket.close(resolve));
-  const server = spawn('python3',['tests/mock_server.py','--port',String(port)],{cwd:root,stdio:'ignore'});
+  const server = spawn(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),['tests/mock_server.py','--port',String(port)],{cwd:root,stdio:'ignore'});
   const url = `http://127.0.0.1:${port}`;
   let browser;
   try {
