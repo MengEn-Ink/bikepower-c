@@ -71,7 +71,7 @@
 - 话术统一：首页按钮统一为“观看演示”，功能区元信息由 `04 MODES` 改为 `04 FEATURES`；移动端“你可以这样使用”改为“常见使用场景”，“排查骑行端适配”改为“排查蓝牙适配差异”，“电脑端功能”改为“电脑端工具”；平台免责声明改为“与各平台无官方认证或合作关系”。
 - 事实口径修正：桥接校正统一为“固定偏移 / 比例 / 不校正”，不再写“固定瓦数”；真实桥接等待状态统一为“保持 0 W，持续定向重连”，不再写“60 秒恢复失败后模拟”；手册明确当前开发板支持两个下游连接，仅在 FTMS 控制、配置或切换服务表时建议保留一个操作端；刷写手册七步流程与页面实际按钮“下载并准备固件”“开始刷写（选择串口）”对齐。
 - 同步：`tools/web/operation-demos.js` 安装与真实功率指导同步话术，控制权交接演示改为“控制权”语义；`tools/web/device-status.js` 与 `docs/user/01-quickstart.md` 同步下游连接说明；离线手机手册重新生成。
-- 门禁：`tests/check_ble_monitor.py` 增加“无 67 秒文案”“无固定瓦数 / 回退模拟 / 单下游旧口径 / 连接串口并刷写旧按钮名”检查；`test_pages_layout_browser.cjs`、`test_pages_platforms_browser.cjs`、`test_ble_compatibility_browser.cjs` 同步新文案断言。
+- 门禁：`tests/check_ble_monitor.py` 增加“无 67 秒文案”“无固定瓦数 / 回退模拟 / 单下游旧口径 / 连接串口并刷写旧按钮名”检查；`test_pages_layout_browser.cjs`、`test_pages_platforms_browser.cjs` 同步新文案断言。
 
 ### 复核
 
@@ -104,7 +104,7 @@
 - 柔和分隔：亮暗主题新增低对比度透明 `--line` / `--line-soft` / `--line-strong` 与 `--surface-hairline` / `--surface-shadow-soft` / `--surface-shadow`；顶栏、按钮、规格条、固件状态条、视频元信息条、视频章节、平台条、功能卡片、Swap 刷写页、手册章节、实时监控、通知检查器、健康检查、设备状态与移动引导统一使用圆角表面、间距层级和轻阴影，减少大面积 1px 实线网格。
 - 回归门禁：`tests/test_device_status_browser.cjs` 断言遥测带位于顶栏之后、全宽且不与导航和右侧工具重叠；`tests/test_pages_layout_browser.cjs` 断言主面板铺满视口、无左右边框、页面与主面板同色、宽屏内容宽度提升以及柔和表面令牌；`tests/check_ble_monitor.py` 增加全宽与遥测带静态检查；`scripts/tools/sync_user_docs.py` 重新生成离线手机手册。
 - 细节续优化：刷写页 `progress` 使用 `appearance:none` 自定义空轨道，未下载时不再显示浏览器默认深色满格条，下载/校验/就绪分别使用金色或绿色填充；比对页折叠项、采集卡片与差异概览统一为圆角软表面，移除剩余硬底边线；`test_pages_layout_browser.cjs` 与 `test_pages_capture_browser.cjs` 补样式断言，`check_ble_monitor.py` 增加静态门禁。
-- 真机验证：`python3 tests/ble_telemetry_e2e.py --name BP_ --seconds 8` 在 `generic-c3` / 固件 `4.5.3` 上完成两轮只读遥测连接，每轮 32 条通知、8 个完整快照；空闲堆最低 130624 / 130724 B，CPU 峰值 3.52% / 3.44%，RSSI -29 / -30 dBm，uptime 推进、退订与重连均通过。串口 `/dev/cu.usbmodem101` 在线；本轮未执行刷写，避免覆盖 NVS 配置。
+- 真机验证（原自动化脚本已随仓库精简移除）：在 `generic-c3` / 固件 `4.5.3` 上完成两轮只读遥测连接，每轮 32 条通知、8 个完整快照；空闲堆最低 130624 / 130724 B，CPU 峰值 3.52% / 3.44%，RSSI -29 / -30 dBm，uptime 推进、退订与重连均通过。本轮未执行刷写，避免覆盖 NVS 配置。
 - 复核结果：96 项 Node 测试、20 个浏览器入口、17 项站点生成测试、BLE 监控静态门禁、离线手机手册同步、Badcase 0、配置一致性 302/0、Markdown 103 文档 0 错误与 docs 门禁 80 PASS / 2 WARN / 0 FAIL 全部通过；1440/1600px 亮暗首页、900px 连接态、390px 移动引导与设备状态页实拍无横向溢出。
 
 ## CSS 深度清理与视频响应优化（2026-12-18）

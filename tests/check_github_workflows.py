@@ -18,13 +18,6 @@ def check(condition, message, failures):
 def main():
     failures = []
     required = [
-        ".github/CODEOWNERS",
-        ".github/PULL_REQUEST_TEMPLATE.md",
-        ".github/ISSUE_TEMPLATE/bug.yml",
-        ".github/ISSUE_TEMPLATE/feature.yml",
-        ".github/ISSUE_TEMPLATE/config.yml",
-        ".github/dependabot.yml",
-        ".github/release.yml",
         ".github/workflows/ci.yml",
         ".github/workflows/deploy-web-tools.yml",
         "requirements-test.txt",
@@ -42,16 +35,15 @@ def main():
     ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     deploy = (WORKFLOWS / "deploy-web-tools.yml").read_text(encoding="utf-8")
     check("pull_request:" in ci and "push:" in ci, "CI 覆盖 PR 与 main push", failures)
-    check("tests/operation_gate.py" in ci and "--level quick" in ci,
-          "CI 通过 operation harness 执行 quick 门禁", failures)
-    check("sh scripts/virtual_board.sh multi build/virtual-board-build" in ci,
-          "双平台CI执行实际NimBLE三链路与设备时钟回归", failures)
     check("pip install" in ci and "requirements-test.txt" in ci,
-          "CI 安装 BLE 与串口 Harness 依赖", failures)
+          "CI 安装 Python 测试依赖", failures)
+    check("idf.py" in ci and "build" in ci,
+          "CI 构建实际 ESP32-C3 固件", failures)
+    check("npm test --prefix tests/web-flash" in ci
+          and "npm run browser --prefix tests/web-flash" in ci,
+          "CI 运行网页 DOM 与浏览器回归", failures)
     check("fetch-depth: 2" in ci and "git diff --check HEAD^ HEAD" in ci,
           "CI 使用两层历史检查本次提交 whitespace", failures)
-    check("actions/upload-artifact@" in ci and "if: always()" in ci,
-          "CI 始终上传 Harness 报告", failures)
     check("workflow_run:" in deploy and "workflows: [CI]" in deploy,
           "Pages 在 CI 完成后触发", failures)
     check("workflow_run.conclusion == 'success'" in deploy,

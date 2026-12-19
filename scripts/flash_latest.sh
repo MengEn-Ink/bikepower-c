@@ -11,9 +11,7 @@ RUN_CHECKS=1
 DO_BUILD=1
 DO_ERASE=0
 DO_MONITOR=0
-CAPTURE_SECONDS=15
 TEST_AUTO_CONFIG=OFF
-STOP_DAEMON=1
 BOARD_TARGET="${BIKEPOWER_BOARD:-generic}"
 SDKCONFIG_BACKUP=""
 FLASH_DEFAULTS="sdkconfig.flash.tmp"
@@ -31,10 +29,7 @@ usage() {
       --no-build              跳过显式 idf.py build，仅执行 flash
       --erase                 烧录前执行 erase-flash（首次从旧分区切到当前 4MB factory 布局时使用）
       --monitor               烧录后进入 idf.py monitor
-      --no-capture            烧录后不抓取启动串口日志
-      --capture-seconds N     烧录后抓取 N 秒启动日志，默认 15
       --portal-test-auto-config  编译配网自动触发测试固件；默认刷正式固件
-      --keep-daemon           不自动停止 tests/serial_daemon.py
   -h, --help                  显示帮助
 
 示例:
@@ -99,25 +94,8 @@ while [ $# -gt 0 ]; do
             DO_MONITOR=1
             shift
             ;;
-        --no-capture)
-            CAPTURE_SECONDS=0
-            shift
-            ;;
-        --capture-seconds)
-            [ $# -ge 2 ] || die "$1 需要秒数参数"
-            CAPTURE_SECONDS="$2"
-            shift 2
-            ;;
-        --capture-seconds=*)
-            CAPTURE_SECONDS="${1#*=}"
-            shift
-            ;;
         --portal-test-auto-config)
             TEST_AUTO_CONFIG=ON
-            shift
-            ;;
-        --keep-daemon)
-            STOP_DAEMON=0
             shift
             ;;
         -h|--help)
@@ -130,12 +108,6 @@ while [ $# -gt 0 ]; do
             ;;
     esac
 done
-
-case "$CAPTURE_SECONDS" in
-    ''|*[!0-9]*)
-        die "--capture-seconds 必须是非负整数"
-        ;;
-esac
 
 case "$BOARD_TARGET" in
     generic|m5stamp) ;;
@@ -157,7 +129,6 @@ detect_idf_path() {
     fi
     candidates+=(
         "$PROJECT_DIR/../esp32-power/esp-idf"
-        "/home/mengen1014/work/esp32-power/esp-idf"
     )
     if [ -n "$home_dir" ]; then
         candidates+=("$home_dir/esp/esp-idf")
@@ -243,42 +214,9 @@ if candidates:
     return 1
 }
 
-stop_project_serial_daemon() {
-    local port="$1"
-    [ "$STOP_DAEMON" -eq 1 ] || return 0
-
-    local matches=""
-    matches="$(pgrep -af "tests/serial_daemon.py" 2>/dev/null || true)"
-    if [ -z "$matches" ]; then
-        return 0
-    fi
-
-    local pids=""
-    pids="$(printf '%s\n' "$matches" | grep -F -- "$port" | awk '{print $1}' || true)"
-    if [ -z "$pids" ]; then
-        return 0
-    fi
-
-    log "停止占用 $port 的 serial_daemon.py"
-    printf '%s\n' "$pids" | xargs -r kill
-    sleep 1
-}
-
 run_quick_checks() {
-    local checks=(
-        "python3 tests/check_portal_js.py"
-        "python3 tests/check_config_consistency.py"
-        "python3 tests/check_tasks_wdt.py"
-        "python3 tests/check_nvs_schema.py"
-        "python3 tests/check_board_desc.py"
-    )
-    local cmd
-
     log "运行快速静态门禁"
-    for cmd in "${checks[@]}"; do
-        echo "+ $cmd"
-        bash -c "$cmd"
-    done
+    python3 scripts/tools/quality_gate.py --level docs
 }
 
 clear_stale_board_cache() {
@@ -310,7 +248,7 @@ prepare_board_defaults() {
     rm -f "$PROJECT_DIR/sdkconfig.flash.board" "$PROJECT_DIR/sdkconfig"
 }
 
-IDF_DETECTED="$(detect_idf_path)" || die "找不到 ESP-IDF，请设置 IDF_PATH，或准备 $HOME/esp/esp-idf-v5.5.4、$PROJECT_DIR/../esp32-power/esp-idf、/home/mengen1014/work/esp32-power/esp-idf、$HOME/esp/esp-idf，或先激活 idf.py"
+IDF_DETECTED="$(detect_idf_path)" || die "找不到 ESP-IDF，请设置 IDF_PATH，或准备 $HOME/esp/esp-idf-v5.5.4、$PROJECT_DIR/../esp32-power/esp-idf、$HOME/esp/esp-idf，或先激活 idf.py"
 activate_idf "$IDF_DETECTED"
 
 if [ -z "$PORT" ]; then
@@ -319,8 +257,6 @@ fi
 
 [ -c "$PORT" ] || die "串口不存在或不是字符设备: $PORT"
 log "使用串口: $PORT"
-
-stop_project_serial_daemon "$PORT"
 
 if [ "$RUN_CHECKS" -eq 1 ]; then
     run_quick_checks
@@ -345,13 +281,6 @@ fi
 
 log "烧录固件到 $PORT"
 idf.py -p "$PORT" flash
-
-if [ "$CAPTURE_SECONDS" -gt 0 ]; then
-    mkdir -p tests/logs
-    LOG_FILE="tests/logs/flash_latest_$(date +%Y%m%d_%H%M%S).log"
-    log "抓取启动日志 ${CAPTURE_SECONDS}s: $LOG_FILE"
-    python3 tests/serial_capture.py --port "$PORT" --duration "$CAPTURE_SECONDS" --check-boot | tee "$LOG_FILE"
-fi
 
 if [ "$DO_MONITOR" -eq 1 ]; then
     log "进入串口监视器"

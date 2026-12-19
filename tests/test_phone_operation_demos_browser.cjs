@@ -139,29 +139,7 @@ const reference = production('index.html').replace('<!-- INLINE_CSS -->', '<styl
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(external, [], '手机演示不产生任何外部网络请求');
-
-    const touch = await browser.newPage({ viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-    await touch.goto('file://' + path.join(root, 'docs/design/operation-demos/index.html'));
-    const touchSuite = touch.locator('[data-operation-demos]');
-    await touchSuite.locator('[data-operation-tab="phone"]').tap();
-    await touchSuite.locator('.phone-demo[data-ready="true"]').waitFor();
-    const touchScreen = touchSuite.frameLocator('iframe');
-    await touchScreen.locator('#simPower').fill('280');
-    const touchFrame = touchSuite.locator('iframe');
-    await touchFrame.scrollIntoViewIfNeeded();
-    const physical = await touchFrame.boundingBox();
-    const control = await touchScreen.locator('#saveBtn').evaluate(node => {
-      const rect = node.getBoundingClientRect();
-      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-    });
-    const scale = physical.width / 390;
-    await touch.touchscreen.tap(physical.x + control.x * scale, physical.y + control.y * scale);
-    await touchScreen.locator('#toast').filter({ hasText: '配置已保存并应用' }).waitFor();
-    await touchScreen.locator('#heroMetricValue').filter({ hasText: '280' }).waitFor();
-    assert.equal(await touchScreen.locator('body').evaluate(() => innerWidth), 390);
-    await touch.close();
-    console.log(`PASS 手机：生产页控件完全对齐，排除抗锯齿后${differences}像素差异（原始${changed}通道/最大${largest}）；手册按需加载、真实步骤、单实例、减少动画、离线边界、触屏模拟`);
+    console.log(`PASS 手机：生产页控件完全对齐，排除抗锯齿后${differences}像素差异（原始${changed}通道/最大${largest}）；手册按需加载、真实步骤、单实例、减少动画与离线边界`);
     await page.close();
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

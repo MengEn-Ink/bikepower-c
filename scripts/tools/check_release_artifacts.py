@@ -30,7 +30,6 @@ FIXED_ATTACHMENTS = (
     "bikepower-c-v{version}.zip.sha256",
     "manifest.txt",
     "test-report.md",
-    "core-flow-endurance.md",
     "user-manual.md",
 )
 
@@ -252,7 +251,7 @@ def validate_release_artifacts(
         name for name in expected
         if name not in {"manifest.txt", zip_name, f"{zip_name}.sha256"}
     }
-    expected_zip_entries.update({"manifest.txt", "test-report.md", "core-flow-endurance.md", "user-manual.md"})
+    expected_zip_entries.update({"manifest.txt", "test-report.md", "user-manual.md"})
     expected_zip_entries.update(image_rel_names)
     expected_zip_entries.update(evidence_rel_names)
 

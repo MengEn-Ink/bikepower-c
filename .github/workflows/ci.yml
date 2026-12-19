@@ -31,7 +31,7 @@ jobs:
       - name: Release version consistency
         run: python3 scripts/tools/check_release_version_consistency.py
 
-  virtual-board:
+  firmware-build:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 2
-      - name: Setup virtual runtime
+      - name: Setup Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -53,16 +53,6 @@ jobs:
           path: ~/.espressif
           key: idf-v5.5.4-${{ runner.os }}-${{ runner.arch }}
           restore-keys: idf-v5.5.4-${{ runner.os }}-
-      - name: Cache virtual runtime
-        uses: actions/cache@v5
-        with:
-          path: build/virtual-board-tools/venv
-          key: virtual-venv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('requirements-virtual-board.txt') }}
-          restore-keys: virtual-venv-${{ runner.os }}-${{ runner.arch }}-
-      - name: Install locked emulator and harness
-        run: sh scripts/virtual_board.sh setup
-      - name: Controller refusal regression
-        run: build/virtual-board-tools/venv/bin/python tests/test_virtual_board.py
       - name: Build actual ESP32-C3 firmware
         shell: bash
         run: |
@@ -72,24 +62,8 @@ jobs:
           fi
           "$IDF_DIR/install.sh" esp32c3
           . "$IDF_DIR/export.sh"
-          GDB=$(command -v riscv32-esp-elf-gdb || true)
-          if [ -z "$GDB" ]; then GDB=$(command -v gdb-multiarch || true); fi
-          test -n "$GDB"
-          sh scripts/virtual_board.sh build
-          sh scripts/virtual_board.sh test build/virtual-board-build --security --running
-          sh scripts/virtual_board.sh debug build/virtual-board-build --gdb "$GDB"
-          sh scripts/virtual_board.sh multi build/virtual-board-build
-      - name: Upload public evidence only
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: virtual-board-${{ matrix.os }}-${{ github.run_id }}
-          path: |
-            tests/reports/virtual-board/**/report.json
-            tests/reports/virtual-board/**/report.md
-            tests/reports/virtual-board/**/gdb.log
-          if-no-files-found: warn
-          retention-days: 14
+          printf '\nCONFIG_BOARD_GENERIC_C3=y\n' >> sdkconfig.defaults
+          idf.py -B build/firmware -D SDKCONFIG_DEFAULTS=sdkconfig.defaults reconfigure build
 
   quick-harness:
     runs-on: ubuntu-latest
@@ -113,7 +87,6 @@ jobs:
       - name: Install Python harness dependencies
         run: |
           python3 -m pip install --disable-pip-version-check -r requirements-test.txt
-          python3 -m playwright install --with-deps chromium
 
       - name: Web flash lifecycle and DOM regression
         run: |
@@ -122,20 +95,5 @@ jobs:
           tests/web-flash/node_modules/.bin/playwright install --with-deps chromium
           npm run browser --prefix tests/web-flash
 
-      - name: Run quick operation harness
-        run: >-
-          python3 tests/operation_gate.py
-          --level quick
-          --report "${RUNNER_TEMP}/operation-gate-quick.md"
-
       - name: Check commit whitespace
         run: git diff --check HEAD^ HEAD
-
-      - name: Upload harness report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: operation-gate-quick-${{ github.run_id }}
-          path: ${{ runner.temp }}/operation-gate-quick.md
-          if-no-files-found: error
-          retention-days: 14

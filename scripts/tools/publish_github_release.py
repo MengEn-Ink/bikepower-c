@@ -90,7 +90,6 @@ def release_body(version, git_sha, artifacts, boards=("generic-c3",)):
             "",
             f"- 发布前已通过 {len(artifacts)} 个顶层附件、SHA256、manifest、ZIP 和 {len(boards)} 个板型 P0 真机证据门禁。",
             "- `test-report.md`：发版测试报告。",
-            "- `core-flow-endurance.md`：核心流程耐久测试明细。",
             "- `user-manual.md`：用户手册。",
             f"- Git ID：`{git_sha}`。",
         ]

@@ -2,7 +2,7 @@
 
 <!-- stability: tier-1 (极稳定，仅随硬件变更) -->
 <!-- rule-id-prefix: HC -->
-> 只记录约束和禁止项，当前行为见 docs/dev/01-technical-reference.md；历史重写方案只用于追溯。
+> 只记录约束和禁止项，当前行为见 docs/dev/01-technical-reference.md；历史版本记录见 CHANGELOG.md。
 
 ## ESP32-C3 硬件限制
 

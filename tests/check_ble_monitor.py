@@ -23,10 +23,8 @@ POSTER = ROOT / "tools" / "web" / "usage-demo-poster.jpg"
 VIDEO_LIGHT = ROOT / "tools" / "web" / "usage-demo-light.mp4"
 POSTER_LIGHT = ROOT / "tools" / "web" / "usage-demo-poster-light.jpg"
 SERVER = ROOT / "scripts" / "tools" / "serve_ble_monitor.py"
-OP_DOC = ROOT / "docs" / "dev" / "05-operation-test-gate.md"
 TESTS_README = ROOT / "tests" / "README.md"
 QUALITY_GATE = ROOT / "scripts" / "tools" / "quality_gate.py"
-OP_GATE = ROOT / "tests" / "operation_gate.py"
 SITE_BUILDER = ROOT / "scripts" / "tools" / "prepare_web_flash_site.py"
 SITE_BUILDER_TEST = ROOT / "tests" / "test_prepare_web_flash_site.py"
 PAGES_WORKFLOW = ROOT / ".github" / "workflows" / "deploy-web-tools.yml"
@@ -85,10 +83,8 @@ def main():
     device_status_js = DEVICE_STATUS_JS.read_text(encoding="utf-8")
     device_status_css = DEVICE_STATUS_CSS.read_text(encoding="utf-8")
     server = SERVER.read_text(encoding="utf-8")
-    op_doc = OP_DOC.read_text(encoding="utf-8")
     tests_readme = TESTS_README.read_text(encoding="utf-8")
     quality_gate = QUALITY_GATE.read_text(encoding="utf-8")
-    op_gate = OP_GATE.read_text(encoding="utf-8")
     site_builder = SITE_BUILDER.read_text(encoding="utf-8")
     pages_workflow = PAGES_WORKFLOW.read_text(encoding="utf-8")
     agent_prompt = AGENT_PROMPT.read_text(encoding="utf-8")
@@ -629,12 +625,8 @@ if (safeSitePath("firmware/../x") !== null) throw new Error("路径穿越必须�
 
     check("tests/check_ble_monitor.py" in quality_gate,
           "quality_gate.py 聚合 BLE 监控静态门禁", failures)
-    check("tests/check_ble_monitor.py" in op_gate,
-          "operation_gate.py 聚合 BLE 监控静态门禁", failures)
     check("tests/test_prepare_web_flash_site.py" in quality_gate,
           "quality_gate.py 聚合刷写站点生成回归", failures)
-    check("tests/test_prepare_web_flash_site.py" in op_gate,
-          "operation_gate.py 聚合刷写站点生成回归", failures)
     check("SHA256" in site_builder and '"ESP32-C3"' in site_builder and '"offset": 0' in site_builder,
           "站点生成器校验摘要并生成 ESP32-C3 0x0 manifest", failures)
     check("ReleaseUnavailable" in site_builder and '"available": False' in site_builder,
@@ -651,10 +643,6 @@ if (safeSitePath("firmware/../x") !== null) throw new Error("路径穿越必须�
           "Pages 工作流声明部署所需最小写权限", failures)
     check("device-status-mobile.html" not in pages_workflow,
           "Pages 工作流不再发布内部设备状态原型", failures)
-    check("OP-BLE-003" in op_doc and "ble-monitor.html" in op_doc,
-          "操作覆盖矩阵记录 BLE 监控客户端门禁", failures)
-    check("OP-WEB-004" in op_doc and "test_prepare_web_flash_site.py" in op_doc,
-          "操作覆盖矩阵记录网页刷写部署门禁", failures)
     check("serve_ble_monitor.py" in tests_readme and "ble-monitor.html" in tests_readme,
           "tests/README.md 记录 BLE 监控客户端用法", failures)
 

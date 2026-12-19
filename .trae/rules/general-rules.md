@@ -23,22 +23,20 @@
 
 ## 文档命名规范（强制）
 
-`docs/` 目录下文档按维度分子目录管理，所有 Markdown 文档使用 `docs/<category>/NN-kebab-case.md` 格式命名：
+`docs/` 只保留当前有效的产品与开发文档，历史变化统一记录在 `CHANGELOG.md`：
 
 | 规则 | 说明 |
 |------|------|
-| 分类子目录 | `docs/user/`（产品使用）、`docs/dev/`（开发与技术）、`docs/wiki/`（代码级展开）、`docs/archive/`（历史归档，仅供追溯） |
-| 格式 `NN-名称.md` | NN 为两位数字前缀；`user/dev/archive` 使用 01-99，`wiki` 首页允许从 00 开始 |
+| 分类子目录 | `docs/user/`（产品使用）、`docs/dev/`（开发与技术）、`docs/images/`（配图） |
+| 格式 `NN-名称.md` | NN 为两位数字前缀，名称使用 kebab-case；历史空号不复用 |
 | kebab-case | 名称用小写+连字符（如 `ota-user-guide`） |
-| 编号单调递增 | 新增文档取所属子目录当前最大编号 +1，不回填历史空号、不复用已删除编号 |
-| 过时不删除 | 过时/已完成文档移入 `docs/archive/` 并在顶部加归档标注，不物理删除 |
 | 例外：`INDEX.md` | 索引文件留在 `docs/` 根，不加编号 |
 | 例外：`images/` 子目录 | 图片资源留在 `docs/images/`，不编号 |
 | 移动/重命名同步 | 必须同步更新 INDEX.md、跨文件交叉引用，以及门禁脚本（`tests/check_config_consistency.py`、`scripts/tools/quality_gate.py`）中硬编码的文档路径 |
 | 禁止无编号文档 | 禁止在分类子目录放无编号的 .md |
 | 禁止本机链接 | 文档链接必须使用仓库相对路径，禁止 `file://`、用户目录和工作区绝对路径 |
 
-当前事实的权威顺序为：源码/配置 → `PROGRESS.md`（进度与待验收）→ `docs/dev/01-technical-reference.md`（实现行为）→ `docs/wiki/`（展开说明）。`docs/archive/` 不参与当前事实判定；发现冲突时修正低优先级文档并补门禁。
+当前事实的权威顺序为：源码/配置 → `PROGRESS.md`（进度与待验收）→ `docs/dev/01-technical-reference.md`（实现行为）→ `docs/user/`（使用说明）。`CHANGELOG.md` 只记录历史，不参与当前事实判定；发现冲突时修正低优先级文档并补门禁。
 
 当前目录划分与编号分配见 [docs/INDEX.md](../../docs/INDEX.md)。
 
@@ -47,117 +45,51 @@
 bikepower-c/
 ├── AGENTS.md                 — 跨 AI 工具入口
 ├── PROGRESS.md               — 阶段进度 + 待完成项 + 已知限制
+├── CHANGELOG.md              — 版本历史与验收记录
 ├── CMakeLists.txt            — 顶层工程
 ├── partitions.csv            — 分区表
 ├── sdkconfig.defaults        — 默认配置
 ├── main/
-│   ├── app_main.c            — 入口：任务创建 + 事件循环 + 连接轮询 + WDT + 堆监控
-│   ├── app_state.c/.h        — 7 态状态机（按钮/连接事件 → 调功/确认/配网）
-│   ├── app_events.h          — 事件类型定义（BTN_DOWN/REPEAT/UP/CONN_CHANGED/ERG_TARGET）
-│   ├── button.c/.h           — GPIO 中断驱动按钮任务（引脚由 board_detect 运行时决定）
-│   ├── led.c/.h              — LED 任务（通用板 GPIO12 四态 / M5Stamp SK6812 RGB）
-│   ├── board_detect.c/.h     — 运行时板型检测（通用 ESP32-C3 / M5Stamp C3）
-│   ├── ble_bikepower.c/.h    — NimBLE 五服务 + FTMS ERG
-│   ├── ble_config_service.c/.h — 八组 GATT 配置、revision 与提交事务
-│   ├── ble_telemetry_service.c/.h — 四组只读 GATT 快照、订阅与 host RSSI 缓存
-│   ├── device_telemetry_runtime.c/.h — 每秒堆/CPU/主任务栈采样与真实构建身份
-│   ├── bridge_runtime.c/.h   — 三设备定向恢复、实际来源与 Portal 命令
-│   ├── ble_power_bridge.c/.h — 单台上游 CPS 定向连接、DIS 与通知
-│   ├── ble_scanner.c/.h      — 仅用户触发的 CPS 候选扫描与代次隔离
-│   ├── nvs_store.c/.h        — NVS 配置持久化桥接
-│   ├── radio_ctrl.c/.h       — BLE/WiFi 射频软切换（唯一 RF 开关）
-│   ├── wifi_portal.c/.h      — HTTP 配网门户（v3.2.0 起仅 /api/xxx JSON 接口，HTML 由 web/ 内联）
-│   ├── captive_portal.c/.h   — 轻量 DNS 劫持（UDP 53 → 192.168.4.1，自动弹配网页）
-│   ├── web/                  — 前端三件套（v3.2.0 起，编译时由 scripts/inline_static.py 内联到固件）
-│   │   ├── index.html        — SPA 入口（含 <!-- INLINE_CSS --> / <!-- INLINE_JS --> 占位符）
-│   │   ├── app.css           — 统一所有视图样式
-│   │   └── app.js            — 草稿、实际输出及 fetch 配置事务，桥接渐进披露
+│   ├── app_main.c / app_state.c / app_events.h — 入口、状态机与事件
+│   ├── ble_*.c/.h            — BLE 服务、配置、遥测、桥接与扫描
+│   ├── button.c / led.c / board_detect.c       — 按钮、LED 与板型检测
+│   ├── radio_ctrl.c / wifi_portal.c / captive_portal.c — RF、配网与 DNS
+│   ├── nvs_store.c / persistent_store.c / recovery_guard.c — 持久化与恢复
+│   ├── web/                  — index.html / app.css / app.js，编译时内联
 │   └── bikepower_config.h    — 全局常量（引脚/阈值/UUID/版本）
-├── components/bikepower_domain/   — 纯 C 领域层（可 host 单测）
-│   ├── power_engine.c        — 功率/踏频数据引擎
-│   ├── power_bridge.c        — 真实功率校正、踏频差分与失效保护
-│   ├── bridge_failover.c     — 三设备快速恢复、模拟降级与低频轮转
-│   ├── cps_input_codec.c     — 上游 CPS 可选字段长度检查及解码
-│   ├── hr_model.c            — 心率模型
-│   ├── profile.c             — 用户配置 + 范围校验
-│   ├── config_store.c        — 配置 schema（defaults/validate/migrate/serialize）
-│   ├── json_miniparse.c      — 轻量 JSON 字段提取
-│   ├── button_logic.c        — 按钮语义纯逻辑
-│   ├── button_debounce.c     — 去抖与长按节拍纯逻辑
-│   ├── led_pattern.c         — LED 模式/颜色映射纯逻辑
-│   ├── domain_rng.c          — 随机数
-│   ├── device_telemetry.c    — 20 字节遥测编码与 CPU 窗口
-│   └── include/              — 头文件 + domain_config.h
+├── components/bikepower_domain/ — 纯 C 领域层与 include/ 头文件（可 host 单测）
 ├── scripts/
-│   ├── inline_static.py      — 编译时把 web/app.css + web/app.js 内联到 web/index.html，生成 main/web_index_html.h
-│   ├── flash_latest.sh       — 自动探测 ESP-IDF 路径与串口，编译并烧录最新正式固件
-│   ├── build_all.sh          — 双板型 release 产物构建（merged bin + manifest）
-│   ├── log_daemon.sh         — 串口日志守护包装脚本
-│   ├── tools/                — 质量门禁 / 设备监控 / 离线演示生成（含 export_configuration_demo.py）
-│   └── platform/             — 平台相关构建入口
+│   ├── inline_static.py      — 内联门户资源并生成 main/web_index_html.h
+│   ├── build_all.sh / build_all.ps1 — 双板型 release 产物构建
+│   ├── flash_latest.sh / flash_latest.ps1 — 编译并烧录当前固件
+│   ├── dev.ps1 / dev_workflow.ps1 — 开发入口与 Python 工具包装
+│   ├── idf_common.psm1 / setup_windows.ps1 — Windows ESP-IDF 辅助
+│   └── tools/                — 质量门禁、发布、站点生成、验收与文档同步
 ├── tools/web/
 │   ├── ble-monitor.html      — Pages 工具台与移动使用手册
-│   ├── flash-session.js      — 串口刷写生命周期
-│   ├── ble-compatibility.js  — 固定快照、规则与报告
-│   ├── ble-compatibility-ui.js/.css — 诊断表单、连接交接与双主题
-│   ├── pages-experience.css/.js — 功能分区、动效、按钮教学与页面更新信息
-│   ├── operation-demos.css/.js — 官方板图位置示意、按键练习、保存/校正/连接交接教学
-│   ├── phone-operation-demos.css/.js — 手机机身、真实控件时间轴与单实例生命周期
-│   ├── phone-demo-adapter.js — 演示屏幕的内存接口与消息校验
-│   ├── phone-portal-source.js — 由 build_phone_demo.py 从生产配置页生成的离线屏幕来源
-│   ├── device-telemetry.js   — 同序快照组合、真实值解码与订阅生命周期
-│   └── device-status.css/.js — 常驻指标、趋势和独立窗口，含手机状态直链
+│   ├── flash-session.js / flash-dialog.js — 网页刷写生命周期
+│   ├── pages-experience.* / operation-demos.* / phone-operation-demos.* — 页面体验与演示
+│   ├── ble-compatibility* / device-status.* / device-telemetry.js — 诊断与状态
+│   ├── usage-demo*.mp4 / poster*.jpg — 主题自适应演示视频
+│   └── vendor/esp-web-tools-10.4.0/ — 固定版本网页刷写依赖
 ├── tests/
-│   ├── ble_selftest.py       — bleak 五服务 + FTMS ERG 自测
-│   ├── test_ble_standard_contract.py — 生产 FTMS/广播/控制事务 ASan/UBSan
-│   ├── stage3_conn_test.py   — 连接事件驱动状态机验证
-│   ├── stage5_portal_test.py — 配网门户 /api/xxx JSON 路由自测
-│   ├── check_portal_js.py    — TC-3a：对 main/web/app.js 跑 node --check
-│   ├── check_portal_structure.py — TC-3d：校验 index.html 结构 + 路由表一致性 + 前端 API 调用
-│   ├── test_portal_theme_browser.cjs — 双主题、浏览器持久化、对比度与布局回归
-│   ├── test_portal_intensity_browser.cjs — 档位/功率/FTP 草稿反馈、无效输入与保存事务浏览器回归
-│   ├── test_portal_inputs_browser.cjs — 渐进配置、已有配置恢复、组合数值与浮动滑杆浏览器回归
-│   ├── test_portal_recovery_browser.cjs — 隐藏错误定位、撤销草稿与临时功率计取消回归
-│   ├── check_config_consistency.py — TC-3c：常量一致性校验
-│   ├── check_nvs_schema.py   — TC-3e：NVS key/schema 静态一致性
-│   ├── check_board_desc.py   — TC-3f：板型描述表静态一致性
-│   ├── check_tasks_wdt.py    — TC-3g：任务/队列/WDT 静态完整性
-│   ├── mock_server.py        — v3.2.0 起本地 mock /api/xxx 接口，前端不烧设备调试
-│   ├── serial_capture.py     — 串口日志抓取工具
-│   ├── serial_daemon.py      — 串口守护进程
-│   ├── run_stress.sh         — 压力测试
-│   └── README.md             — 测试脚本使用说明
-├── test/test_domain          — host 单测（领域层）
-├── docs/                     — 文档（docs/<category>/NN-kebab-case.md，见文档命名规范）
+│   ├── test_*_browser.cjs / test_*.cjs — Node 与 Playwright 网页回归
+│   ├── check_*.py            — 常量、BLE 监控与 GitHub 工作流门禁
+│   ├── test_*.py             — 站点生成、Skill 与维护工具回归
+│   ├── fixtures/             — 协议与骑行统计基准
+│   ├── mock_server.py        — 手机配置页离线模拟接口
+│   └── web-flash/            — Node 测试依赖与锁文件
+├── test/                     — C host 单测与测试桩
+├── docs/                     — 当前有效文档（docs/<category>/NN-kebab-case.md）
 │   ├── INDEX.md              — 文档索引（根目录，不编号）
-│   ├── user/                 — 产品使用说明
-│   │   ├── 01-quickstart.md          — 快速上手
-│   │   ├── 02-user-manual.md         — 用户手册
-│   │   ├── 03-hardware.md            — 硬件指南
-│   ├── dev/                  — 开发与技术
-│   │   ├── 01-technical-reference.md — 技术参考（当前实现权威规格）
-│   │   ├── 02-firmware-security.md   — 固件安全
-│   │   └── NN-*.md                    — 当前设计、测试与开发指南
-│   ├── wiki/                 — 代码级展开说明（00-home.md 为入口）
-│   ├── archive/              — 历史归档（仅供追溯）
-│   │   ├── 01-cidf-nimble-rewrite.md — 基线重写方案
-│   │   ├── 02-micropython-vs-c-comparison.md — 技术栈对比
-│   │   ├── 03-review-checklist.md    — 审查清单
-│   │   ├── 04-memory-and-feature-assessment.md — 内存与新功能评估
-│   │   ├── 06-roadmap-v316.md        — v3.1.6 迭代规划（OTA 已于 v4.0.0 移除）
-│   │   └── 07-remove-ota-plan.md     — v4.0.0 移除 OTA + 网页端精简方案
-│   ├── design/               — 交互演示与设计稿（operation-demos、configuration-preview、core-portal、device-status、power-bridge）
-│   └── images/               — 配图（不编号）
-├── .trae/rules/            — AI 规则（C/ESP-IDF 版）
-│   ├── general-rules.md      — 项目结构 + 模块边界 + 提交/发版规则
-│   ├── coding-style.md       — C/ESP-IDF 代码风格 + FreeRTOS 约束
-│   ├── hardware-constraints.md — ESP32-C3 硬件约束
-│   ├── wifi-ble-mutex.md     — WiFi/BLE 射频共用（硬约束）
-│   ├── ai-challenge.md       — AI 质疑规则
-│   ├── best-practices.md     — 项目优化审查规则（发版前）
-│   ├── domain/              — BLE / WiFi 领域规则
-│   └── workflows/           — 开发前检查/迭代/治理/测试/设备测试等流程规则
-└── .trae/memory/             — 项目记忆
+│   ├── user/                 — 快速上手、用户手册、硬件指南与离线手机手册
+│   ├── dev/                  — 技术参考、固件安全、Badcase 与 Pages/Agent 文档
+│   └── images/               — 配图
+├── .trae/
+│   ├── rules/                — 项目、编码、硬件、RF 与领域规则
+│   ├── memory/project-context.md — 长期偏好与已验证决策
+│   └── skills/bikepower-flash/ — 随 Pages 发布的自动刷写 Skill
+└── .github/workflows/        — CI 与 Pages 部署
 ```
 
 ## 模块依赖图

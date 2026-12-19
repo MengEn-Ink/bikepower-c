@@ -24,7 +24,7 @@ AI 助手在执行任务前必须先回顾此文档，严格按照历史要求�
 3. **串口地址不写死**：自动扫描 ESP32-C3（USB VID/PID 智能识别）。
 4. **跨平台**：macOS / Linux / Windows，注意 macOS 无 `timeout` 命令。
 5. **部署后必须测试**：每阶段烧录后真机验证并记录结果。
-6. **固件产物必须带文档和总包**：每次生成可分发固件时，`build/release/` 必须包含参与发布板型的 merged bin、`.sha256`、`manifest.txt`、`test-report.md`、`core-flow-endurance.md`、`user-manual.md`、`images/` 和 release 总包 zip。
+6. **固件产物必须带文档和总包**：每次生成可分发固件时，`build/release/` 必须包含参与发布板型的 merged bin、`.sha256`、`manifest.txt`、`test-report.md`、`user-manual.md`、`images/` 和 release 总包 zip。
 7. **测试报告必须真实**：报告需列出编译、host、mock、10 分钟核心流程耐久、静态门禁、真机、人工项结果；未执行项必须写明原因，不得默认通过。
 8. **用户手册随固件更新**：功能或使用流程变化时先更新 `docs/user/`，再由 `scripts/tools/generate_release_docs.py` 生成随附 `user-manual.md`。
 
@@ -48,7 +48,7 @@ AI 助手在执行任务前必须先回顾此文档，严格按照历史要求�
 
 1. **语言**：中文沟通，代码不加行内注释（除非要求）。
 2. **操作风格**：需求三阶段——分析影响范围/内存/复杂度/可行性 → 给方案对比 → 等确认 → 执行。严禁直接动手。
-3. **测试优先**：BikePower 优先 Windows/macOS 本地虚拟开发板构建与回归，再做必要真机验收；Host/HCI 模型不解除系统缓存、射频和正式发行门禁。
+3. **测试优先**：BikePower 优先运行 host 单测、静态门禁与 Node/Playwright 网页回归，再做必要真机验收；离线结果不解除系统缓存、射频和正式发行门禁。
 4. **记录习惯**：所有约定记录在此文档。
 5. **单位换算**：文件大小用 KB/MB。
 6. **AC 质疑规则**：硬件约束冲突/跨模块影响/更优方案/安全风险时必须主动质疑，不谄媚。
@@ -117,7 +117,7 @@ AI 助手在执行任务前必须先回顾此文档，严格按照历史要求�
 
 ### 跑步模式 / 配置 schema
 - [INFO] [2026-07-07] 跑步模式可用性的最低闭环是速度/配速，不是坡度或 FTMS 控制；新增跑步能力先保持 RSC 路径简单，FTMS Treadmill Data / Control Point 只在目标 App 明确需要时再做。
-- [WARNING] [2026-07-07] 配置字段增删必须同步 `domain_config.h`、`config_store.c/.h`、`power_engine.c/.h`、`nvs_store.c`、`wifi_portal.c`、`main/web/*`、`tests/mock_server.py`、`tests/test_portal_config_save.py`、`tests/check_config_consistency.py` 和 `tests/check_portal_structure.py`；漏任一层容易造成网页回显、NVS 或静态门禁漂移。
+- [WARNING] [2026-07-07] 配置字段增删必须同步 `domain_config.h`、`config_store.c/.h`、`power_engine.c/.h`、`nvs_store.c`、`wifi_portal.c`、`main/web/*`、`tests/mock_server.py`、`tests/check_config_consistency.py` 和 `tests/check_ble_monitor.py`；漏任一层容易造成网页回显、NVS 或静态门禁漂移。
 - [INFO] [2026-07-07] 删除配置字段时优先“停止导出/读写并忽略旧输入”，不必为已删除字段保留运行时结构；host 单测应覆盖旧 JSON 带该字段时 deserialize 成功且有效字段仍生效。
 - [INFO] [2026-07-07] 对 UI/配置删减，先把静态门禁改成会因旧元素/字段残留而失败，确认 RED 后再删实现；本模式已用于移除 `run_incline_x10`。
 

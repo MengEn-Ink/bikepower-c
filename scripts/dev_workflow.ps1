@@ -9,7 +9,7 @@
 #   .\scripts\dev_workflow.ps1 doctor
 #   .\scripts\dev_workflow.ps1 build --mode production --board generic
 #   .\scripts\dev_workflow.ps1 build --mode diagnostic --dry-run
-#   .\scripts\dev_workflow.ps1 test --mode maintenance --name host -- python tests\test_dev_workflow.py
+#   .\scripts\dev_workflow.ps1 test --mode maintenance --name host -- make -C test run
 #   .\scripts\dev_workflow.ps1 status
 #   .\scripts\dev_workflow.ps1 clean --mode diagnostic
 

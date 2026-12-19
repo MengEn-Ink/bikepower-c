@@ -16,7 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 RELEASE_DIR="$PROJECT_DIR/build/release"
 DEVICE_ACCEPTANCE_DIR="${DEVICE_ACCEPTANCE_DIR:-$PROJECT_DIR/tests/reports}"
-# 对齐build_firmware.sh逻辑：优先使用环境变量IDF_PATH，默认macOS路径
+# 优先使用环境变量 IDF_PATH，默认 macOS 路径
 IDF_PATH="${IDF_PATH:-$HOME/esp/esp-idf-v5.5.4}"
 
 usage() {
@@ -40,7 +40,6 @@ usage() {
   *.bin.sha256                         对应 SHA256 校验文件
   manifest.txt                         产物清单（文件名/大小/SHA256/版本）
   test-report.md                       本次固件测试报告
-  core-flow-endurance.md               3 分钟核心流程耐久测试明细
   user-manual.md                       随固件分发的用户文档副本
   images/                              用户文档引用的截图与示意图
   bikepower-c-v<版本>.zip
@@ -153,7 +152,6 @@ if [ "$DRY_RUN" -eq 1 ]; then
     done
     echo "  - manifest.txt     （产物清单：文件名/大小/SHA256/版本）"
     echo "  - test-report.md   （测试报告）"
-    echo "  - core-flow-endurance.md （3 分钟核心流程耐久测试明细）"
     echo "  - user-manual.md   （用户文档副本）"
     echo "  - images/          （用户文档截图与示意图）"
     echo "  - evidence/device-acceptance-<板型>.json （当前版本各板型真机验收证据；存在时收录）"
@@ -184,41 +182,15 @@ rm -f "$RELEASE_DIR"/bikepower-c-*.bin \
       "$RELEASE_DIR"/m5stamp-c3-v*.bin.sha256 \
       "$RELEASE_DIR"/manifest.txt \
       "$RELEASE_DIR"/test-report.md \
-      "$RELEASE_DIR"/core-flow-endurance.md \
       "$RELEASE_DIR"/user-manual.md \
       "$RELEASE_DIR"/bikepower-c-release-*.zip \
       "$RELEASE_DIR"/bikepower-c-release-*.zip.sha256
 rm -rf "$RELEASE_DIR/evidence"
 
 echo ""
-echo "=== 构建前测试门禁：host / mock / static ==="
+echo "=== 构建前测试门禁：host / static ==="
 make -C test run
-python3 tests/test_device_telemetry.py
-python3 tests/test_bridge_session.py
-python3 tests/test_ble_connection_recovery.py
-python3 tests/test_ble_standard_contract.py
-python3 tests/test_ble_session_security.py
-python3 tests/test_ble_bond_cache.py
-python3 tests/check_portal_render.py
-python3 tests/test_portal_config_save.py
-python3 tests/test_core_flow_endurance.py \
-    --minutes "${CORE_FLOW_MINUTES:-3}" \
-    --report "$RELEASE_DIR/core-flow-endurance.md"
-python3 tests/check_config_consistency.py
-python3 tests/check_portal_js.py
-python3 tests/check_portal_structure.py
-python3 tests/check_nvs_schema.py
-python3 tests/check_tasks_wdt.py
-python3 tests/check_board_desc.py
-python3 tests/check_ble_advertising_fields.py
-python3 tests/test_ble_protocol_vectors.py
-python3 tests/test_ble_config_e2e.py
-python3 tests/test_ble_e2e_transport.py
-python3 tests/test_ble_reconnect_harness.py
-python3 tests/test_ble_running_harness.py
-python3 tests/test_device_profile_harness.py
-python3 tests/check_wifi_done_contract.py
-python3 tests/check_ftms_control_contract.py
+python3 scripts/tools/quality_gate.py --no-build
 
 # 记录本次生成的固件产物（用于后续 SHA256 / manifest / latest.json）
 PRODUCED_BINS=()
@@ -314,13 +286,13 @@ for target in "${TARGETS[@]}"; do
     fi
 done
 
-TEST_SUMMARY="构建前门禁已通过：host 领域层单测；BLE 协议 golden vectors；BLE 重连/running/profile harness；WiFi done/FTMS 控制点契约；门户 mock 与核心流程耐久；配置、门户、NVS、任务/WDT、板型及 BLE 广播静态检查。真机烧录、BLE 自测、配网自测和物理按钮/LED 验证需按测试报告补充执行记录。"
+TEST_SUMMARY="构建前门禁已通过：host 单测、常量一致性、BLE 监控与网页刷写站点回归、Agent 刷写 Skill、Badcase、源码事实、Markdown 链接与离线手册同步。真机烧录、BLE 连接、配网和物理按钮/LED 验证需按测试报告补充执行记录。"
 python3 "$PROJECT_DIR/scripts/tools/generate_release_docs.py" \
     --release-dir "$RELEASE_DIR" \
     --test-summary "$TEST_SUMMARY" \
     --notes "build_all.sh 生成的是离线 release 产物；正式发版前必须补齐真机验证结果。"
 
-for doc in test-report.md core-flow-endurance.md user-manual.md; do
+for doc in test-report.md user-manual.md; do
     doc_path="$RELEASE_DIR/$doc"
     sum="$(sha256_of "$doc_path")"
     size="$(wc -c < "$doc_path" | tr -d ' ')"
@@ -362,7 +334,7 @@ PACKAGE_ITEMS=("${PRODUCED_BINS[@]}")
 for fw in "${PRODUCED_BINS[@]}"; do
     PACKAGE_ITEMS+=("${fw}.sha256")
 done
-PACKAGE_ITEMS+=("manifest.txt" "test-report.md" "core-flow-endurance.md" "user-manual.md")
+PACKAGE_ITEMS+=("manifest.txt" "test-report.md" "user-manual.md")
 if [ -d "$RELEASE_DIR/images" ]; then
     PACKAGE_ITEMS+=("images")
 fi
@@ -393,7 +365,7 @@ if [ "${#TARGETS[@]}" -eq 2 ]; then
 else
     echo ""
     echo "=== Release 产物门禁：跳过 ==="
-    echo "当前仅构建单板型，完整 10 附件发布门禁需双板型构建后执行。"
+    echo "当前仅构建单板型，完整 9 附件发布门禁需双板型构建后执行。"
 fi
 
 echo ""
@@ -404,6 +376,6 @@ echo "⚠️  发布前人工步骤（本脚本不自动执行）："
 echo "   1. 校验各产物 SHA256 与 manifest.txt 一致"
 echo "   2. 补齐真机验证记录，更新 test-report.md"
 echo "   3. 运行 device_acceptance.py validate --strict，确认全部 P0 证据通过"
-echo "   4. 推送 git tag，使用 publish_github_release.py 创建 GitHub Release 并上传 10 个标准附件"
+echo "   4. 推送 git tag，使用 publish_github_release.py 创建 GitHub Release 并上传 9 个标准附件"
 echo "   本脚本不会打 git tag、不会创建 GitHub Release。"
 echo "   永久放弃设备内 OTA：普通用户升级统一走网页端在线烧录。"

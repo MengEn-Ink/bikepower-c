@@ -5,6 +5,7 @@
 ## [未发布] - 2026-12-17
 
 ### 变更摘要
+- 二次严格清理（2026-12-19）：按“删除一半文件且不影响项目运行”复核主分支，跟踪文件 571→272（-52.4%）；删除历史归档/wiki/design、过时开发文档与截图、AI 工具模板/环境、设备与真机专项脚本、虚拟板/串口守护/重复构建入口及无用测试依赖；保留固件运行代码、设备门户、Pages 站点、刷写 Skill、核心 host/网页/文档门禁；同步 README、AGENTS、PROGRESS、INDEX、技术参考与规则，修复构建/刷写/发布脚本断链，并完成配置一致性、文档门禁、C host、Node 与 21 个 Playwright 浏览器入口回归。
 - 源码卫生与目录整理（2026-12-19）：删除 102 个不再需要的文件——设计方向验证截图、参考图、旧原型与历史截图，`docs/images/configuration-before-*.png`，`tests/logs/_probe_*.py` 一次性探针，`scripts/tools/update_4_3_3_evidence.py` 旧证据脚本；`design-demos/bikepower-ui/` 整体迁入 `docs/design/` 并补 `docs/design/README.md` 索引，同步 README、docs、脚本、测试与 `.trae/rules` 路径；`docs/dev/72-pages-listing-share.md` 归档为 `docs/archive/31-pages-listing-share.md`；`docs/INDEX.md` 补 71/73 与设计资料入口；本地清掉 `.DS_Store` 与 46 MB 生成报告 `tests/reports/`。
 - 领域修复（2026-12-19）：修复跑步里程逐拍累积误差（余数进位）、超大调功/踏频增量整型溢出、超长设备名重复置脏；设备分析共享 CPS 解码，截断记录不提交部分结果，FTMS 正确跳过能量字段读取心率，样本计数饱和；配置导入跳过整段空白。
 - 网页曲线光标（2026-12-19）：长会话光标改为有界索引查询，不再复制可见窗口历史；保留时间窗口、键盘交互与 CSV 数据。新增基准 `test/bench_json_normalize.c` 与回归 `tests/test_trace_cursor.cjs`，见[工程复核](docs/dev/78-performance-boundaries.md)。

@@ -34,21 +34,13 @@ DOCS_SUPERPOWERS = ROOT / "docs" / "superpowers"
 DOCS_ROOT = ROOT / "docs"
 PROJECT_CONTEXT = ROOT / ".trae" / "memory" / "project-context.md"
 WIFI_RULES = ROOT / ".trae" / "rules" / "domain" / "wifi.md"
-WIKI_HOME = ROOT / "docs" / "wiki" / "00-home.md"
-PROTOCOL_DESIGN = ROOT / "docs" / "archive" / "14-top5-protocol-stability-design.md"
-REVIEW_AND_OPTIMIZATION = ROOT / "docs" / "archive" / "19-project-review-and-optimization.md"
 TECH_REF = ROOT / "docs" / "dev" / "01-technical-reference.md"
 QUICKSTART = ROOT / "docs" / "user" / "01-quickstart.md"
 USER_MANUAL = ROOT / "docs" / "user" / "02-user-manual.md"
-NIMBLE_REWRITE = ROOT / "docs" / "archive" / "01-cidf-nimble-rewrite.md"
-MPY_COMPARISON = ROOT / "docs" / "archive" / "02-micropython-vs-c-comparison.md"
-REVIEW_CHECKLIST = ROOT / "docs" / "archive" / "03-review-checklist.md"
 HW_CONSTRAINTS = ROOT / ".trae" / "rules" / "hardware-constraints.md"
 BUILD_ALL = ROOT / "scripts" / "build_all.sh"
 FLASH_LATEST = ROOT / "scripts" / "flash_latest.sh"
 QUALITY_GATE = ROOT / "scripts" / "tools" / "quality_gate.py"
-BLE_SELFTEST = ROOT / "tests" / "ble_selftest.py"
-STAGE3_CONN_TEST = ROOT / "tests" / "stage3_conn_test.py"
 BLE_BIKEPOWER_C = ROOT / "main" / "ble_bikepower.c"
 WIFI_PORTAL_C = ROOT / "main" / "wifi_portal.c"
 BLE_SCANNER_C = ROOT / "main" / "ble_scanner.c"
@@ -146,15 +138,10 @@ wifi_rules_src = read(WIFI_RULES)
 tech_ref_src = read(TECH_REF)
 quickstart_src = read(QUICKSTART)
 user_manual_src = read(USER_MANUAL)
-nimble_rewrite_src = read(NIMBLE_REWRITE)
-mpy_comparison_src = read(MPY_COMPARISON)
-review_checklist_src = read(REVIEW_CHECKLIST)
 hw_src = read(HW_CONSTRAINTS) if HW_CONSTRAINTS.exists() else ""
 build_all_src = read(BUILD_ALL)
 flash_latest_src = read(FLASH_LATEST)
 quality_gate_src = read(QUALITY_GATE)
-ble_selftest_src = read(BLE_SELFTEST)
-stage3_conn_src = read(STAGE3_CONN_TEST)
 ble_bikepower_src = read(BLE_BIKEPOWER_C)
 wifi_portal_src = read(WIFI_PORTAL_C)
 ble_scanner_src = read(BLE_SCANNER_C)
@@ -230,16 +217,6 @@ check("--board generic|m5stamp" in flash_latest_src
       and "CONFIG_BOARD_GENERIC_C3=y" in flash_latest_src
       and "CONFIG_BOARD_M5STAMP_C3=y" in flash_latest_src,
       "flash_latest.sh 必须显式选择烧录板型，避免 build_all.sh 后沿用最后板型")
-check("BIKEPOWER_EXPECT_BOARD" in ble_selftest_src
-      and '"generic": "generic-c3"' in ble_selftest_src
-      and '"m5stamp": "m5stamp-c3"' in ble_selftest_src,
-      "ble_selftest.py 必须支持显式板型期望，避免双板构建后误读 sdkconfig")
-check("for cycle in (1, 2)" in stage3_conn_src
-      and "scan_device(" in stage3_conn_src
-      and "await client.disconnect()" in stage3_conn_src
-      and "client.is_connected" in stage3_conn_src
-      and "无串口时不阻断" in stage3_conn_src,
-      "stage3_conn_test.py 必须执行两次独立扫描/连接/断开，串口日志仅作为增强证据")
 check("CONFIG_BT_NIMBLE_NVS_PERSIST=y" in sdkconfig_defaults_src
       and "CONFIG_BT_NIMBLE_MAX_BONDS=4" in sdkconfig_defaults_src
       and "CONFIG_BT_NIMBLE_HS_PVCY=y" in sdkconfig_defaults_src
@@ -515,37 +492,6 @@ for doc_name, doc_src in user_wifi_docs.items():
         check(phrase not in doc_src, f"{doc_name} 不含旧版普通配网短语：{phrase}")
 
 
-# ============================ 4c. 开发者文档配网策略一致性 ============================
-print(f"\n{TAG} [S4c] 开发者文档配网策略一致性")
-
-legacy_dev_wifi_phrases = [
-    "默认仍采用“配网时停 BLE”",
-    "默认仍建议配网时停 BLE",
-    "当前项目规则已经把“进入 WiFi 配网前停止 BLE”",
-    "保存重启",
-    "二者不能同时 init",
-    "先停 BLE → 延时 200ms → 启 WiFi",
-]
-dev_wifi_docs = {
-    "docs/archive/01-cidf-nimble-rewrite.md": nimble_rewrite_src,
-    "docs/archive/03-review-checklist.md": review_checklist_src,
-}
-for doc_name, doc_src in dev_wifi_docs.items():
-    for phrase in legacy_dev_wifi_phrases:
-        check(phrase not in doc_src, f"{doc_name} 不含旧版开发者配网结论：{phrase}")
-
-
-# ============================ 4d. 技术栈版本文档一致性 ============================
-print(f"\n{TAG} [S4d] 技术栈版本文档一致性")
-
-check("ESP-IDF v5.5.1" not in mpy_comparison_src,
-      "docs/archive/02-micropython-vs-c-comparison.md 不含过时 ESP-IDF v5.5.1")
-check("ESP-IDF v5.5.4" in mpy_comparison_src,
-      "docs/archive/02-micropython-vs-c-comparison.md 含当前 ESP-IDF v5.5.4")
-check("建议改为 v5.5.4" not in review_checklist_src,
-      "docs/archive/03-review-checklist.md 不再以未完成语气建议修复 sdkconfig 版本注释")
-
-
 # ============================ 4e. 文档索引阶段范围一致性 ============================
 print(f"\n{TAG} [S4e] 文档索引阶段范围一致性")
 
@@ -555,12 +501,6 @@ check("](../PROGRESS.md)" in doc_index_src,
       "docs/INDEX.md 链接当前项目进度，阶段清单由 PROGRESS 维护")
 check(not DOCS_SUPERPOWERS.exists(),
       "docs/superpowers 工作目录已归档，不应重新出现")
-check(WIKI_HOME.is_file() and "wiki/00-home.md" in doc_index_src,
-      "Code Wiki 首页使用小写 kebab-case 路径并已收录索引")
-check(PROTOCOL_DESIGN.is_file() and "archive/14-top5-protocol-stability-design.md" in doc_index_src,
-      "已完成 Top 5 协议稳定性设计位于 archive 并已收录索引")
-check(REVIEW_AND_OPTIMIZATION.is_file() and "archive/19-project-review-and-optimization.md" in doc_index_src,
-      "历史项目复审与优化清单位于 archive 并已收录索引")
 docs_with_local_urls = []
 broken_doc_links = []
 for markdown_path in DOCS_ROOT.rglob("*.md"):
@@ -580,16 +520,9 @@ check(not docs_with_local_urls,
       f"docs Markdown 不含本机 file:// 链接 (实际={docs_with_local_urls})")
 check(not broken_doc_links,
       f"docs Markdown 仓库内相对链接目标存在 (失效={broken_doc_links})")
-check("archive/10-project-optimization-design.md" in doc_index_src
-      and "archive/11-project-optimization-plan.md" in doc_index_src,
-      "docs/INDEX.md 收录历史项目优化计划归档入口")
-
-
 # ============================ 4f. 当前实现事实防漂移 ============================
 print(f"\n{TAG} [S4f] 当前实现事实防漂移")
 
-running_mode_doc = read(ROOT / "docs" / "dev" / "04-running-mode-compatibility.md")
-coverage_doc = read(ROOT / "docs" / "dev" / "03-test-coverage-analysis.md")
 check("内嵌 snprintf HTML 分块发送" not in progress_src,
       "PROGRESS.md 不应把当前门户描述为旧版 C 内嵌 HTML")
 check("前端三件套 `main/web/`" in progress_src and "scripts/inline_static.py" in progress_src,
@@ -598,12 +531,6 @@ check("`/config`" not in progress_src and "`/draft`" not in progress_src and "`/
       "PROGRESS.md 不应保留当前已废弃的旧门户路由")
 check("当前固件升级走电脑端网页烧录" in progress_src and "手机端不支持烧录" in progress_src,
       "PROGRESS.md 必须说明当前升级走电脑端网页烧录且手机端不支持")
-check("尚未实现固件改动" not in running_mode_doc,
-      "docs/dev/04-running-mode-compatibility.md 不应继续标注跑步模式尚未实现")
-check(f"当前固件基线：BikePower C v{fw_ver}" in running_mode_doc,
-      f"docs/dev/04-running-mode-compatibility.md 当前固件基线与 FIRMWARE_VERSION({fw_ver}) 一致")
-check(f"版本：v{fw_ver}" in coverage_doc,
-      f"docs/dev/03-test-coverage-analysis.md 版本与 FIRMWARE_VERSION({fw_ver}) 一致")
 routes_match = re.search(r"httpd_uri_t routes\[\]\s*=\s*\{(.*?)\n\s*\};", wifi_portal_src, re.DOTALL)
 route_table_src = routes_match.group(1) if routes_match else ""
 route_count = route_table_src.count(".uri =")
@@ -697,8 +624,6 @@ check("BLE_GATT_CHR_F_INDICATE" in running_gatt_src and "BLE_GATT_CHR_F_NOTIFY" 
       "running FTMS Control Point 使用 indicate 响应，不使用 notify")
 check("g_ftms_treadmill_handle" in ble_bikepower_src and "g_ftms_treadmill_buf" in ble_bikepower_src,
       "ble_bikepower.c 维护 FTMS Treadmill 通知句柄和缓冲区")
-check("FTMS_TREADMILL_UUID" in ble_selftest_src and "parse_treadmill" in ble_selftest_src,
-      "ble_selftest.py 覆盖 FTMS Treadmill Data 发现和解析")
 check("g_ftms_cycling_feature_buf" in ble_bikepower_src and "g_ftms_running_feature_buf" in ble_bikepower_src,
       "FTMS Feature 必须按 cycling/running profile 分开声明")
 adv_block = re.search(r"ble_uuid16_t adv_uuids\[\d+\];.*?fields\.uuids16", ble_bikepower_src, re.S)
@@ -707,9 +632,6 @@ check(adv_block_src.count("BLE_UUID16_INIT(FTMS_SERVICE_UUID)") >= 2,
       "cycling 与 running 广播 UUID 都必须包含 FTMS，便于可控训练器入口发现")
 check("BLE_UUID16_INIT(HR_SERVICE_UUID)" in adv_block_src,
       "scan response 广播必须包含 HRS UUID")
-check("read_gatt_char(FTMS_FEATURE_UUID)" in ble_selftest_src
-      and "FTMS Feature" in ble_selftest_src,
-      "ble_selftest.py 必须读取并校验 FTMS Feature")
 
 
 # ============================ 9. 板型枚举完整性 ============================

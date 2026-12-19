@@ -7,25 +7,25 @@
 当前固件版本为 `v4.5.3`（候选，待发布），发行状态以 PROGRESS 为准。
 运行环境为 `ESP-IDF v5.5.4 + NimBLE + FreeRTOS`，目标芯片为 `ESP32-C3`。
 
-当前源码另提供独立只读遥测服务 `7a5a1000`：每秒统一发布内存、CPU 窗口、连接参数和发送计数，四组记录均不超过 20 字节。主任务采样，RSSI 由 NimBLE host 缓存；GATT 不同步查询 HCI。CPU 使用 FreeRTOS esp_timer 运行统计，Pages 状态页与常驻指标/窗口共用既有连接。详细布局、百分比口径和实物边界见 [设备遥测协议](36-device-telemetry-verification.md)。此功能尚未发布正式固件。
+当前源码另提供独立只读遥测服务 `7a5a1000`：每秒统一发布内存、CPU 窗口、连接参数和发送计数，四组记录均不超过 20 字节。主任务采样，RSSI 由 NimBLE host 缓存；GATT 不同步查询 HCI。CPU 使用 FreeRTOS esp_timer 运行统计，Pages 状态页与常驻指标/窗口共用既有连接。布局、百分比口径和实物边界以 `main/ble_telemetry_service.c` 与 `tools/web/device-telemetry.js` 为准。
 
 ## 工程加固与受限 JSON 导入
 
 `config_store_deserialize()` 先在 2048 字节缓冲内校验完整对象，深度最多8，拒绝重复键、转义键名、非法数值 token、整数溢出、尾部垃圾与缩窄溢出；查找仅作用于直接成员。名称值仍支持既有 Unicode/代理对解码，未知字段必须语法有效。已知整数业务越界仍按原迁移/夹紧规则处理，失败保持调用者配置，schema15、NVS与BLE布局不变。这不是任意通用 JSON 或 Unicode 键解析器。
 
-NimBLE私有头与在途指示字段集中在 `nimble_adapter`，仅adapter拥有私有include；调用需在host上下文，保持应用锁→host锁次序，不返回私有指针。生产仍为IDF5.5.4；5.5.6仅隔离候选。构建JS压缩采用固定rJSmin1.2.5纯Python函数并保留Apache2许可证，内联门户106831字节，110KiB预算未扩大；语法/浏览器检查仍独立。自动改进和未验边界见[实施记录](70-automated-engineering-followups.md)。
+NimBLE私有头与在途指示字段集中在 `nimble_adapter`，仅adapter拥有私有include；调用需在host上下文，保持应用锁→host锁次序，不返回私有指针。生产仍为IDF5.5.4；5.5.6仅隔离候选。构建JS压缩采用固定rJSmin1.2.5纯Python函数并保留Apache2许可证，内联门户106831字节，110KiB预算未扩大；语法/浏览器检查仍独立。自动改进和未验边界见实施记录。
 
 ## BLE持久绑定安全策略（4.3.3）
 
-NimBLE启用最多4个绑定记录，标准独立`nimble_bond` namespace存储安全密钥/CCCD/客户端能力；用户配置namespace与schema不变。使用SC Just Works、ENC/ID分发和public本机广播，保持FTMS骑行/跑步WRITE_ENC。容量满拒绝新增，不使用轮转删除；已有绑定重复配对不自动替换。启动逐记录核验实际NVS格式及RAM恢复，写入后补同身份更新落盘和回读，失败阻止密钥恢复及FTMS控制，不擦除记录。服务表可因配置变化重建，重新同步时通过Service Changed告知已绑定客户端。该早期候选五轮加密控制/四路300秒通知、已绑定时八组配置/GATT重建/重启与原配置恢复通过，但最终4ecf069镜像实物第二轮重连失败，正式发行阻断；持久CCCD存在跨服务表句柄失配线索，尚未修复。当前容量和存储故障仅host专项，未做多客户端满容量或真机写失败注入。若系统单侧忘记绑定，板端会拒绝覆盖；当前没有用户清绑定入口，需定向维护。最终发行门禁以PROGRESS.md为准；旧[会话修复报告](46-qidou-session-security-fix.md)仅记录先前无绑定手机验收，不代表当前候选通过。
+NimBLE启用最多4个绑定记录，标准独立`nimble_bond` namespace存储安全密钥/CCCD/客户端能力；用户配置namespace与schema不变。使用SC Just Works、ENC/ID分发和public本机广播，保持FTMS骑行/跑步WRITE_ENC。容量满拒绝新增，不使用轮转删除；已有绑定重复配对不自动替换。启动逐记录核验实际NVS格式及RAM恢复，写入后补同身份更新落盘和回读，失败阻止密钥恢复及FTMS控制，不擦除记录。服务表可因配置变化重建，重新同步时通过Service Changed告知已绑定客户端。该早期候选五轮加密控制/四路300秒通知、已绑定时八组配置/GATT重建/重启与原配置恢复通过，但最终4ecf069镜像实物第二轮重连失败，正式发行阻断；持久CCCD存在跨服务表句柄失配线索，尚未修复。当前容量和存储故障仅host专项，未做多客户端满容量或真机写失败注入。若系统单侧忘记绑定，板端会拒绝覆盖；当前没有用户清绑定入口，需定向维护。最终发行门禁以PROGRESS.md为准；旧会话修复报告仅记录先前无绑定手机验收，不代表当前候选通过。
 
 ## 订阅布局缓存与未确认指示恢复
 
-`ble_bond_cache` 按GATT注册布局SHA256区分旧订阅，独立namespace `ble_gatt_cache`、key `layout_sha`。布局变化先清旧CCCD，保留已有Service Changed订阅并置value_changed，核验NVS后才提交/回读布局；相同布局及同Host重复sync不重复清理。每次成功同步均检查未确认的indication订阅；若存在，恢复系统服务的 `1–65535` 句柄范围，以免再次启动后范围归零。`changed` 仅报告布局变化。没有待确认记录则不触发系统更新；系统入口面向所有已订阅peer，因此部分peer已确认、另一个peer仍待确认时，前者也可能收到完整范围指示。密钥和用户配置不清，读取或持久化失败阻止广播。详见 [重启恢复验证](65-service-changed-reboot-recovery.md)；无线发送/确认与Windows链路占用仍待实物验证。早期caf973be候选WinRT发现失败记录见 [绑定发行核验](47-bonding-release-verification.md)，不作为当前镜像验收。标准Database Hash/Robust Caching尚未启用。
+`ble_bond_cache` 按GATT注册布局SHA256区分旧订阅，独立namespace `ble_gatt_cache`、key `layout_sha`。布局变化先清旧CCCD，保留已有Service Changed订阅并置value_changed，核验NVS后才提交/回读布局；相同布局及同Host重复sync不重复清理。每次成功同步均检查未确认的indication订阅；若存在，恢复系统服务的 `1–65535` 句柄范围，以免再次启动后范围归零。`changed` 仅报告布局变化。没有待确认记录则不触发系统更新；系统入口面向所有已订阅peer，因此部分peer已确认、另一个peer仍待确认时，前者也可能收到完整范围指示。密钥和用户配置不清，读取或持久化失败阻止广播。无线发送/确认与Windows链路占用仍需实物验证；历史验证记录见 `CHANGELOG.md`。标准Database Hash/Robust Caching尚未启用。
 
 ## BLE外设连接状态确认
 
-当前本地候选将CONNECT状态0或已观察到的远端特征错误26经`ble_gap_conn_find`确认，只有Host仍存在真实外设连接才发布应用句柄；开启SUBSCRIBE早于CONNECT确认时走相同验证。同句柄重复确认不重置订阅/控制，异句柄断开不清空当前连接，通知仍要求正确应用句柄和逐特征订阅。候选实物结果与未执行项见 [BINAVI连接修复](44-binavi-connection-fix.md)，不以构建通过代替码表验收。
+当前本地候选将CONNECT状态0或已观察到的远端特征错误26经`ble_gap_conn_find`确认，只有Host仍存在真实外设连接才发布应用句柄；开启SUBSCRIBE早于CONNECT确认时走相同验证。同句柄重复确认不重置订阅/控制，异句柄断开不清空当前连接，通知仍要求正确应用句柄和逐特征订阅。构建通过不能代替码表验收，历史结果与未执行项见 `CHANGELOG.md`。
 
 已接纳下游首次建链时，以 peer identity 查询已有安全记录；安全存储正常、
 LTK 存在且密钥长度合法、连接未加密时，主动请求恢复加密。EALREADY 表示
@@ -34,7 +34,7 @@ LTK 存在且密钥长度合法、连接未加密时，主动请求恢复加密�
 
 ## Pages 骑行端适配排查
 
-Pages设备比对默认逐台只读采集第三方正常设备和开发板，两份GATT信息分别保存到本浏览器，支持单侧报告导入导出与刷新恢复；可尝试双连接，但不保证主机和设备能力。差异覆盖双向服务/特征、属性、能力位、读取值、通知帧结构与频率，未授权和采集失败不判缺失。旧身份模板功能保留为折叠工具，不等于补齐协议。实现、限额、验证和实物边界见 [骑行适配采集](42-cycling-compatibility-capture.md)。移动端删除重复二级教程，以项目介绍、主设备/手机操作演示和使用场景为主；主配网演示说明长按松开后二次确认开启设备WiFi热点，手机连接后进入配置页。
+Pages设备比对默认逐台只读采集第三方正常设备和开发板，两份GATT信息分别保存到本浏览器，支持单侧报告导入导出与刷新恢复；可尝试双连接，但不保证主机和设备能力。差异覆盖双向服务/特征、属性、能力位、读取值、通知帧结构与频率，未授权和采集失败不判缺失。旧身份模板功能保留为折叠工具，不等于补齐协议。实现与限额见 `tools/web/ble-compatibility.js` 与 `tools/web/ble-compatibility-ui.js`。移动端删除重复二级教程，以项目介绍、主设备/手机操作演示和使用场景为主；主配网演示说明长按松开后二次确认开启设备WiFi热点，手机连接后进入配置页。
 
 ## 第一章：项目架构
 
@@ -283,7 +283,7 @@ GAP 事件回调为 `gap_event_cb()`：
 - `BLE_GAP_EVENT_DISCONNECT`：只清理该连接订阅、响应和事务归属，释放名额
 - `BLE_GAP_EVENT_ADV_COMPLETE`：有下游名额且不处于服务表重建冻结时重启广播
 
-当前候选支持2个下游客户端和1个上游功率计；`ble_bikepower_conn_count()` 返回0、1或2，不含上游。NimBLE总容量3，控制器活动容量6，绑定容量4，持久CCCD容量48。逐连接订阅、indication队列及代次隔离；同一运动快照分发给两台。模拟FTMS仅一个控制者，真实桥接保持不注册FTMS。配置全局单写事务绑定发起连接；BLE服务表变更要求其他下游断开，HTTP服务表变更要求全部下游断开，保存前冻结新连接，失败解除冻结。实现与验证边界见 [三链路验证](50-ble-multi-client.md)。
+当前候选支持2个下游客户端和1个上游功率计；`ble_bikepower_conn_count()` 返回0、1或2，不含上游。NimBLE总容量3，控制器活动容量6，绑定容量4，持久CCCD容量48。逐连接订阅、indication队列及代次隔离；同一运动快照分发给两台。模拟FTMS仅一个控制者，真实桥接保持不注册FTMS。配置全局单写事务绑定发起连接；BLE服务表变更要求其他下游断开，HTTP服务表变更要求全部下游断开，保存前冻结新连接，失败解除冻结。验证边界以 host 单测与真机验收记录为准。
 
 ### 4.2 动态通知特征
 
@@ -305,7 +305,7 @@ GAP 事件回调为 `gap_event_cb()`：
 - RSC Measurement：10 字节
 - `g_ftms_resp_buf[3]`
 
-协议字节真值由 `tests/fixtures/ble_protocol_vectors.json` 独立维护；`tests/test_ble_protocol_vectors.py` 同时校验纯 C 编码器与无 bleak Python 解析器，避免固件和自测复制同一错误偏移。
+协议字节真值由 `tests/fixtures/ble_protocol_vectors.json` 独立维护；`test/ble_codec_cli.c` 与 host 单测交叉校验纯 C 编码器，避免固件和测试复制同一错误偏移。
 
 ### 4.3 CPS / HRS / CSC / FTMS / DIS 特征
 
@@ -324,13 +324,13 @@ GAP 事件回调为 `gap_event_cb()`：
 - `DIS_MODEL_CHAR_UUID = 0x2A24`
 - `DIS_FIRMWARE_CHAR_UUID = 0x2A26`
 
-CPS/CSC Measurement 仅使用 Notify。CPS Feature 固定四字节 `08 00 10 00`（曲柄转数、非分布式总功率），CPS Sensor Location 复用 `SENSOR_LOCATION_CHAR_UUID=0x2A5D`，值 `05`（左曲柄）；CSC Feature 固定两字节 `02 00`（曲柄转数）。不声明未实现的轮速、校准或控制能力。`test_ble_cycling_services.py` 验证双 profile GATT 与读取回调，真机脚本 `ble_selftest.py` 验证实际读值和属性。服务变化后需清除客户端旧缓存，第三方 App/码表仍需实测。
+CPS/CSC Measurement 仅使用 Notify。CPS Feature 固定四字节 `08 00 10 00`（曲柄转数、非分布式总功率），CPS Sensor Location 复用 `SENSOR_LOCATION_CHAR_UUID=0x2A5D`，值 `05`（左曲柄）；CSC Feature 固定两字节 `02 00`（曲柄转数）。不声明未实现的轮速、校准或控制能力。相关 profile 常量与编码由 host 单测和静态门禁校验；服务变化后需清除客户端旧缓存，第三方 App/码表仍需实测。
 
-FTMS 跑步 Feature 为 `0414000001000000`，对应距离、心率、用时与目标速度；目标速度范围 `2AD4` 为 3–25km/h、增量 0.01km/h，目标功率范围 `2AD8` 为 0–2000W、增量 1W。HRS/RSC/FTMS 数据及状态使用 Notify，FTMS 控制点使用 Write + Indicate + Write Encryption；采用无输入输出、非 bonding 的 Secure Connections Just Works；本项目bt编译期关闭持久绑定分支，host启动前安全存储读取回调对支持对象返回ENOENT，不写持久密钥。华为鬥骑当前候选已通过SC加密与Request/Start，Windows首次配对后ERG/Stop通过；Windows后续GATT重连及完整跨客户端验收仍开放，见[修复验收](46-qidou-session-security-fix.md)。主广播使用部分 UUID 列表，FTMS Service Data 声明可用状态与骑行/跑步机类型，名字最多 11 字节且按 UTF-8 截断。详见 [补测记录](33-ble-standard-test-plan.md)。
+FTMS 跑步 Feature 为 `0414000001000000`，对应距离、心率、用时与目标速度；目标速度范围 `2AD4` 为 3–25km/h、增量 0.01km/h，目标功率范围 `2AD8` 为 0–2000W、增量 1W。HRS/RSC/FTMS 数据及状态使用 Notify，FTMS 控制点使用 Write + Indicate + Write Encryption；采用无输入输出、非 bonding 的 Secure Connections Just Works；本项目bt编译期关闭持久绑定分支，host启动前安全存储读取回调对支持对象返回ENOENT，不写持久密钥。历史设备兼容结果见 `CHANGELOG.md`，当前未完成项仍以真机验收为准。主广播使用部分 UUID 列表，FTMS Service Data 声明可用状态与骑行/跑步机类型，名字最多 11 字节且按 UTF-8 截断。
 
-模拟骑行 FTMS Feature 固定为 `0244000008000000`；真实桥接按用户选择不提供 FTMS。来源配置改变时等待断连后重建 GATT；上游掉线和 0 W 等待不触发服务重建。FTMS/配置 indication 共享 8 条静态预留队列，操作前预留、确认后推进，失败终止连接，旧 token 不跨连接复用。跑步 RSC 在功率位或踏频位任一启用时发送完整必需字段，与服务注册一致。专项证据见 [兼容复核](34-ble-compatibility-recheck.md)。
+模拟骑行 FTMS Feature 固定为 `0244000008000000`；真实桥接按用户选择不提供 FTMS。来源配置改变时等待断连后重建 GATT；上游掉线和 0 W 等待不触发服务重建。FTMS/配置 indication 共享 8 条静态预留队列，操作前预留、确认后推进，失败终止连接，旧 token 不跨连接复用。跑步 RSC 在功率位或踏频位任一启用时发送完整必需字段，与服务注册一致。协议常量与编码由 host 单测和静态门禁覆盖。
 
-Pages 兼容诊断保存固定双设备快照、授权范围、读失败、最近 120 条原始通知和场景；区分标准问题、候选原因与采集未知项。同源标签页及刷新共享连接暂停状态，在途连接完成也释放，结束实测后由用户手动连接。详见 [实现与验证](32-ble-compatibility-diagnosis.md)。
+Pages 兼容诊断保存固定双设备快照、授权范围、读失败、最近 120 条原始通知和场景；区分标准问题、候选原因与采集未知项。同源标签页及刷新共享连接暂停状态，在途连接完成也释放，结束实测后由用户手动连接。实现位于 `tools/web/ble-compatibility*.js`。
 
 DIS 读取内容来自编译期常量：
 
@@ -341,9 +341,9 @@ DIS 读取内容来自编译期常量：
 - `FIRMWARE_FIX_VERSION = "4.5.3"`
 - `BIKEPOWER_GIT_SHA` 由 `main/CMakeLists.txt` 在构建时注入最后一次 Git 短提交 ID
 - DIS 固件字段与门户固件名使用 `board_firmware_name()` 生成，格式为 `板型-v版本`，例如 `generic-c3-v4.3.2`；Git ID 和构建时间单独保留。
-- DIS 序列号 `2A25` 的默认值在 NimBLE 启动前由出厂 eFuse 标识生成，格式 `BP-` + 12 位大写十六进制；静态缓存，重启保持稳定，不新增 NVS 键。已有非空身份覆盖优先，清空覆盖回退到该默认值。详见 [序列号修复与刷写验证](43-qidou-serial-fix.md)。
+- DIS 序列号 `2A25` 的默认值在 NimBLE 启动前由出厂 eFuse 标识生成，格式 `BP-` + 12 位大写十六进制；静态缓存，重启保持稳定，不新增 NVS 键。已有非空身份覆盖优先，清空覆盖回退到该默认值。
 
-测试脚本 `tests/ble_selftest.py` 也会校验这三项。
+上述 DIS 字段由构建常量、host 单测与静态门禁校验。
 
 当前运动 payload 契约：
 
@@ -849,15 +849,14 @@ deadline、closing、done 与重启请求都在 `s_lock` 下读写；done 回调
 
 运动草稿与已应用 profile 不同时，整个旧实时区隐藏，编辑区单栏展示待切换提示；保存成功才恢复新 profile 实时输出，失败或结果未知继续保留草稿。切回已应用模式立即恢复实时区。跑步使用速度、步频、RSC/HRS/FTMS 与本机模拟术语，运动按钮同步 `aria-pressed`。保存按钮为“保存并应用”、切换运动或启用桥接时相应变化；“关闭 WiFi”单独确认，不提交未保存草稿。
 
-核心门户采用单页明亮高密度布局，固定模式与配速机器人共用区域，自定义收敛到机器人档位。模板库和 LED 编辑移到电脑工具。真实来源按“选择→扫描→两样本临时测试→配置→保存应用”渐进披露，测试不提前改变实际输出；首次默认关闭心率。页面可管理最多三台设备，支持设为首选、删除和满容量替换，并展示实际来源（含等待状态）、恢复状态、倒计时和立即重试；配置来源由所选来源决定，不再单独展示，桥接正常或等待时不再重复弹出提示条。共享校正明确作用于全部已保存设备。正常 LIVE 隐藏立即重试和倒计时，异常恢复显示；快速恢复的截止时间不冒充下次尝试倒计时。“广播服务”按已应用配置计算，不代表实际 App 订阅。功率计 DIS 默认折叠，手动展开不受校正编辑影响，未提供字段不渲染；本机固件与可覆盖 DIS 固件身份分别核对，编译日期固定 yyyy-MM-dd。功率计 DIS 设备信息默认折叠，“复制设备信息到开发板”仅在该功率计可复制时出现；支持 DIS 有效字段复制、功率计/开发板/自定义名称、原始与校正值预览。前端区分草稿、已应用配置和实际输出，保存携带 revision，轮询 transaction 确认 NVS 结果，失败保留草稿。默认连续无操作 300 秒关闭：可信点击、输入、选择、触摸、滚轮、键盘阅读及按下指针的拖动算操作，空闲鼠标移动、合成事件、程序滚动和 visibility 恢复不续期。首操作即时调用原 renew，连续操作最多约每秒一次并保留尾部操作；仅收到设备成功响应才延长，失败保持原倒计时。单调时钟以请求开始时间保守换算，leaseVersion 隔离旧轮询覆盖新续期。最后 30 秒固定可见提醒，未保存草稿明确提醒且不阻止关闭/不自动提交。自动结束、手动关闭和 closing 响应共用结束页，停止后台任务、禁用编辑并说明已应用输出继续；断网只显示状态待确认和检查入口，不冒充物理 WiFi 已关闭。内联资源上限 110 KiB，按钮居中，动画遵循 reduced-motion。详细接口与验证见 `docs/wiki/08-wifi-portal.md`。
+核心门户采用单页明亮高密度布局，固定模式与配速机器人共用区域，自定义收敛到机器人档位。模板库和 LED 编辑移到电脑工具。真实来源按“选择→扫描→两样本临时测试→配置→保存应用”渐进披露，测试不提前改变实际输出；首次默认关闭心率。页面可管理最多三台设备，支持设为首选、删除和满容量替换，并展示实际来源（含等待状态）、恢复状态、倒计时和立即重试；配置来源由所选来源决定，不再单独展示，桥接正常或等待时不再重复弹出提示条。共享校正明确作用于全部已保存设备。正常 LIVE 隐藏立即重试和倒计时，异常恢复显示；快速恢复的截止时间不冒充下次尝试倒计时。“广播服务”按已应用配置计算，不代表实际 App 订阅。功率计 DIS 默认折叠，手动展开不受校正编辑影响，未提供字段不渲染；本机固件与可覆盖 DIS 固件身份分别核对，编译日期固定 yyyy-MM-dd。功率计 DIS 设备信息默认折叠，“复制设备信息到开发板”仅在该功率计可复制时出现；支持 DIS 有效字段复制、功率计/开发板/自定义名称、原始与校正值预览。前端区分草稿、已应用配置和实际输出，保存携带 revision，轮询 transaction 确认 NVS 结果，失败保留草稿。默认连续无操作 300 秒关闭：可信点击、输入、选择、触摸、滚轮、键盘阅读及按下指针的拖动算操作，空闲鼠标移动、合成事件、程序滚动和 visibility 恢复不续期。首操作即时调用原 renew，连续操作最多约每秒一次并保留尾部操作；仅收到设备成功响应才延长，失败保持原倒计时。单调时钟以请求开始时间保守换算，leaseVersion 隔离旧轮询覆盖新续期。最后 30 秒固定可见提醒，未保存草稿明确提醒且不阻止关闭/不自动提交。自动结束、手动关闭和 closing 响应共用结束页，停止后台任务、禁用编辑并说明已应用输出继续；断网只显示状态待确认和检查入口，不冒充物理 WiFi 已关闭。内联资源上限 110 KiB，按钮居中，动画遵循 reduced-motion。接口与实现以 `main/wifi_portal.c` 和 `main/web/` 为准。
 
 `wifi_portal.c` 用 cJSON 构造和转义 JSON，HTTP 服务任务独占 8192 字节共享输出区，
 state/runtime/scan 容量分别由 `WIFI_JSON_STATE_CAPACITY=8192`、
 `WIFI_JSON_RUNTIME_CAPACITY=4096`、`WIFI_JSON_SCAN_CAPACITY=3072` 限定；
 配置序列化复用此区并受 `CONFIG_JSON_MAX_LEN` 限制。`cJSON_PrintPreallocated`
 容量不足返回合法错误 JSON，主任务与定时器不访问输出区。前端动态文本使用
-HTML 转义。`tests/test_portal_runtime.py` 使用本地 IDF cJSON 验证实际生产处理函数，
-覆盖最长 DIS 转义、响应超限、300 秒续期、done 重试/代次与重启取清。
+HTML 转义。生产处理函数由 host 单测与静态门禁覆盖，浏览器回归验证页面行为。
 
 ## 第九章：配置持久化
 
@@ -975,7 +974,7 @@ v13→v14 把原单设备绑定迁移到固定三设备表的槽位 0，其他�
 
 这套策略兼顾了：
 
-注意：当前配置/DIS 使用显式二进制编码、CRC32、双槽与代次提交标记；先写非活动槽并回读核验，再切换其提交标记。启动只选择标记与快照一致且校验通过的最近代次，不使用无标记候选。提交标记写入/回读结果不确定时保留旧运行态并禁止继续保存，必须重启核对；重启可能采用完整旧值或完整新值，不承诺失败一定未落盘。首次迁移标记损坏时只读恢复旧键，保留证据不自动擦除。详见 [稳定性加固](38-persistence-stability-hardening.md)。
+注意：当前配置/DIS 使用显式二进制编码、CRC32、双槽与代次提交标记；先写非活动槽并回读核验，再切换其提交标记。启动只选择标记与快照一致且校验通过的最近代次，不使用无标记候选。提交标记写入/回读结果不确定时保留旧运行态并禁止继续保存，必须重启核对；重启可能采用完整旧值或完整新值，不承诺失败一定未落盘。首次迁移标记损坏时只读恢复旧键，保留证据不自动擦除。相关不变量由 host 单测与 `tests/check_config_consistency.py` 覆盖。
 
 - 按钮调功后的断电恢复
 - 配网页面提交时的即时生效
@@ -1040,17 +1039,8 @@ FTMS 控制点收到写请求后只做最少逻辑：
 主循环遥测当前由 `MAIN_HEARTBEAT_INTERVAL_TICKS` 控制为约 10 秒一次，BLE 通知/GATT 回调、WiFi socket 循环、按钮任务循环不得逐包刷 INFO。
 ISR 内禁止日志。
 
-主机端串口日志由 `tests/serial_daemon.py` 和 `scripts/log_daemon.sh` 管理。
-设备日志写入 `tests/logs/device_YYYYMMDD_HHMMSS.log`，每行格式为 `[YYYY-MM-DD HH:MM:SS] <固件原始日志>`。
-文件名中的时间是主机创建该串口采集会话的时间。
-默认按“串口连接会话”切文件：守护进程启动、串口断开后重连会创建新文件；如果设备软重启但 USB 串口未断开，则继续写入同一文件，并插入 `DEVICE REBOOT / BOOT BANNER` 分隔线。
-需要每次设备启动 banner 都切新文件时，可启动 `tests/serial_daemon.py --split-on-reboot`。
-
-日志保留策略：默认只保留最近 5 个 `device_*.log`，多余文件按修改时间从旧到新删除；`daemon.log` 和 `daemon_restart.log` 由 `scripts/log_daemon.sh cleanup` 清理 1 天前文件。
-一次性烧录抓取由 `scripts/flash_latest.sh` 生成 `tests/logs/flash_latest_YYYYMMDD_HHMMSS.log`。该脚本在正式 build 前执行 `idf.py reconfigure`，确保 `BIKEPOWER_GIT_SHA` 和 `BIKEPOWER_BUILD_TIME` 从当前源码状态重新注入，避免增量构建沿用旧 CMake 缓存；若检测到 `build/CMakeCache.txt` 残留 `sdkconfig.board.tmp`，会先清理该缓存，避免先跑 `scripts/build_all.sh` 后临时板型配置被删除导致 reconfigure 失败。
-
-故障证据规则：守护进程检测到 `panic`、`abort`、`Backtrace`、`Guru Meditation`、`task_wdt`、`watchdog`、`WDT` 等关键字时，会生成 `tests/logs/crash_YYYYMMDD_HHMMSS.log`，保存触发行和最近上下文，避免关键故障被普通日志轮转覆盖。
-如需关闭该行为，可使用 `tests/serial_daemon.py --no-crash-snapshot`。
+串口日志通过 `idf.py -p <port> monitor` 查看，也可使用 `scripts/flash_latest.sh --monitor` 在烧录后直接进入监视器。仓库不再内置串口守护脚本；需要留存现场日志时，将监视器输出重定向到本地文件即可。
+`scripts/flash_latest.sh` 在正式 build 前执行 `idf.py reconfigure`，确保 `BIKEPOWER_GIT_SHA` 和 `BIKEPOWER_BUILD_TIME` 从当前源码状态重新注入，避免增量构建沿用旧 CMake 缓存；若检测到 `build/CMakeCache.txt` 残留 `sdkconfig.board.tmp`，会先清理该缓存，避免先跑 `scripts/build_all.sh` 后临时板型配置被删除导致 reconfigure 失败。
 
 ## 第十一章：硬件约束
 
@@ -1133,7 +1123,7 @@ bin 的哈希，任一变化均不能复用旧镜像。
 源快照、配置及镜像哈希，生成的 manifest/ZIP 由同一权威产物契约检查。
 候选构建和打包通过不代表实体、人工或正式发行通过。
 
-发版构建使用 `scripts/build_all.sh`。该脚本支持 `--help`、`--dry-run` 和按板型选择构建；正式运行先跑 host、桥接会话、压缩页面交互、mock、3 分钟核心流程耐久和静态门禁，再生成双板型合并固件、SHA256、manifest、报告、手册和总包。合并固件文件名为 `bikepower-c-板型-v版本.bin`，总包为 `bikepower-c-v版本.zip`，Git ID 单独保存在 manifest。脚本不创建 tag 或 GitHub Release。
+发版构建使用 `scripts/build_all.sh`。该脚本支持 `--help`、`--dry-run` 和按板型选择构建；正式运行先跑 host 单测与 `quality_gate.py --no-build`，再生成双板型合并固件、SHA256、manifest、报告、手册和总包。合并固件文件名为 `bikepower-c-板型-v版本.bin`，总包为 `bikepower-c-v版本.zip`，Git ID 单独保存在 manifest。脚本不创建 tag 或 GitHub Release。
 
 每次生成可分发固件时，`build/release/` 必须同时包含：
 
@@ -1141,7 +1131,6 @@ bin 的哈希，任一变化均不能复用旧镜像。
 - `*.bin.sha256`
 - `manifest.txt`
 - `test-report.md`
-- `core-flow-endurance.md`
 - `user-manual.md`
 - `images/`
 - `evidence/device-acceptance-generic-c3.json`（当前版本证据存在时收录）
@@ -1149,11 +1138,11 @@ bin 的哈希，任一变化均不能复用旧镜像。
 - `bikepower-c-v<版本>.zip`
 - `*.zip.sha256`
 
-`test-report.md` 由 `scripts/tools/generate_release_docs.py` 生成，必须记录已执行测试、未执行项、原因以及真机验收证据摘要；`core-flow-endurance.md` 由 `tests/test_core_flow_endurance.py` 输出，记录按钮、心率随动、网页编辑、模板和关闭 WiFi 等核心流程循环；`user-manual.md` 从 `docs/user/` 生成，要求先更新源用户文档再打包。
+`test-report.md` 由 `scripts/tools/generate_release_docs.py` 生成，必须记录已执行测试、未执行项、原因以及真机验收证据摘要；`user-manual.md` 从 `docs/user/` 生成，要求先更新源用户文档再打包。
 
-真机自动测试与人工确认由 `scripts/tools/device_acceptance.py` 按板型分别写入 `tests/reports/device-acceptance-generic-c3.json` 和 `tests/reports/device-acceptance-m5stamp-c3.json`。证据限定为 `PASS`、`FAIL`、`NOT_RUN`，并绑定 `FIRMWARE_VERSION`、Git ID 和板型。`tests/operation_gate.py --level device --board <板型>` 只更新对应板型实际执行的串口、BLE 全量配置读写与 NVS 持久化、骑行/跑步、重连、配网和广播项结果，不覆盖按钮、LED、手机等人工记录。
+真机自动测试与人工确认由 `scripts/tools/device_acceptance.py` 按板型分别写入 `tests/reports/device-acceptance-generic-c3.json` 和 `tests/reports/device-acceptance-m5stamp-c3.json`。证据限定为 `PASS`、`FAIL`、`NOT_RUN`，并绑定 `FIRMWARE_VERSION`、Git ID 和板型；各项由实际执行人通过 `init` / `set` 更新，不覆盖未执行项。
 
-双板型完整构建结束后，`scripts/build_all.sh` 会调用 `python3 scripts/tools/check_release_artifacts.py --allow-dirty` 做本地产物门禁，校验 10 个上传附件、SHA256 旁文件、`manifest.txt` 和 release zip 内容。本地构建允许未提供证据；存在匹配当前版本的证据时，脚本会将其写入 manifest、测试报告和 release 总包。正式创建 GitHub Release 前必须运行：
+双板型完整构建结束后，`scripts/build_all.sh` 会调用 `python3 scripts/tools/check_release_artifacts.py --allow-dirty` 做本地产物门禁，校验 9 个上传附件、SHA256 旁文件、`manifest.txt` 和 release zip 内容。本地构建允许未提供证据；存在匹配当前版本的证据时，脚本会将其写入 manifest、测试报告和 release 总包。正式创建 GitHub Release 前必须运行：
 
 ```bash
 python3 scripts/tools/device_acceptance.py validate --strict \
@@ -1165,7 +1154,7 @@ python3 scripts/tools/check_release_artifacts.py \
   --require-device-evidence
 ```
 
-严格模式要求两个板型各自全部 P0 项为 `PASS`，证据缺失、`FAIL`、`NOT_RUN`、板型、固件版本或 Git ID 不匹配都会阻断。`scripts/tools/publish_github_release.py` 上传前自动复用该检查，并验证 tag 已推送且指向当前 HEAD。`python3 tests/test_release_artifacts.py` 提供无需真实固件的样例回归，覆盖标准产物、SHA256 篡改、zip 缺文件、单板证据缺失、证据过期和 P0 未完成。
+严格模式要求两个板型各自全部 P0 项为 `PASS`，证据缺失、`FAIL`、`NOT_RUN`、板型、固件版本或 Git ID 不匹配都会阻断。`scripts/tools/publish_github_release.py` 上传前自动复用该检查，并验证 tag 已推送且指向当前 HEAD。
 
 ### 12.2 领域层 host 单测
 
@@ -1195,74 +1184,66 @@ python3 tests/analyze_fit_reference.py \
 
 上述项目均为 GPL 系列许可证。当前实现只独立采用公开方法和测试思想，没有复制其源码；BikePower 的固件运行时继续保持无动态内存、常量级状态和 50ms 固定节拍。
 
-无需设备的协议与 harness 回归：
+无需设备的回归入口：
 
 ```bash
-python3 tests/test_ble_protocol_vectors.py
-python3 tests/test_ble_config_e2e.py
-python3 tests/test_ble_reconnect_harness.py
-python3 tests/test_ble_running_harness.py
-python3 tests/test_device_profile_harness.py
-python3 tests/check_wifi_done_contract.py
+make -C test run
+python3 scripts/tools/quality_gate.py --no-build
+npm test --prefix tests/web-flash
+npm run browser --prefix tests/web-flash
 ```
 
-领域层 host 单测同时覆盖 BLE 配置五组全字段往返、小端字节序、协议版本/截断负载拒绝、解码失败不污染、控制点响应，以及完整配置应用和 ERG 会话保持。`tests/test_ble_config_e2e.py` 离线守护 Python 真机脚本的协议帧和五组变更语义；`tests/ble_config_e2e.py --port <串口> --board <板型>` 在真机上验证五组读取/写入、事务错误路径、NVS 重启持久化、GATT 重建及原配置恢复。网页侧 `tests/check_ble_monitor.py` 还会检查配置服务 UUID、读取/保存事务、错误摘要、NVS 成功反馈和 GATT 重建提示，并对内联 JavaScript 执行 `node --check`。
+领域层 host 单测覆盖配置往返、小端字节序、协议版本/截断负载拒绝、解码失败不污染、控制点响应，以及完整配置应用和 ERG 会话保持。`tests/mock_server.py` 与 Playwright 浏览器回归覆盖门户草稿、保存事务、失败恢复和配网结束态；`tests/check_ble_monitor.py` 检查配置服务 UUID、读取/保存事务、错误摘要、NVS 成功反馈和 GATT 重建提示，并对内联 JavaScript 执行 `node --check`。
 
-### 12.3 BLE 真机自测
+### 12.3 BLE 真机核验
 
-脚本为 `tests/ble_selftest.py`；若设备保持配网态，可由 `tests/device_profile_harness.py` 临时切换 profile，测试阶段强制 `broadcast_mask=7` 以排除用户关闭字段造成的假失败，并在 `finally` 恢复原 profile、原广播掩码及测试期间可能被 SetTargetSpeed 改写的全部 running 持久配置。
-主要验证：
+仓库不再内置 bleak 自动化脚本。真机验收至少确认：
 
-- 扫描并连接 `BikePower`
+- 扫描并连接 `BP_XXXX`
 - 五服务特征是否齐全
 - DIS 三字段是否符合预期
 - CPS/HR/CSC/FTMS 通知是否工作
 - FTMS 控制点是否返回 `0x80`
 - `SetTargetPower` 后功率是否在目标值附近收敛
-- running `--control` 模式逐 opcode 等待对应 indication，按 moving → Stop 冻结 → paused Reset 清零且保持暂停 → Resume 恢复四阶段采集独立多样本窗口，并严格检查 RSC/Treadmill 累计增长或冻结
+- 跑步模式的 Start/Stop/Reset/Resume 与 RSC/Treadmill 累计值符合预期
 
-默认目标功率可通过命令行参数指定。
+验收结果通过 `scripts/tools/device_acceptance.py` 写入对应板型证据。
 
-### 12.4 连接状态测试
+### 12.4 连接与重连核验
 
-脚本为 `tests/stage3_conn_test.py`。
-作用是执行两轮独立“扫描 → 连接 → 显式断开”，验证：
+执行两轮独立“扫描 → 连接 → 显式断开”，验证：
 
 - 第二轮重新扫描而不是复用第一次发现结果，且设备 identifier 必须与首轮一致
 - 两轮连接和断开均成功，证明断开后恢复广播
-- 有串口时辅助观察状态机连接/断开日志；无串口不会伪造串口证据
+- 串口监视器中的连接/断开日志与操作一致
 
 LED 物理变化仍需人工肉眼确认。
 
-### 12.5 WiFi 门户测试
+### 12.5 WiFi 门户核验
 
-脚本为 `tests/stage5_portal_test.py`。
-前提是设备已进入配网模式并连接到 `BPW_XXXX` 热点。
+离线回归先运行 `python3 tests/mock_server.py --bind 127.0.0.1 --port 8080`，再执行 `npm test --prefix tests/web-flash` 与 `npm run browser --prefix tests/web-flash`。真机前提是设备已进入配网模式并连接到 `BPW_XXXX` 热点，人工核对：
 
-默认会检查：
-
-- `/`
+- `/` 自动弹出与手动访问
 - `/api/state`
 - `/api/time`
 - `/api/mem_stats`
 - `/favicon.ico`
-
-可选使用 `--renew` 额外验证 `POST /api/renew`。
+- `POST /api/renew` 只续期、不保存配置
+- 关闭 WiFi 后回到 BLE 且不提交未保存草稿
 
 ### 12.6 建议的维护顺序
 
 如果你要改动功能，建议按下面顺序验证：
 
 1. 改领域层先跑 host 单测
-2. 涉及配网页保存字段时跑 `python3 tests/test_portal_config_save.py`
-3. 跑 `python3 tests/check_config_consistency.py`
-4. 跑 `python3 scripts/tools/quality_gate.py` 聚合构建、host 单测和静态门禁
-5. 烧录到 ESP32-C3
-6. 看串口启动日志
-7. 跑 `tests/ble_selftest.py`
-8. 涉及配网时再跑 `tests/stage5_portal_test.py`
-9. 涉及按钮和 LED 时做人工真机操作确认
-10. 生成固件产物时同步输出测试报告和用户手册
+2. 跑 `python3 scripts/tools/quality_gate.py --no-build`
+3. 跑 `npm test --prefix tests/web-flash` 与 `npm run browser --prefix tests/web-flash`
+4. 编译并烧录到 ESP32-C3
+5. 用 `idf.py -p <port> monitor` 查看启动日志
+6. 按 12.3 / 12.4 / 12.5 做真机连接、配置与配网核验
+7. 用 `scripts/tools/device_acceptance.py` 记录证据
+8. 涉及按钮和 LED 时做人工真机操作确认
+9. 生成固件产物时同步输出测试报告和用户手册
 
 ## 结语
 

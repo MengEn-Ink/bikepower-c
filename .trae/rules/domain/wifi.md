@@ -2,7 +2,7 @@
 
 <!-- stability: tier-2 (稳定，随配网方案调整) -->
 <!-- rule-id-prefix: WIFI -->
-<!-- applies-to: main/radio_ctrl.c, main/wifi_portal.c, main/app_state.c, tests/stage5_portal_test.py -->
+<!-- applies-to: main/radio_ctrl.c, main/wifi_portal.c, main/app_state.c, tests/mock_server.py -->
 
 > 本文件只定义 BikePower C 的 WiFi 配网实现规则。射频互斥的硬约束以 `wifi-ble-mutex.md` 为准。
 
@@ -14,7 +14,7 @@
 
 ## SoftAP 固定配置
 
-- `WIFI-4`：SoftAP SSID 固定为 `BikePower`。
+- `WIFI-4`：SoftAP SSID 为 `BPW_XXXX`，后缀由 BT MAC 低两字节生成。
 - `WIFI-5`：SoftAP 密码固定为 `12345678`。
 - `WIFI-6`：SoftAP 信道固定为 `1`。
 - `WIFI-7`：HTTP 服务器端口固定为 `80`。
@@ -46,7 +46,7 @@
 - Captive Portal 探测端点：`/generate_204`、`/gen_204`、`/hotspot-detect.html`、`/library/test/success.html`、`/ncsi.txt`、`/connecttest.txt`、`/canonical.html`、`/success.txt`、`/redirect`、`/kindle-wifi/wifistub.html`
 - `WIFI-14`：路由注册必须集中维护，避免分散在多个函数里造成行为漂移。
 - `WIFI-30`：前端三件套 `main/web/index.html + app.css + app.js` 由 `scripts/inline_static.py` 在编译时内联为 `main/web_index_html.h`，C 侧 `GET /` 直接吐出整页。修改前端后无需手写头文件，构建系统自动重新生成。
-- `WIFI-31`：新增/修改 `/api/xxx` 路由时必须同步更新 `tests/check_portal_structure.py` 的 `REQUIRED_BACKEND_ROUTES` 与 `REQUIRED_FRONTEND_APIS` 列表，以及 `tests/mock_server.py` 的对应 handler。
+- `WIFI-31`：新增/修改 `/api/xxx` 路由时必须同步更新 `tests/mock_server.py`、`tests/check_config_consistency.py` 的路由断言与 `main/web/app.js` 的调用。
 - `WIFI-32`：iOS Captive Portal WebView 不加载外部 `.css/.js` 资源，必须采用内联方案，禁止改回外部链接。
 - `WIFI-33`：Captive Portal 探测端点和 404 兜底必须返回 `303 See Other` + `Location: /` + 短文本 body，避免 iOS CNA 对空 302 兼容性差，并覆盖 Chrome/Chromium 等新增探测路径。
 - `WIFI-34`：DHCP Captive Portal URI（Option 114）必须指向 `/.well-known/captive-portal` 且使用静态存储期字符串，不能传栈上临时 buffer；DNS 停止必须先 `shutdown()` 再 `close()` 唤醒阻塞 `recvfrom()`。
@@ -61,7 +61,7 @@
 ## 配网表单字段
 
 - `WIFI-18`：门户表单字段必须与领域层和 NVS 字段一一对应。
-- `WIFI-19`：当前通过 fetch 提交 schema v14 数值配置与 revision，字段名称与 config_store 一致：
+- `WIFI-19`：当前通过 fetch 提交 schema v15 数值配置与 revision，字段名称与 config_store 一致：
 - `mode`（0=固定，1=机器人；ERG 是训练会话态，不持久化）
 - `device_name`
 - `power`
@@ -89,6 +89,6 @@
 
 ## 验证要求
 
-- `WIFI-26`：WiFi 门户行为改动后，必须复核 `tests/stage5_portal_test.py`。
+- `WIFI-26`：WiFi 门户行为改动后，必须运行 `tests/check_config_consistency.py`、`npm test --prefix tests/web-flash` 与 `npm run browser --prefix tests/web-flash`。
 - `WIFI-27`：若改动涉及按钮进入配网或超时退出链路，必须连同 `app_state.c`、`radio_ctrl.c` 的状态流一起检查。
-- `WIFI-27a`：桥接门户改动必须运行生产 handler、mock 浏览器回归和 `tests/check_bridge_failover_contract.py`；离线结果不得代替多台真实 CPS、热点与下游 App 的共存验收。
+- `WIFI-27a`：桥接门户改动必须运行 mock 浏览器回归与领域 host 单测；离线结果不得代替多台真实 CPS、热点与下游 App 的共存验收。

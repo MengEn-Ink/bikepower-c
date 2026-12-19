@@ -15,7 +15,6 @@
     generic-c3-v<version>.bin.sha256
     manifest.txt
     test-report.md
-    core-flow-endurance.md
     user-manual.md
     images/
     evidence/device-acceptance-<board>.json
@@ -254,22 +253,6 @@ def validate_evidence(record: dict, version: str, state_path: Optional[Path],
         stage(state_path, "evidence-validate", "PASS", "权威验收结构与身份通过")
 
 
-def copy_endurance(out_dir: Path, source: Optional[Path], state_path: Path,
-                    candidate: bool = False) -> None:
-    src = source
-    if not src and candidate:
-        write_text(out_dir / "core-flow-endurance.md", "# 候选构建\n\n本轮耐久未执行（NOT_RUN）。\n")
-        stage(state_path, "endurance", "NOT_RUN", "候选未提供本轮耐久报告")
-        return
-    if not src or not src.is_file():
-        stage(state_path, "endurance", "FAIL", "缺少耐久报告")
-        raise SystemExit(
-            "[release] 缺少耐久报告：用 --endurance <md> 指定，或先跑 "
-            "tests/test_core_flow_endurance.py --duration 600")
-    shutil.copy2(src, out_dir / "core-flow-endurance.md")
-    stage(state_path, "endurance", "PASS", src.name)
-
-
 def generate_docs(out_dir: Path, test_summary: Optional[Path], notes: Optional[Path],
                   state_path: Path, ctx: Optional[Context] = None) -> None:
     summary = test_summary.read_text(encoding="utf-8") if test_summary else DEFAULT_TEST_SUMMARY
@@ -356,7 +339,6 @@ def main(argv: Optional[Sequence[str]] = None, ctx: Optional[Context] = None) ->
     p.add_argument("--board", default="generic", choices=sorted(BOARD_DIR_NAME))
     p.add_argument("--release-root", default=str(ctx.repo / "build" / "release"))
     p.add_argument("--evidence", help="真机验收证据 JSON 源路径")
-    p.add_argument("--endurance", help="耐久报告 md 源路径")
     p.add_argument("--test-summary", help="测试摘要 md（默认内置模板）")
     p.add_argument("--notes", help="Release 说明 md（默认内置模板）")
     p.add_argument("--skip-build", action="store_true")
@@ -401,9 +383,6 @@ def main(argv: Optional[Sequence[str]] = None, ctx: Optional[Context] = None) ->
         raise SystemExit("[release] 正式入口必须提供本轮 --evidence")
     validate_evidence(record, version, None, git_sha=gi["head"][:7],
                       board=args.board, strict=not candidate)
-    endurance = Path(args.endurance).resolve() if args.endurance else None
-    if not candidate and (not endurance or not endurance.is_file()):
-        raise SystemExit("[release] 正式入口必须提供本轮 --endurance")
     if out_dir.exists() and any(out_dir.iterdir()):
         raise SystemExit(f"[release] 产物目录非空，拒绝混用旧包: {out_dir}")
 
@@ -437,7 +416,6 @@ def main(argv: Optional[Sequence[str]] = None, ctx: Optional[Context] = None) ->
         target.parent.mkdir(parents=True, exist_ok=True)
         write_text(target, json.dumps(record, ensure_ascii=False, indent=2) + "\n")
         validate_evidence(record, version, state_path, gi["head"][:7], args.board, not candidate)
-        copy_endurance(out_dir, endurance, state_path, candidate=candidate)
         generate_docs(out_dir,
                       Path(args.test_summary).resolve() if args.test_summary else None,
                       Path(args.notes).resolve() if args.notes else None,

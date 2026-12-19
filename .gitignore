@@ -48,8 +48,7 @@ test/test_power_bridge.exe
 test/test_bridge_failover
 test/test_bridge_failover.exe
 
-# 工作区残渣（scripts/tools/workspace_audit.py 归类为 scratch）
-=0.22,
+# 工作区残渣
 *.tmp
 *.bak
 final-status.md

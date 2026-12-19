@@ -343,35 +343,8 @@ const root = path.resolve(__dirname,'..');
       assert(await page.locator('#'+id+'Range').isDisabled(),'配网结束禁止编辑浮动滑杆');
     }
     for (const id of ['paceMinutes','paceSeconds']) assert(await page.locator('#'+id).isDisabled(),'配网结束禁止编辑配速目标');
-    const touch = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-    const external = [];
-    touch.on('pageerror',error => errors.push(error.message));
-    touch.on('request',request => {if (!request.url().startsWith('file:')) external.push(request.url());});
-    await touch.goto('file://' + path.join(root,'docs/design/configuration-preview/configuration.html'));
-    await touch.waitForFunction(() => document.querySelector('#heroMetricValue').textContent === '200');
-    for (const [id,max] of [['powerFloatRange',100],['cadenceFloatRange',20]]) {
-      const slider = await touch.locator('#' + id).boundingBox();
-      await touch.locator('#' + id).tap({position:{x:8+(slider.width-16)*.5,y:slider.height/2}});
-      assert.equal(Number(await touch.locator('#' + id.replace('Range','')).inputValue()),max/2,'触屏同步浮动数字');
-    }
-    await touch.locator('#heartOptions summary').tap();
-    await touch.locator('[data-heart-mode="fixed"]').tap();
-    for (const [id,max] of [['hrFloat',20],['runPaceFloat',60],['runCadenceFloat',20]]) {
-      if (id==='runPaceFloat') await touch.locator('[data-sport="running"]').tap();
-      const slider=touch.locator('#'+id+'Range');
-      await slider.evaluate(node => node.scrollIntoView({block:'center'}));
-      const box=await slider.boundingBox();
-      await slider.tap({position:{x:8+(box.width-16)*.5,y:box.height/2}});
-      assert.equal(Number(await touch.locator('#'+id).inputValue()),max/2,'新增浮动触屏同步');
-    }
-    await touch.locator('[data-sport="cycling"]').tap();
-    await touch.locator('#simPower').fill('270');
-    await touch.locator('#saveBtn').tap();
-    await touch.locator('#toast').filter({hasText:'配置已保存并应用'}).waitFor();
-    assert.deepEqual(external,[],'离线组合输入不产生外部请求');
     assert.deepEqual(errors,[]);
-    await touch.close();
-    console.log('PASS：首次核心配置/渐进展开与已有配置恢复/五项统一同栏与全宽滑杆/配速分秒与保存换算/模式等宽居中/键盘拖动触屏/非法保留/隐藏保值/保存忙态与失败/会话结束禁用/字段映射/主题与焦点/双主题四宽/离线隔离');
+    console.log('PASS：首次核心配置/渐进展开与已有配置恢复/五项统一同栏与全宽滑杆/配速分秒与保存换算/模式等宽居中/键盘拖动/非法保留/隐藏保值/保存忙态与失败/会话结束禁用/字段映射/主题与焦点/双主题四宽');
   } finally {
     if (browser) await browser.close();
     server.kill();

@@ -1126,7 +1126,6 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--board", default="generic", choices=BOARDS)
     sp.add_argument("--release-root", help="产物根目录（默认 build/release）")
     sp.add_argument("--evidence", help="真机验收证据 JSON 源路径")
-    sp.add_argument("--endurance", help="耐久报告 md 源路径")
     sp.add_argument("--test-summary", help="测试摘要 md")
     sp.add_argument("--notes", help="Release 说明 md")
     sp.add_argument("--skip-build", action="store_true")
@@ -1161,7 +1160,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         fwd = ["--version", args.version, "--board", args.board]
         for flag, value in (("--release-root", args.release_root),
                             ("--evidence", args.evidence),
-                            ("--endurance", args.endurance),
                             ("--test-summary", args.test_summary),
                             ("--notes", args.notes)):
             if value:

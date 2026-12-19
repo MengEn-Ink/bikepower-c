@@ -13,7 +13,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$IdfPath = "D:\work\workspace\esp32-power\esp-idf",
+    [string]$IdfPath = $env:IDF_PATH,
     [switch]$SkipDefender,
     [switch]$SkipInstall
 )
@@ -77,6 +77,11 @@ if ($SkipDefender) {
 # === 2. 设置 ESP-IDF 环境变量 ===
 
 Write-Step "2/4 设置 ESP-IDF 环境变量"
+
+if (-not $IdfPath) {
+    Write-Fail "未指定 ESP-IDF 路径，请使用 -IdfPath 或设置 IDF_PATH"
+    exit 1
+}
 
 if (-not (Test-Path (Join-Path $IdfPath "tools\idf.py"))) {
     Write-Fail "ESP-IDF 源码不存在: $IdfPath"

@@ -14,7 +14,6 @@
 - [.trae/rules/hardware-constraints.md](.trae/rules/hardware-constraints.md) — ESP32-C3 硬件约束。
 - [.trae/rules/wifi-ble-mutex.md](.trae/rules/wifi-ble-mutex.md) — WiFi/BLE 射频共用（硬约束）。
 - [docs/dev/01-technical-reference.md](docs/dev/01-technical-reference.md) — 技术参考（当前实现的权威行为规格）。
-- [docs/archive/01-cidf-nimble-rewrite.md](docs/archive/01-cidf-nimble-rewrite.md) — 基线重写方案（历史归档，仅供追溯）。
 
 ## Hard Rules
 
@@ -40,7 +39,7 @@
 - 提交/推送前先跑 `python scripts/tools/badcase_gate.py`（BC-01..04：引用资源、文档链接、PS1 `Test-Path`、`core.bare`），事故与流程纪律见 [docs/dev/73-badcase-gates.md](docs/dev/73-badcase-gates.md)。
 - C 代码改动：`idf.py build` 必须通过。
 - 领域层（components/bikepower_domain）改动：运行 host 单测（`test/test_domain`）。
-- 设备行为改动：编译 → 烧录 → 串口确认 → BLE 自测脚本（`tests/`）。
+- 设备行为改动：编译 → 烧录 → 串口确认 → 按技术参考真机核验清单验证。
 - 物理按钮/LED 灯效无法远程触发，需人工确认（见 PROGRESS.md 待确认清单）。
 
 ## Memory Policy

@@ -1,5 +1,5 @@
 ﻿# BikePower C - Windows 统一开发入口
-# 对应 scripts/platform/unix/build_firmware.sh，提供 build/flash/monitor/test/check/clean 等子命令。
+# 提供 build/flash/monitor/test/check/clean 等子命令。
 #
 # 用法:
 #   .\scripts\dev.ps1 build              # 编译固件（增量）
@@ -24,7 +24,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("build", "flash", "monitor", "test", "check", "clean", "reconfigure", "erase", "stats", "accept", "sim", "sim-setup", "sim-doctor", "sim-build", "sim-test", "sim-debug", "sim-stats", "help", "")]
+    [ValidateSet("build", "flash", "monitor", "test", "check", "clean", "reconfigure", "erase", "stats", "help", "")]
     [string]$Action = "help",
 
     [ValidateSet("generic", "m5stamp")]
@@ -36,18 +36,6 @@ param(
     [switch]$NoChecks,
     [switch]$Erase,
     [switch]$SkipHostTest,
-
-    [switch]$Security,
-
-    [switch]$Running,
-
-    [switch]$DryRun,
-
-    [string]$Gdb = "gdb-multiarch",
-
-    [string]$BuildDir = "build/virtual-board-build",
-
-    [string]$WslDistribution = "Ubuntu-20.04",
 
     [string]$IdfPath = ""
 )
@@ -77,10 +65,6 @@ function Show-Help {
     Write-Host "  reconfigure  重新生成 CMake 配置"
     Write-Host "  erase        擦除整片 flash"
     Write-Host "  stats        显示 ccache 缓存统计"
-    Write-Host "  accept       真机验收批处理（串口→设备级门禁→报告），-DryRun 只打印命令"
-    Write-Host "  sim          本地虚拟板（Windows + WSL2，不接真实设备）"
-    Write-Host "               可用: sim / sim-setup / sim-doctor / sim-build / sim-test / sim-debug / sim-stats"
-    Write-Host "               sim 默认执行 test，sim-stats 输出历史耗时基线"
     Write-Host "  help         显示此帮助"
     Write-Host ""
     Write-Host "Options:"
@@ -89,10 +73,6 @@ function Show-Help {
     Write-Host "  -NoBuild                   跳过编译（仅 flash 时有效）"
     Write-Host "  -NoChecks                  跳过静态门禁"
     Write-Host "  -SkipHostTest              跳过 host 单测"
-    Write-Host "  -Security / -Running       sim test 时启用安全配对与跑步通知用例"
-    Write-Host "  -Gdb [path]                sim debug 使用的 GDB（默认 gdb-multiarch）"
-    Write-Host "  -BuildDir [path]           sim 使用的独立构建目录"
-    Write-Host "  -WslDistribution [name]    sim 使用的 WSL 分发版（默认 Ubuntu-20.04）"
     Write-Host "  -IdfPath [path]            指定 ESP-IDF 安装路径"
     Write-Host ""
     Write-Host "示例:"
@@ -269,48 +249,12 @@ function Do-Test {
 # 运行静态门禁
 function Do-Check {
     Write-Log "运行静态门禁检查"
-    $checks = @(
-        "tests\check_config_consistency.py",
-        "tests\check_portal_js.py",
-        "tests\check_portal_structure.py",
-        "tests\check_nvs_schema.py",
-        "tests\check_tasks_wdt.py",
-        "tests\check_board_desc.py",
-        "tests\check_ble_advertising_fields.py"
-    )
-    foreach ($check in $checks) {
-        $fullPath = Join-Path $ProjectDir $check
-        if (Test-Path $fullPath) {
-            Write-Host "  运行: $check" -ForegroundColor Gray
-            Invoke-PythonScript -ScriptPath $fullPath
-        }
-    }
+    $gate = Join-Path (Join-Path $ProjectDir "scripts") "tools\quality_gate.py"
+    Invoke-PythonScript -ScriptPath $gate -ScriptArgs @("--level", "docs")
     Write-Success "静态门禁全部通过"
 }
 
 # 清理构建
-# 真机验收批处理：一条命令跑完设备级门禁并落报告
-function Do-Accept {
-    param([switch]$DryRun)
-    if (-not $Port) {
-        $Port = Detect-SerialPort
-        if (-not $Port) {
-            Die "找不到串口设备，请用 -Port 指定"
-        }
-    }
-    $boardId = if ($Board -eq "m5stamp") { "m5stamp-c3" } else { "generic-c3" }
-    $report = Join-Path $ProjectDir ("tests\reports\operation_gate_device_" + (Get-Date -Format "yyyyMMdd_HHmmss") + ".md")
-    $gate = Join-Path $ProjectDir "tests\operation_gate.py"
-    $gateArgs = @("--level", "device", "--port", $Port, "--board", $boardId, "--report", $report)
-    if ($DryRun) {
-        Write-Host ("待执行: python " + $gate + " " + ($gateArgs -join " ")) -ForegroundColor Gray
-        Write-Host ("报告将写入: " + $report) -ForegroundColor Gray
-        return
-    }
-    Invoke-PythonScript -ScriptPath $gate -ScriptArgs $gateArgs
-    Write-Success ("真机验收报告: " + $report)
-}
-
 function Do-Clean {
     Write-Log "清理构建目录（idf.py fullclean）"
     Invoke-IdfCommand -IdfPath $IdfPath -IdfArgs @("fullclean")
@@ -353,29 +297,6 @@ if ($Board -ne "generic") { Write-Host ("板型: " + $Board) }
 if ($Port) { Write-Host ("串口: " + $Port) }
 Write-Host ""
 
-# 本地虚拟板：Windows 侧不激活 ESP-IDF，由 virtual_board.ps1 自行解析构建环境
-if ($Action -eq "sim-stats") {
-    $rootLinux = (& wsl -d $WslDistribution --exec wslpath -a $ProjectDir | Select-Object -Last 1).Trim()
-    & wsl -d $WslDistribution --exec "$rootLinux/build/virtual-board-tools/venv/bin/python" "$rootLinux/scripts/tools/timing_summary.py"
-    exit $LASTEXITCODE
-}
-
-if ($Action -like "sim*") {
-    $step = if ($Action -eq "sim") { "test" } else { $Action.Substring(4) }
-    $runner = Join-Path $ScriptDir "virtual_board.ps1"
-    $simParams = @{
-        Action       = $step
-        BuildDir     = $BuildDir
-        Gdb          = $Gdb
-        Distribution = $WslDistribution
-        Security     = [bool]$Security
-        Running      = [bool]$Running
-    }
-    if ($IdfPath) { $simParams['IdfPath'] = $IdfPath }
-    & $runner @simParams
-    exit $LASTEXITCODE
-}
-
 # check 和 test 只需要 Python，不需要 ESP-IDF
 if ($Action -eq "check") {
     Do-Check
@@ -398,12 +319,6 @@ if ($Action -eq "stats") {
     exit 0
 }
 
-# accept 的 DryRun 只打印命令，不需要 ESP-IDF
-if ($Action -eq "accept" -and $DryRun) {
-    Do-Accept -DryRun
-    exit 0
-}
-
 # build/flash/monitor/clean/reconfigure/erase 需要 ESP-IDF 环境
 $IdfPath = Find-EspIdf -UserSpecified $IdfPath
 if ($null -eq $IdfPath) {
@@ -417,7 +332,6 @@ switch ($Action) {
         if (-not $NoChecks) { Do-Check }
         Do-Build
     }
-    "accept" { Do-Accept -DryRun:$DryRun }
     "flash" {
         if (-not $NoChecks) { Do-Check }
         Do-Flash

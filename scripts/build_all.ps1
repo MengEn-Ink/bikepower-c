@@ -72,48 +72,11 @@ function Run-HostTests {
     return $true
 }
 
-function Run-StaticChecks {
-    param([bool]$HostCodecAvailable)
+function Run-QualityGate {
     Write-Log "运行静态门禁检查"
-    $checks = @(
-        "tests\check_config_consistency.py",
-        "tests\check_portal_js.py",
-        "tests\check_portal_structure.py",
-        "tests\check_nvs_schema.py",
-        "tests\check_tasks_wdt.py",
-        "tests\check_board_desc.py",
-        "tests\check_ble_advertising_fields.py",
-        "tests\test_ble_protocol_vectors.py",
-        "tests\test_ble_config_e2e.py",
-        "tests\test_ble_reconnect_harness.py",
-        "tests\test_ble_running_harness.py",
-        "tests\test_device_profile_harness.py",
-        "tests\check_wifi_done_contract.py",
-        "tests\check_ftms_control_contract.py"
-    )
-    foreach ($check in $checks) {
-        $fullPath = Join-Path $ProjectDir $check
-        if (Test-Path $fullPath) {
-            $scriptArgs = @()
-            if ($check -eq "tests\test_ble_protocol_vectors.py" -and -not $HostCodecAvailable) {
-                $scriptArgs = @("--parser-only")
-                Write-Host "  host codec 不可用，BLE golden vectors 改跑 parser-only" -ForegroundColor Yellow
-            }
-            Invoke-PythonScript -ScriptPath $fullPath -ScriptArgs $scriptArgs
-        }
-    }
+    $gate = Join-Path (Join-Path $ProjectDir "scripts") "tools\quality_gate.py"
+    Invoke-PythonScript -ScriptPath $gate -ScriptArgs @("--level", "docs")
     Write-Success "静态门禁检查全部通过"
-}
-
-function Run-MockTests {
-    Write-Log "运行 Mock 测试"
-    $tests = @("tests\test_portal_config_save.py")
-    foreach ($test in $tests) {
-        $fullPath = Join-Path $ProjectDir $test
-        if (Test-Path $fullPath) {
-            Invoke-PythonScript -ScriptPath $fullPath
-        }
-    }
 }
 
 function Build-Board {
@@ -245,7 +208,7 @@ function Build-ReleaseArtifacts {
         Write-Host ("  SHA256: " + $fw + " -> " + $sha.Substring(0,16) + "...")
     }
 
-    $docFiles = @("test-report.md", "core-flow-endurance.md", "user-manual.md")
+    $docFiles = @("test-report.md", "user-manual.md")
     foreach ($doc in $docFiles) {
         $docPath = Join-Path $ReleaseDir $doc
         if (Test-Path $docPath) {
@@ -344,7 +307,6 @@ if ($DryRun) {
     }
     Write-Host "  - manifest.txt  (产物清单)"
     Write-Host "  - test-report.md  (测试报告)"
-    Write-Host "  - core-flow-endurance.md  (核心流程耐久测试明细)"
     Write-Host "  - user-manual.md  (用户文档副本)"
     Write-Host "  - images/  (用户文档截图与示意图)"
     Write-Host "  - evidence\device-acceptance-<板型>.json  (当前版本各板型真机验收证据；存在时收录)"
@@ -374,7 +336,6 @@ $oldPatterns = @(
     "bikepower-c-v" + $Version + ".zip.sha256",
     "manifest.txt",
     "test-report.md",
-    "core-flow-endurance.md",
     "user-manual.md"
 )
 foreach ($pat in $oldPatterns) {
@@ -389,14 +350,12 @@ if (Test-Path $oldEvidenceDir) {
 Activate-IdfEnv -IdfPath $IdfPath
 
 if (-not $SkipChecks) {
-    $hostCodecAvailable = $false
     if (-not $SkipHostTest) {
-        $hostCodecAvailable = Run-HostTests
+        $null = Run-HostTests
     } else {
         Write-Host "  跳过 host 单测 (-SkipHostTest)" -ForegroundColor Yellow
     }
-    Run-StaticChecks -HostCodecAvailable $hostCodecAvailable
-    Run-MockTests
+    Run-QualityGate
 } else {
     Write-Host "  跳过构建前门禁 (-SkipChecks)" -ForegroundColor Yellow
 }
@@ -433,7 +392,7 @@ foreach ($target in $Board) {
 $releaseDocsPy = Join-Path (Join-Path (Join-Path $ScriptDir "tools") "generate_release_docs.py")
 if (Test-Path $releaseDocsPy) {
     Write-Log "生成测试报告与用户文档"
-    $testSummary = "构建前门禁已通过：静态门禁全绿；BLE 协议 golden vectors、重连/running/profile harness、WiFi done/FTMS 控制点契约通过；Mock 测试通过；host 单测按环境可选执行。"
+    $testSummary = "构建前门禁已通过：host 单测、常量一致性、BLE 监控与网页刷写站点回归、Agent 刷写 Skill、Badcase、源码事实、Markdown 链接与离线手册同步。真机烧录、BLE 连接、配网和物理按钮/LED 验证需按测试报告补充执行记录。"
     $notes = "build_all.ps1 生成的是本地 release 产物；正式发版前必须补齐真机验证结果。"
     $docsExit = Invoke-PythonScript -ScriptPath $releaseDocsPy -ScriptArgs @(
         "--release-dir", $ReleaseDir,
@@ -452,7 +411,7 @@ foreach ($fw in $producedBins) {
     $zipItems += Join-Path $ReleaseDir $fw
     $zipItems += Join-Path $ReleaseDir ($fw + ".sha256")
 }
-foreach ($doc in @("manifest.txt", "test-report.md", "core-flow-endurance.md", "user-manual.md")) {
+foreach ($doc in @("manifest.txt", "test-report.md", "user-manual.md")) {
     $docPath = Join-Path $ReleaseDir $doc
     if (Test-Path $docPath) { $zipItems += $docPath }
 }
