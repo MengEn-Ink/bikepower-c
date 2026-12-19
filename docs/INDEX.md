@@ -22,6 +22,9 @@
 | [Pages 首页视频演示与网页端复核](dev/75-pages-video-demo-and-audit.md) | 首页居中视频、移动端演示、手册入口、Range 预览与网页端复核 |
 | [Pages AI Hero 主题与体验完善](dev/74-pages-aihero-refinement.md) | 连接门与焦点、金色预算、左目录与画框、短屏、对比度、性能与发布核验 |
 | [Agent 刷写 Skill](dev/76-agent-flash.md) | 页面复制刷写提示词，交给 WorkBuddy、Trae、Codex 系列等 Agent 按 bikepower-flash 技能用 esptool 自动刷写 |
+| [手机配网页异常诊断](dev/77-mobile-portal-diagnosis.md) | 旧浏览器兼容缺陷复现、内嵌页面校验与未确认根因的现场边界 |
+| [性能与边界复核](dev/78-performance-boundaries.md) | 通常负载与容量边界实测、协议与里程修复、架构保留项及未验清单 |
+| [桥接兼容性诊断](dev/79-bridge-compatibility-diagnosis.md) | 扫描/测试失败复现、分阶段优化与真实功率计验收矩阵；未修改固件 |
 | [自动工程改进实施](dev/70-automated-engineering-followups.md) | 测试可靠性、受限JSON、资源余量、NimBLE边界与隔离升级/取证验证 |
 | [main 卫生与升级评审](dev/69-main-hygiene-and-upgrade-review.md) | 分支清理、卫生修复、开源对比、系统工程与排序待办 |
 | [技术参考](dev/01-technical-reference.md) | 运行时、协议、配置和门户行为 |

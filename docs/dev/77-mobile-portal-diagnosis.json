@@ -1,0 +1,189 @@
+[
+  {
+    "theme": "light",
+    "width": 320,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 320,
+      "scroll": 320,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "light",
+    "width": 360,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 360,
+      "scroll": 360,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 390,
+      "scroll": 390,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "light",
+    "width": 430,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 430,
+      "scroll": 430,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "light",
+    "width": 844,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 844,
+      "scroll": 844,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 320,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 320,
+      "scroll": 320,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 360,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 360,
+      "scroll": 360,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 390,
+      "scroll": 390,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 430,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 430,
+      "scroll": 430,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 844,
+    "result": "PASS",
+    "errors": [],
+    "faults": [],
+    "initial": {
+      "step": "initial",
+      "width": 844,
+      "scroll": 844,
+      "scale": 1,
+      "textAdjust": "auto",
+      "small": [],
+      "clipped": []
+    }
+  },
+  {
+    "scenario": "compatibility-injection-not-real-phone",
+    "capability": "AbortController",
+    "errors": [],
+    "observation": {
+      "disabled": true,
+      "status": "设备连接中断，请检查热点连接",
+      "recovery": true,
+      "output": "—"
+    }
+  },
+  {
+    "scenario": "compatibility-injection-not-real-phone",
+    "capability": "ResizeObserver",
+    "errors": [],
+    "observation": {
+      "disabled": false,
+      "status": "当前配置已应用",
+      "recovery": false,
+      "output": "220"
+    }
+  },
+  {
+    "scenario": "mock-save",
+    "result": "PASS",
+    "power": "315"
+  }
+]
