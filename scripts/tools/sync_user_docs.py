@@ -6,7 +6,7 @@ from pathlib import Path
 from build_phone_demo import render as render_phone
 
 ROOT = Path(__file__).resolve().parents[2]
-TARGET = ROOT / "docs/user/pages-mobile-guide.html"
+TARGET = ROOT / "docs/user/04-mobile-guide.html"
 
 
 def render():
@@ -87,7 +87,7 @@ def main():
         print("离线手册与 Pages 来源一致")
     else:
         TARGET.write_text(expected, encoding="utf-8")
-        print("已同步 docs/user/pages-mobile-guide.html")
+        print("已同步 docs/user/04-mobile-guide.html")
     return 0
 
 

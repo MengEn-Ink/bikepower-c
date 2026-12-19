@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "docs/dev/21-generated-project-facts.md"
+OUTPUT = ROOT / "docs/dev/03-generated-project-facts.md"
 
 
 def define(source, name):

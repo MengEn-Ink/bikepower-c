@@ -1,6 +1,6 @@
 # BikePower 使用说明
 
-**先看动画，再动手。** [在线演示](https://mengen-ink.github.io/bikepower-c/#operations) · [离线动画手册](pages-mobile-guide.html)
+**先看动画，再动手。** [在线演示](https://mengen-ink.github.io/bikepower-c/#operations) · [离线动画手册](04-mobile-guide.html)
 
 动画涵盖安装、连接 App、按钮、手机热点、保存、功率校正、跑步和故障排查，可播放、暂停或逐步查看。
 

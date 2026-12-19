@@ -100,7 +100,7 @@ BOOT 按钮 ──长按确认── SoftAP ── 手机配置页 ── NVS
 2. 选择板型，核对正式版本、文件名与 SHA256，点击“连接串口并刷写”，在浏览器弹窗里主动选择串口。
 3. 完成后释放串口并复位或重新上电，在运动 App 中搜索 `BikePower`。
 
-完整刷写流程、失败恢复和离线手册见 [快速上手](docs/user/01-quickstart.md) 与 [手机离线手册](docs/user/pages-mobile-guide.html)。设备内 OTA 已移除，升级统一走电脑网页刷写。
+完整刷写流程、失败恢复和离线手册见 [快速上手](docs/user/01-quickstart.md) 与 [手机离线手册](docs/user/04-mobile-guide.html)。设备内 OTA 已移除，升级统一走电脑网页刷写。
 
 ## 06 · 开发与验证
 
@@ -149,9 +149,9 @@ python3 scripts/tools/serve_ble_monitor.py
 | 按钮、配网、模拟与桥接 | [用户手册](docs/user/02-user-manual.md) |
 | 接线、供电与双板差异 | [硬件指南](docs/user/03-hardware.md) |
 | 当前实现与协议边界 | [技术参考](docs/dev/01-technical-reference.md) |
-| 固件安全与发布门禁 | [固件安全](docs/dev/02-firmware-security.md) · [Badcase 门禁](docs/dev/73-badcase-gates.md) |
-| Pages 页面与演示视频 | [视频演示与网页端复核](docs/dev/75-pages-video-demo-and-audit.md) |
-| Agent 自动刷写 | [Agent 刷写 Skill](docs/dev/76-agent-flash.md) |
+| 固件安全与发布门禁 | [固件安全](docs/dev/02-firmware-security.md) · [Badcase 门禁](docs/dev/04-badcase-gates.md) |
+| Pages 页面与演示视频 | [视频演示与网页端复核](docs/dev/05-pages-video-demo-and-audit.md) |
+| Agent 自动刷写 | [Agent 刷写 Skill](docs/dev/06-agent-flash.md) |
 | 当前进度与已知限制 | [PROGRESS](PROGRESS.md) · [CHANGELOG](CHANGELOG.md) |
 | 全部文档与配图 | [文档索引](docs/INDEX.md) |
 

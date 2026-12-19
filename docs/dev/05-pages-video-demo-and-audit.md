@@ -133,7 +133,7 @@
 - 文案与旁白：统一“通电连接 / 按钮调整功率 / 长按开启热点 / 手机设置保存”四步叫法，去掉“调功”“操作键”“复位键”等缩写与旧称；手机章节改为连接热点后配置页自动弹出，只有未弹出时才提示手动输入 `192.168.4.1`。六段旁白用豆包 TTS 3.0 · 云舟 3.0（语速 1.5）重配，按 0 / 8.75 / 19.2 / 30.5 / 41.8 / 59.3 s 时间轴混音，-15.9 LUFS / 真峰值 -1.4 dBFS。
 - 视频规格：1280×720 / 30 fps / H.264 High L4.0 `yuv420p` / CRF 27 / GOP 60，AAC-LC 80 kbps 单声道 48 kHz，`+faststart`；暗色 3,444,587 字节、亮色 3,457,245 字节；封面 `usage-demo-poster.jpg` / `usage-demo-poster-light.jpg` 取自新片第 3 秒。
 - 页面文案：`ble-monitor.html`、`operation-demos.js`、`pages-experience.js`、`README.md`、`docs/user/01-quickstart.md`、`docs/user/02-user-manual.md` 同步新叫法与自动弹窗流程；操作演示板图标注改为“BOOT 按钮 / RST 重启 / USB-C 供电”。
-- 回归门禁：`tests/test_pages_video_browser.cjs` 新增“播放中换源 + 换源期间 pause/seeked + 连续快速切主题 + 进度接近 0 换源后迟到 pause”回归（旧代码实测会把黄色按钮显示在播放中的画面上）；`tests/test_pages_experience.cjs` 与 `tests/test_pages_operation_demos.cjs` 增加“不使用调功缩写、统一 BOOT 按钮”断言；`tests/check_ble_monitor.py` 增加 `is-switching`、`syncOverlay` 与文案门禁；`docs/user/pages-mobile-guide.html` 由 `sync_user_docs.py` 重新生成。
+- 回归门禁：`tests/test_pages_video_browser.cjs` 新增“播放中换源 + 换源期间 pause/seeked + 连续快速切主题 + 进度接近 0 换源后迟到 pause”回归（旧代码实测会把黄色按钮显示在播放中的画面上）；`tests/test_pages_experience.cjs` 与 `tests/test_pages_operation_demos.cjs` 增加“不使用调功缩写、统一 BOOT 按钮”断言；`tests/check_ble_monitor.py` 增加 `is-switching`、`syncOverlay` 与文案门禁；`docs/user/04-mobile-guide.html` 由 `sync_user_docs.py` 重新生成。
 
 ## 发布
 

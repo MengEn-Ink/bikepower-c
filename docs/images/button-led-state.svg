@@ -1,21 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
-  <title>按钮操作和默认 LED 状态</title>
-  <rect width="800" height="460" fill="#fff"/>
-  <text x="400" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">一个按钮 · 调功与配网</text>
-  <g font-size="16" fill="#222">
-    <rect x="30" y="70" width="740" height="55" rx="8" fill="#e3f2fd" stroke="#1976d2"/>
-    <text x="400" y="104" text-anchor="middle">BLE_ACTIVE · 待连接慢闪；已连接常亮</text>
-    <rect x="30" y="150" width="350" height="90" rx="8" fill="#e8f5e9" stroke="#388e3c"/>
-    <text x="205" y="183" text-anchor="middle">短按 &lt;500ms</text>
-    <text x="205" y="214" text-anchor="middle">减一个步进（默认 20W）</text>
-    <rect x="400" y="150" width="370" height="90" rx="8" fill="#fff3e0" stroke="#ef6c00"/>
-    <text x="585" y="183" text-anchor="middle">按住 ≥500ms 且 &lt;2s 松开</text>
-    <text x="585" y="214" text-anchor="middle">每 200ms 加一个步进</text>
-    <rect x="30" y="265" width="740" height="65" rx="8" fill="#fff3e0" stroke="#ef6c00"/>
-    <text x="400" y="292" text-anchor="middle">长按 ≥2s 松开 → 回滚本次调功 → WIFI_CONFIRM（快闪）</text>
-    <text x="400" y="317" text-anchor="middle">3s 内再按：进入配网；未确认：取消并恢复 BLE_ACTIVE</text>
-    <rect x="30" y="352" width="740" height="58" rx="8" fill="#e0f7fa" stroke="#00838f"/>
-    <text x="400" y="386" text-anchor="middle">WIFI_CONFIG · BLE 在线 · 300s 超时或关闭 WiFi 后回 BLE</text>
-    <text x="400" y="441" text-anchor="middle" font-size="14" fill="#555">调功示例适用于模拟固定模式；LED 灯效可配置，RGB 板支持颜色</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">按钮操作和默认 LED 状态</title>
+  <desc id="desc">短按调节功率，长按累加，满两秒回滚并进入三秒确认窗口，再按一次开启热点。</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#171512" stroke-opacity=".045"/>
+    </pattern>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="7" stdDeviation="10" flood-color="#302718" flood-opacity=".08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#7a5400"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" fill="#fbfaf7"/>
+  <rect width="960" height="640" fill="url(#grid)"/>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
+    <text x="56" y="52" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="1.8" fill="#625d54">BIKEPOWER C / INPUT</text>
+    <rect x="56" y="64" width="44" height="3" fill="#7a5400"/>
+    <text x="56" y="102" font-size="32" font-weight="700" fill="#171512">一个按钮，四种动作</text>
+    <text x="56" y="128" font-size="14" fill="#625d54">短按调节、长按累加、满 2s 回滚确认、3s 窗口内再按开启热点。</text>
+    <line x1="56" y1="144" x2="904" y2="144" stroke="#d9d1c2"/>
   </g>
+
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1" fill="#625d54">
+    <rect x="56" y="160" width="190" height="68" rx="10" fill="#ffffff" stroke="#d9d1c2"/>
+    <circle cx="78" cy="184" r="5" fill="#147a49"/>
+    <text x="94" y="188" fill="#171512">BLE_ACTIVE</text>
+    <text x="78" y="212" fill="#746e64" font-weight="600">慢闪 / 已连接常亮</text>
+    <path d="M246 194H270" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="280" y="160" width="190" height="68" rx="10" fill="#ffffff" stroke="#d9d1c2"/>
+    <circle cx="302" cy="184" r="5" fill="#f5c451"/>
+    <text x="318" y="188" fill="#171512">WIFI_CONFIRM</text>
+    <text x="302" y="212" fill="#746e64" font-weight="600">快闪 · 等待二次确认</text>
+    <path d="M470 194H494" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="504" y="160" width="190" height="68" rx="10" fill="#ffffff" stroke="#d9d1c2"/>
+    <circle cx="526" cy="184" r="5" fill="#2160c4"/>
+    <text x="542" y="188" fill="#171512">WIFI_CONFIG</text>
+    <text x="526" y="212" fill="#746e64" font-weight="600">慢闪 · BLE 保持在线</text>
+    <path d="M694 194H718" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="728" y="160" width="176" height="68" rx="10" fill="#ffffff" stroke="#d9d1c2"/>
+    <circle cx="750" cy="184" r="5" fill="#147a49"/>
+    <text x="766" y="188" fill="#171512">BLE_ACTIVE</text>
+    <text x="750" y="212" fill="#746e64" font-weight="600">关闭 / 超时后返回</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="256" width="400" height="126" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="56" y="256" width="6" height="126" rx="3" fill="#147a49"/>
+    <rect x="480" y="256" width="424" height="126" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="480" y="256" width="6" height="126" rx="3" fill="#f5c451"/>
+    <rect x="56" y="402" width="400" height="126" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="56" y="402" width="6" height="126" rx="3" fill="#f5c451"/>
+    <rect x="480" y="402" width="424" height="126" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="480" y="402" width="6" height="126" rx="3" fill="#2160c4"/>
+  </g>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
+    <text x="82" y="284" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#147a49">01 / SHORT PRESS</text>
+    <text x="82" y="316" font-size="22" font-weight="700" fill="#171512">短按 &lt; 500ms</text>
+    <text x="82" y="346" font-size="15" font-weight="600" fill="#3d3933">功率减小一档 · 默认 20W</text>
+    <text x="82" y="368" font-size="12" fill="#746e64">固定模拟模式下的步进示例</text>
+
+    <text x="506" y="284" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#7a5400">02 / HOLD</text>
+    <text x="506" y="316" font-size="22" font-weight="700" fill="#171512">按住 500ms – 2s</text>
+    <text x="506" y="346" font-size="15" font-weight="600" fill="#3d3933">每 200ms 增加一档 · 松开停止</text>
+    <text x="506" y="368" font-size="12" fill="#746e64">连续长按按固定节拍累加</text>
+
+    <text x="82" y="430" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#7a5400">03 / LONG PRESS</text>
+    <text x="82" y="462" font-size="22" font-weight="700" fill="#171512">长按 ≥ 2s 后松开</text>
+    <text x="82" y="492" font-size="15" font-weight="600" fill="#3d3933">回滚本次调功，进入 3s 确认窗口</text>
+    <text x="82" y="514" font-size="12" fill="#746e64">LED 快闪；不操作自动取消</text>
+
+    <text x="506" y="430" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#2160c4">04 / CONFIRM</text>
+    <text x="506" y="462" font-size="22" font-weight="700" fill="#171512">3s 内再按一次</text>
+    <text x="506" y="492" font-size="15" font-weight="600" fill="#3d3933">开启 SoftAP，进入 300s 配网会话</text>
+    <text x="506" y="514" font-size="12" fill="#746e64">普通配网保持 BLE 在线</text>
+  </g>
+
+  <rect x="56" y="556" width="848" height="52" rx="12" fill="#171512"/>
+  <text x="82" y="586" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#d0cbc0">调功示例适用于固定模拟模式；LED 灯效可配置，M5Stamp C3 使用 SK6812 RGB。</text>
+  <text x="884" y="586" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#f5c451">BOOT / RST</text>
 </svg>

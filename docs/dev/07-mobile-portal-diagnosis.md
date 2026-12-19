@@ -31,7 +31,7 @@
 | 缺失 `ResizeObserver` 注入 | 无异常 | 页面仍可读取配置与显示当前输出 |
 | 实体手机排版、键盘、微信/厂商浏览器、实际板端页面 | NOT_RUN | 未取得可访问的手机现场、截图及浏览器版本 |
 
-详细机器可读结果见 [本轮测试证据](77-mobile-portal-diagnosis.json)。隔离诊断脚本仅保存在本轮工作目录，不作为生产测试入口或交付文件。默认Python环境缺少Python Playwright，现有Node Playwright指定已安装系统Chrome，无安装新依赖；原测试的断言范围在独立脚本中复用，未改现有测试入口。
+详细机器可读结果见 [本轮测试证据](07-mobile-portal-diagnosis.json)。隔离诊断脚本仅保存在本轮工作目录，不作为生产测试入口或交付文件。默认Python环境缺少Python Playwright，现有Node Playwright指定已安装系统Chrome，无安装新依赖；原测试的断言范围在独立脚本中复用，未改现有测试入口。
 
 ## 已确认问题与兼容性疑点
 

@@ -5,6 +5,7 @@
 ## [未发布] - 2026-12-17
 
 ### 变更摘要
+- 配图与文档编号整理（2026-12-19）：重绘 `architecture`、`main-loop-flow`、`button-led-state`、`hardware-pinout`、`rf-wifi-flow` 五张 SVG 为暖纸、墨黑、琥珀金主题；`docs/dev` 编号收敛为 `01–09`，离线手机手册改为 `docs/user/04-mobile-guide.html`，同步 README、PROGRESS、AGENTS、文档索引、脚本与测试引用。
 - README 视觉重做（2026-12-19）：新增亮/暗双主题横幅 `docs/images/readme-banner-light.svg` 与 `readme-banner-dark.svg`，以暖纸、墨黑与琥珀金对齐 Pages 视觉语言；README 重构为信号、能力、硬件、使用、开发、文档地图与运行边界八个章节，补充 CI/版本徽章、主题横幅、高密度事实表与页面入口。
 - 二次严格清理（2026-12-19）：按“删除一半文件且不影响项目运行”复核主分支，跟踪文件 571→285（-50.1%）；删除历史归档/wiki/design、过时开发文档与截图、AI 工具模板/环境、设备与真机专项脚本、虚拟板/串口守护/重复构建入口及无用测试依赖；保留固件运行代码、设备门户、Pages 站点、刷写 Skill、核心 host/网页/文档门禁；同步 README、AGENTS、PROGRESS、INDEX、技术参考与规则，修复构建/刷写/发布脚本断链，并完成配置一致性、文档门禁、C host、Node 与 21 个 Playwright 浏览器入口回归。
 - 源码卫生与目录整理（2026-12-19）：删除 102 个不再需要的文件——设计方向验证截图、参考图、旧原型与历史截图，`docs/images/configuration-before-*.png`，`tests/logs/_probe_*.py` 一次性探针，`scripts/tools/update_4_3_3_evidence.py` 旧证据脚本；`design-demos/bikepower-ui/` 整体迁入 `docs/design/` 并补 `docs/design/README.md` 索引，同步 README、docs、脚本、测试与 `.trae/rules` 路径；`docs/dev/72-pages-listing-share.md` 归档为 `docs/archive/31-pages-listing-share.md`；`docs/INDEX.md` 补 71/73 与设计资料入口；本地清掉 `.DS_Store` 与 46 MB 生成报告 `tests/reports/`。

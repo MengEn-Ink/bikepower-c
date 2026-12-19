@@ -1,19 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
-  <title>WiFi 与 BLE 共存配网流程</title>
-  <rect width="800" height="460" fill="#fff"/>
-  <text x="400" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">WiFi / BLE 共存配网</text>
-  <g font-size="16" fill="#222">
-    <rect x="30" y="70" width="740" height="50" rx="8" fill="#e3f2fd" stroke="#1976d2"/>
-    <text x="400" y="101" text-anchor="middle">BLE 工作 → 长按 ≥2s 松开 → 3s 内二次按键</text>
-    <text x="400" y="145" text-anchor="middle">↓ radio_ctrl_enter_wifi</text>
-    <rect x="30" y="164" width="740" height="100" rx="8" fill="#e8f5e9" stroke="#388e3c"/>
-    <text x="50" y="196">BLE 保持在线；启动 SoftAP、HTTP 与 Captive Portal</text>
-    <text x="50" y="225">BPW_XXXX · 密码 12345678 · http://192.168.4.1</text>
-    <text x="50" y="250">配置保存经主任务事务与 NVS；默认 300 秒，仅主动续期延长</text>
-    <text x="400" y="290" text-anchor="middle">↓ 关闭事务成功 / 超时 → done 回调 → APP_EVT_WIFI_DONE</text>
-    <rect x="30" y="311" width="740" height="60" rx="8" fill="#e3f2fd" stroke="#1976d2"/>
-    <text x="400" y="346" text-anchor="middle">radio_ctrl_exit_wifi → 关闭 HTTP / SoftAP → 回 BLE_ACTIVE</text>
-    <text x="400" y="402" text-anchor="middle" font-weight="bold">普通配网不停止 BLE、不重启设备</text>
-    <text x="400" y="432" text-anchor="middle" font-size="14" fill="#555">仅共存初始化失败时停止 BLE 后重试；禁止开机自动启 WiFi</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">WiFi 与 BLE 共存配网流程</title>
+  <desc id="desc">普通配网由 radio_ctrl 进入共存模式，BLE 保持在线，关闭或超时后原地返回 BLE。</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#171512" stroke-opacity=".045"/>
+    </pattern>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="7" stdDeviation="10" flood-color="#302718" flood-opacity=".08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#7a5400"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" fill="#fbfaf7"/>
+  <rect width="960" height="640" fill="url(#grid)"/>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
+    <text x="56" y="52" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="1.8" fill="#625d54">BIKEPOWER C / RF</text>
+    <rect x="56" y="64" width="44" height="3" fill="#7a5400"/>
+    <text x="56" y="102" font-size="32" font-weight="700" fill="#171512">WiFi 与 BLE 共用一条射频</text>
+    <text x="56" y="128" font-size="14" fill="#625d54">普通配网保持 BLE 在线；只有共存初始化失败时才由 radio_ctrl 停 BLE 兜底。</text>
+    <line x1="56" y1="144" x2="904" y2="144" stroke="#d9d1c2"/>
   </g>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="160" width="848" height="66" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+  </g>
+  <text x="82" y="184" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#625d54">01 / ENTRY</text>
+  <text x="82" y="208" font-size="15" font-weight="600" fill="#171512">BLE_ACTIVE → 长按 ≥ 2s 松开 → 3s 内再按一次</text>
+  <text x="884" y="202" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#746e64">BOOT / CONFIRM</text>
+
+  <path d="M480 226V252" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="56" y="260" width="848" height="64" rx="12" fill="#171512"/>
+  <rect x="56" y="260" width="6" height="64" rx="3" fill="#f5c451"/>
+  <text x="82" y="284" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.4" fill="#f5c451">02 / RADIO_CTRL</text>
+  <text x="82" y="308" font-size="15" font-weight="600" fill="#f6f1e7">radio_ctrl_enter_wifi · coex 共存 · 唯一射频入口</text>
+  <text x="884" y="296" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#a49e92">CONFIG_ESP_COEX_SW_COEXIST_ENABLE</text>
+
+  <path d="M280 324V340" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M680 324V340" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="348" width="400" height="112" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="56" y="348" width="6" height="112" rx="3" fill="#147a49"/>
+    <rect x="504" y="348" width="400" height="112" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="504" y="348" width="6" height="112" rx="3" fill="#2160c4"/>
+  </g>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
+    <text x="82" y="378" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#147a49">BLE LANE</text>
+    <text x="82" y="406" font-size="20" font-weight="700" fill="#171512">BLE 保持在线</text>
+    <text x="82" y="432" font-size="13" fill="#3d3933">广播 / 连接 / 通知继续工作；配网不重启设备</text>
+    <text x="530" y="378" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#2160c4">WIFI LANE</text>
+    <text x="530" y="406" font-size="20" font-weight="700" fill="#171512">SoftAP · HTTP · DNS</text>
+    <text x="530" y="432" font-size="13" fill="#3d3933">BPW_XXXX · 12345678 · 192.168.4.1</text>
+  </g>
+
+  <path d="M480 460V486" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="494" width="848" height="74" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="56" y="494" width="6" height="74" rx="3" fill="#f5c451"/>
+  </g>
+  <text x="82" y="520" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#7a5400">03 / EXIT · 300s OR CLOSE</text>
+  <text x="82" y="548" font-size="14" font-weight="600" fill="#171512">关闭事务成功或 300s 超时 → done 回调 → APP_EVT_WIFI_DONE → radio_ctrl_exit_wifi → BLE_ACTIVE</text>
+
+  <text x="56" y="612" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#746e64">仅共存初始化失败时由 radio_ctrl 停 BLE 后重试；禁止开机自动启 WiFi。</text>
 </svg>

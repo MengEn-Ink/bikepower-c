@@ -38,7 +38,7 @@ const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript
               getDevices: async () => [], requestDevice: async () => { throw Error('禁止设备请求'); }
             } });
           }, theme);
-          await page.goto(offline ? 'https://platform.test/docs/user/pages-mobile-guide.html' : 'https://platform.test/tools/web/ble-monitor.html');
+          await page.goto(offline ? 'https://platform.test/docs/user/04-mobile-guide.html' : 'https://platform.test/tools/web/ble-monitor.html');
           const mobileView = offline || width < 900;
           if (!offline && width >= 900) await page.evaluate(() => switchMode('home'));
           const hero = page.locator(mobileView ? '.mg-hero' : '#mode-home');

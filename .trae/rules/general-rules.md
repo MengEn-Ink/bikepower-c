@@ -28,10 +28,11 @@
 | 规则 | 说明 |
 |------|------|
 | 分类子目录 | `docs/user/`（产品使用）、`docs/dev/`（开发与技术）、`docs/images/`（配图） |
-| 格式 `NN-名称.md` | NN 为两位数字前缀，名称使用 kebab-case；历史空号不复用 |
+| 格式 `NN-名称.md` | NN 为两位数字前缀，按主题连续排列；新增取当前最大编号 +1；重排时同步全仓引用 |
 | kebab-case | 名称用小写+连字符（如 `ota-user-guide`） |
 | 例外：`INDEX.md` | 索引文件留在 `docs/` 根，不加编号 |
 | 例外：`images/` 子目录 | 图片资源留在 `docs/images/`，不编号 |
+| 生成物例外 | `docs/dev/03-generated-project-facts.md` 与 `docs/user/04-mobile-guide.html` 由脚本生成，不手工编辑 |
 | 移动/重命名同步 | 必须同步更新 INDEX.md、跨文件交叉引用，以及门禁脚本（`tests/check_config_consistency.py`、`scripts/tools/quality_gate.py`）中硬编码的文档路径 |
 | 禁止无编号文档 | 禁止在分类子目录放无编号的 .md |
 | 禁止本机链接 | 文档链接必须使用仓库相对路径，禁止 `file://`、用户目录和工作区绝对路径 |
@@ -82,8 +83,8 @@ bikepower-c/
 ├── test/                     — C host 单测与测试桩
 ├── docs/                     — 当前有效文档（docs/<category>/NN-kebab-case.md）
 │   ├── INDEX.md              — 文档索引（根目录，不编号）
-│   ├── user/                 — 快速上手、用户手册、硬件指南与离线手机手册
-│   ├── dev/                  — 技术参考、固件安全、Badcase 与 Pages/Agent 文档
+│   ├── user/                 — 01 快速上手、02 用户手册、03 硬件指南、04 离线手机手册
+│   ├── dev/                  — 01 技术参考、02 固件安全、03 事实摘要、04 门禁与 05-09 诊断记录
 │   └── images/               — 配图
 ├── .trae/
 │   ├── rules/                — 项目、编码、硬件、RF 与领域规则

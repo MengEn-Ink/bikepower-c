@@ -111,7 +111,7 @@ fs.mkdirSync(screenshots, { recursive: true });
     const offlineErrors = [];
     offline.on('pageerror', error => offlineErrors.push(error.message));
     await offline.route('**/*', route => route.request().url().startsWith('file:') ? route.continue() : route.abort());
-    await offline.goto('file://' + path.join(root, 'docs/user/pages-mobile-guide.html'));
+    await offline.goto('file://' + path.join(root, 'docs/user/04-mobile-guide.html'));
     assert.equal(await offline.locator('.mobile-guide').isVisible(), true);
     assert.equal(await offline.locator('[data-operation-demos], .link-capsule, #mg-listing-share, #listing-dialog').count(), 0);
     assert.equal(await offline.locator('#mg-copy-agent-prompt').isVisible(), true, '离线手册保留复制刷写提示词按钮');

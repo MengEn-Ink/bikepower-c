@@ -1,22 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
-  <title>支持板型和引脚</title>
-  <rect width="800" height="410" fill="#fff"/>
-  <text x="400" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">ESP32-C3 · 板型与引脚</text>
-  <g font-size="16" fill="#222">
-    <rect x="30" y="70" width="350" height="210" rx="8" fill="#e3f2fd" stroke="#1976d2"/>
-    <text x="50" y="105" font-weight="bold">通用 ESP32-C3</text>
-    <text x="50" y="145">按钮：GPIO9 · 内部上拉</text>
-    <text x="50" y="180">LED：GPIO12 · 低电平点亮</text>
-    <text x="50" y="215">检测：GPIO3 下拉后读低</text>
-    <text x="50" y="250">按板卡原厂接线与丝印核对</text>
-    <rect x="400" y="70" width="370" height="210" rx="8" fill="#e8f5e9" stroke="#388e3c"/>
-    <text x="420" y="105" font-weight="bold">M5Stamp C3</text>
-    <text x="420" y="145">按钮：GPIO3 · 板载外部上拉</text>
-    <text x="420" y="180">LED：GPIO2 · SK6812 RGB</text>
-    <text x="420" y="215">检测：GPIO3 下拉后仍读高</text>
-    <text x="420" y="250">检测结束后 GPIO3 恢复</text>
-    <text x="400" y="320" text-anchor="middle">两种按钮按下均接地；描述表统一提供引脚和 LED 驱动</text>
-    <text x="400" y="352" text-anchor="middle">USB / 稳定 5V 供电 · GND 共地 · 保留下载与日志接口</text>
-    <text x="400" y="382" text-anchor="middle" font-size="14" fill="#555">其他板卡不可直接套用 GPIO；先核对 Flash、启动脚和 LED 极性</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">支持板型和引脚</title>
+  <desc id="desc">通用 ESP32-C3 与 M5Stamp C3 的按钮、LED 和板型检测引脚。</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#171512" stroke-opacity=".045"/>
+    </pattern>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="7" stdDeviation="10" flood-color="#302718" flood-opacity=".08"/>
+    </filter>
+    <filter id="board-shadow" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#171512" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect width="960" height="640" fill="#fbfaf7"/>
+  <rect width="960" height="640" fill="url(#grid)"/>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
+    <text x="56" y="52" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="1.8" fill="#625d54">BIKEPOWER C / HARDWARE</text>
+    <rect x="56" y="64" width="44" height="3" fill="#7a5400"/>
+    <text x="56" y="102" font-size="32" font-weight="700" fill="#171512">两种板型，一套引脚契约</text>
+    <text x="56" y="128" font-size="14" fill="#625d54">引脚由运行时板型检测决定；按钮均接地，LED 极性以板型为准。</text>
+    <line x1="56" y1="144" x2="904" y2="144" stroke="#d9d1c2"/>
   </g>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="160" width="400" height="336" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="504" y="160" width="400" height="336" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+  </g>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
+    <text x="80" y="190" font-size="19" font-weight="700" fill="#171512">通用 ESP32-C3</text>
+    <text x="432" y="190" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="9.5" font-weight="700" letter-spacing="1" fill="#746e64">BOARD / 01</text>
+    <text x="528" y="190" font-size="19" font-weight="700" fill="#171512">M5Stamp C3</text>
+    <text x="880" y="190" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="9.5" font-weight="700" letter-spacing="1" fill="#746e64">BOARD / 02</text>
+
+    <text x="82" y="222" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#7a5400">GPIO9 · BOOT 按钮</text>
+    <text x="430" y="222" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#7a5400">GPIO12 · 状态 LED</text>
+    <text x="530" y="222" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#7a5400">GPIO3 · BOOT 按钮</text>
+    <text x="878" y="222" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#7a5400">GPIO2 · SK6812 RGB</text>
+  </g>
+
+  <g filter="url(#board-shadow)">
+    <rect x="84" y="236" width="344" height="114" rx="16" fill="#171512" stroke="#3a352e"/>
+    <rect x="532" y="236" width="344" height="114" rx="16" fill="#171512" stroke="#3a352e"/>
+  </g>
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="9" font-weight="700" fill="#a49e92">
+    <rect x="104" y="282" width="58" height="24" rx="8" fill="#2b2824" stroke="#6f675b"/>
+    <text x="133" y="298" text-anchor="middle" fill="#d0cbc0">USB-C</text>
+    <rect x="552" y="282" width="58" height="24" rx="8" fill="#2b2824" stroke="#6f675b"/>
+    <text x="581" y="298" text-anchor="middle" fill="#d0cbc0">USB-C</text>
+  </g>
+  <g>
+    <rect x="226" y="270" width="92" height="44" rx="6" fill="#26231f" stroke="#3a352e"/>
+    <text x="272" y="296" text-anchor="middle" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#d0cbc0">ESP32-C3</text>
+    <rect x="674" y="270" width="92" height="44" rx="6" fill="#26231f" stroke="#3a352e"/>
+    <text x="720" y="296" text-anchor="middle" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="9.5" font-weight="700" fill="#d0cbc0">ESP32-C3</text>
+    <circle cx="172" cy="262" r="5" fill="#f5c451"/>
+    <circle cx="372" cy="262" r="5" fill="#f5c451"/>
+    <circle cx="172" cy="326" r="5" fill="#f5c451"/>
+    <circle cx="620" cy="262" r="5" fill="#f5c451"/>
+    <circle cx="820" cy="262" r="5" fill="#f5c451"/>
+    <circle cx="620" cy="326" r="5" fill="#f5c451"/>
+  </g>
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="600" fill="#625d54">
+    <text x="82" y="376">GPIO3 · 板型检测：下拉读低</text>
+    <text x="530" y="376">GPIO3 · 板型检测：外部上拉读高</text>
+  </g>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif" font-size="12" fill="#3d3933">
+    <text x="82" y="408">按钮按下接地 · LED 低电平点亮</text>
+    <text x="82" y="432" fill="#746e64">启动时临时把 GPIO3 设为输入下拉</text>
+    <text x="530" y="408">检测结束后 GPIO3 恢复为按钮输入</text>
+    <text x="530" y="432" fill="#746e64">RGB 状态灯支持颜色与灯效配置</text>
+  </g>
+
+  <rect x="56" y="514" width="848" height="66" rx="12" fill="#171512"/>
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#f5c451">
+    <text x="82" y="540">COMMON INTERFACE</text>
+  </g>
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="600" fill="#d0cbc0">
+    <text x="82" y="564">USB / 5V 供电与下载</text>
+    <text x="284" y="564">3V3 逻辑电源</text>
+    <text x="450" y="564">GND 共地</text>
+    <text x="596" y="564">UART0 调试日志</text>
+  </g>
+  <text x="884" y="564" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="9.5" fill="#8a8680">USB-C / 5V / GND</text>
+
+  <text x="56" y="614" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#746e64">其他板卡不可直接套用 GPIO；先核对 Flash、启动脚、供电和 LED 极性。</text>
 </svg>

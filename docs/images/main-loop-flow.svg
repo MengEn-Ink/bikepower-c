@@ -1,19 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
-  <title>主任务和 BLE 通知数据流</title>
-  <rect width="800" height="460" fill="#fff"/>
-  <text x="400" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">主任务与通知 · 两种节拍</text>
-  <g font-size="16" fill="#222">
-    <rect x="30" y="70" width="740" height="52" rx="8" fill="#e3f2fd" stroke="#1976d2"/>
-    <text x="400" y="102" text-anchor="middle">按钮事件 / BLE 控制 / HTTP 配置与桥接命令 → 队列或邮箱</text>
-    <text x="400" y="149" text-anchor="middle">↓ 主任务每 50ms 处理</text>
-    <rect x="30" y="168" width="740" height="105" rx="8" fill="#e8f5e9" stroke="#388e3c"/>
-    <text x="50" y="198">处理事件与配置事务 → 更新引擎 → 推进桥接主备状态机</text>
-    <text x="50" y="229">选择模拟 / 实际桥接 / 跑步来源 → 发布完整数据与配置快照</text>
-    <text x="50" y="255">连接轮询、LED 状态、延迟 NVS 保存与看门狗喂狗</text>
-    <text x="400" y="301" text-anchor="middle">↓ 数据锁保护整体输出快照</text>
-    <rect x="30" y="319" width="740" height="80" rx="8" fill="#fff3e0" stroke="#ef6c00"/>
-    <text x="50" y="349">BLE 定时器每 1000ms 采集一次 → 纯 C codec 打包 → 按缓存句柄通知</text>
-    <text x="50" y="378">通知与协议栈生命周期互斥；GATT 锁内复制、锁外写 mbuf</text>
-    <text x="400" y="435" text-anchor="middle" font-size="14" fill="#555">主循环更新快照；通知回调不操作 NVS、不阻塞、不重新分配大缓冲</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">主任务与 BLE 通知数据流</title>
+  <desc id="desc">50 毫秒主任务编排状态，1000 毫秒 BLE 定时器读取快照并发送通知。</desc>
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" fill="none" stroke="#171512" stroke-opacity=".045"/>
+    </pattern>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="130%">
+      <feDropShadow dx="0" dy="7" stdDeviation="10" flood-color="#302718" flood-opacity=".08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#7a5400"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" fill="#fbfaf7"/>
+  <rect width="960" height="640" fill="url(#grid)"/>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
+    <text x="56" y="52" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="1.8" fill="#625d54">BIKEPOWER C / RUNTIME</text>
+    <rect x="56" y="64" width="44" height="3" fill="#7a5400"/>
+    <text x="56" y="102" font-size="32" font-weight="700" fill="#171512">两种节拍，一条数据链</text>
+    <text x="56" y="128" font-size="14" fill="#625d54">主任务每 50 ms 编排状态，BLE 定时器每 1000 ms 发布快照。</text>
+    <line x1="56" y1="144" x2="904" y2="144" stroke="#d9d1c2"/>
   </g>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="160" width="848" height="68" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+  </g>
+  <text x="80" y="184" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.2" fill="#625d54">INPUTS</text>
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="11" font-weight="600" fill="#3d3933">
+    <rect x="172" y="176" width="88" height="28" rx="6" fill="#f4f0e7" stroke="#ded7c8"/><text x="216" y="194" text-anchor="middle">按钮事件</text>
+    <rect x="270" y="176" width="90" height="28" rx="6" fill="#f4f0e7" stroke="#ded7c8"/><text x="315" y="194" text-anchor="middle">BLE 控制</text>
+    <rect x="370" y="176" width="94" height="28" rx="6" fill="#f4f0e7" stroke="#ded7c8"/><text x="417" y="194" text-anchor="middle">HTTP 配置</text>
+    <rect x="474" y="176" width="90" height="28" rx="6" fill="#f4f0e7" stroke="#ded7c8"/><text x="519" y="194" text-anchor="middle">桥接命令</text>
+  </g>
+  <text x="884" y="194" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#746e64">→ 队列 / 邮箱</text>
+
+  <path d="M320 228V256" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="264" width="560" height="160" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="56" y="264" width="6" height="160" rx="3" fill="#f5c451"/>
+  </g>
+  <text x="82" y="292" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.4" fill="#7a5400">01 / MAIN TASK · 50 MS</text>
+  <text x="82" y="320" font-size="20" font-weight="700" fill="#171512">处理事件，推进状态</text>
+  <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif" font-size="13" fill="#3d3933">
+    <text x="82" y="350"><tspan font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-weight="700" fill="#7a5400">01</tspan>  消费队列 / 邮箱，更新引擎与桥接状态机</text>
+    <text x="82" y="378"><tspan font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-weight="700" fill="#7a5400">02</tspan>  选择模拟 / 真实桥接 / 跑步来源，发布完整快照</text>
+    <text x="82" y="406"><tspan font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-weight="700" fill="#7a5400">03</tspan>  连接轮询、LED 状态、延迟 NVS 保存与看门狗喂狗</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="640" y="264" width="264" height="68" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="640" y="342" width="264" height="82" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+  </g>
+  <text x="660" y="288" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1" fill="#625d54">QUEUE / MAILBOX</text>
+  <text x="660" y="312" font-size="14" font-weight="600" fill="#171512">串行化入口 · 单写事务</text>
+  <text x="660" y="366" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1" fill="#625d54">SIDE EFFECTS</text>
+  <text x="660" y="390" font-size="14" font-weight="600" fill="#171512">NVS 延迟落盘 · LED · WDT</text>
+  <text x="660" y="410" font-size="11" fill="#746e64">全部留在主任务上下文</text>
+
+  <path d="M336 424V452" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="56" y="460" width="848" height="62" rx="12" fill="#171512"/>
+  <rect x="56" y="460" width="6" height="62" rx="3" fill="#f5c451"/>
+  <text x="82" y="484" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.4" fill="#f5c451">02 / SNAPSHOT</text>
+  <text x="82" y="508" font-size="15" font-weight="600" fill="#f6f1e7">数据锁内复制完整输出，锁外只读</text>
+  <text x="884" y="496" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#a49e92">IMMUTABLE / SHARED</text>
+
+  <path d="M336 522V550" fill="none" stroke="#7a5400" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="56" y="558" width="848" height="60" rx="12" fill="#ffffff" stroke="#d9d1c2"/>
+    <rect x="56" y="558" width="6" height="60" rx="3" fill="#147a49"/>
+  </g>
+  <text x="82" y="582" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.4" fill="#147a49">03 / BLE NOTIFY · 1000 MS</text>
+  <text x="82" y="604" font-size="14" font-weight="600" fill="#171512">纯 C codec 打包 → 按缓存句柄通知；通知与协议栈生命周期互斥</text>
+
+  <text x="56" y="626" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#746e64">主循环负责状态变更；通知回调不操作 NVS、不阻塞、不重新分配大缓冲。</text>
 </svg>

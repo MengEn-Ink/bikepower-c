@@ -1,6 +1,6 @@
 # BikePower 快速上手
 
-[先看操作动画](https://mengen-ink.github.io/bikepower-c/#operations) · [离线动画手册](pages-mobile-guide.html)
+[先看操作动画](https://mengen-ink.github.io/bikepower-c/#operations) · [离线动画手册](04-mobile-guide.html)
 
 已预装的设备，直接从连接 App 开始。
 
@@ -19,4 +19,4 @@
 - 进行 FTMS 控制或切换服务前，先释放网页连接；日常读取数据时最多可同时连接两个下游客户端。
 - 关闭页面不会保存草稿；页面更新不会自动升级设备。
 
-更多操作看[动画手册](pages-mobile-guide.html)，供电与接线看[硬件指南](03-hardware.md)。
+更多操作看[动画手册](04-mobile-guide.html)，供电与接线看[硬件指南](03-hardware.md)。
