@@ -170,10 +170,10 @@
   }
   const guides = {
     install: { title: "电脑安装", device: "computer", labels: ["设备", "安装进度"], frames: [
-      ["接好数据线，选择你的设备。", 0, ["BikePower · 已选择", "等待安装"], "开始刷写（选择串口）", "ready"],
-      ["按弹窗确认，等待写入。", 1, ["BikePower · 已连接", "正在安装 60%"], "正在安装", "working"],
-      ["看到完成提示，关闭弹窗后重新接电。", 1, ["BikePower · 已安装", "Installation complete!"], "关闭", "success"]
-    ], note: "电脑 Chrome / Edge + 数据线；安装中别拔线。擦除会清掉配置。" },
+      ["接好数据线，选择设备串口。", 0, ["BikePower · 已选择", "等待刷写"], "一键刷写 v4.5.3", "ready"],
+      ["自动清除配置并写入固件，等待完成。", 1, ["BikePower · 已连接", "正在刷写 68%"], "正在刷写", "working"],
+      ["看到完成提示，连接蓝牙即可。", 1, ["BikePower · 刷写完成", "设备重启中"], "连接蓝牙设备", "success"]
+    ], note: "电脑 Chrome / Edge + 数据线；一键刷写会清除配置与绑定，写入中别拔线。" },
     connect: { title: "连接 App", labels: ["设备", "功率 / 踏频 / 心率"], frames: [
       ["给设备接电，打开 App 添加设备。", 0, ["BikePower · 等待连接", "— / — / —"], "搜索功率计", "ready"],
       ["在搜索结果中选择 BikePower。", 0, ["BikePower · 已选择", "等待数据"], "连接", "working"],

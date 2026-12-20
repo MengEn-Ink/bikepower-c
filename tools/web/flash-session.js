@@ -37,7 +37,7 @@
       try {
         const key = preparationKey(item, version);
         return entry && entry.key === key && (entry.name !== 'ready' || Date.now() - entry.at < CACHE_TTL_MS)
-          ? state(entry) : { key, name: 'idle', text: '请点击“下载并准备固件”，下载校验完成后再连接串口。', loaded: 0, total: item.size, progress: 0 };
+          ? state(entry) : { key, name: 'idle', text: '正在准备固件，请稍候…', loaded: 0, total: item.size, progress: 0 };
       } catch (error) { return { name: 'failed', text: error.message }; }
     }
     function select(item, version, retry = false) {
@@ -57,7 +57,7 @@
       value.promise = prepare({ ...item }, version, value.controller.signal, report).then(prepared => {
         if (value.controller.signal.aborted) throw new Error('下载已取消');
         value.prepared = prepared; value.at = Date.now();
-        report('ready', '固件下载完成并通过 SHA256 校验，可以连接串口继续刷写。');
+        report('ready', '固件已下载并通过 SHA256 校验，点击“一键刷写”即可开始。');
         return prepared;
       }).catch(error => {
         value.prepared = null;
@@ -212,7 +212,7 @@
         clearJournal(session);
         active = null;
         const outcome = session.result || 'unknown';
-        const text = session.errorText || (outcome === 'success' ? '刷写完成，串口已释放。请等待设备启动，再点击连接蓝牙。' : outcome === 'failed' ? '刷写失败，串口已释放。请检查数据线、BOOT 和串口占用后主动重试。' : '安装弹窗已关闭，串口已释放；未确认刷写成功。需要时重新点击刷写。');
+        const text = session.errorText || (outcome === 'success' ? '刷写完成，串口已释放。请等待设备重启，再点击“连接蓝牙设备”。' : outcome === 'failed' ? '刷写失败，串口已释放。请检查数据线、BOOT 和串口占用后主动重试。' : '安装弹窗已关闭，串口已释放；未确认刷写成功。需要时重新点击刷写。');
         snapshot = { name: session.cancelled ? 'cancelled' : session.errorText ? 'failed' : outcome === 'success' ? 'complete' : outcome === 'failed' ? 'failed' : 'closed', text, busy: false, canCancel: false, version: session.version, outcome, error: session.error || session.dialogError || null };
         options.stage?.({ ...snapshot });
         options.busy(false);
@@ -236,11 +236,11 @@
       const autoRetry = !!startOptions.autoRetry;
       const allowUnprepared = !!startOptions.allowUnprepared;
       const readyOnly = !!options.requirePrepared && !allowUnprepared;
-      if (options.requirePrepared && !allowUnprepared && options.preparation?.status(item, version).name !== 'ready') { const message = '请先点击“下载并准备固件”，等待校验通过后再连接串口；不会自动下载。'; notify(message); return { started: false, message }; }
+      if (options.requirePrepared && !allowUnprepared && options.preparation?.status(item, version).name !== 'ready') { const message = '固件准备尚未完成，请稍候再试；尚未连接或写入。'; notify(message); return { started: false, message }; }
       const session = { controller: new AbortController(), urls: [], opened: false, cleaning: false, version, startedAt: Date.now(), serial, error: null, dialogError: null };
       active = session;
       options.busy(true);
-      stage(session, 'picker', readyOnly ? '固件已下载并校验；请选择开发板串口，尚未写入。' : '请选择开发板串口；选择后会自动下载并校验固件，尚未写入。');
+      stage(session, 'picker', readyOnly ? '请选择开发板串口；选好后将自动清除设备数据并写入固件，尚未开始写入。' : '请选择开发板串口；选好后会自动清除设备数据并写入固件，尚未开始写入。');
       try {
         session.port = await serial.requestPort();
         stage(session, 'lock', '串口已选择；正在检查本站其他刷写页面，尚未写入。');
@@ -288,9 +288,10 @@
         session.urls.push(binary);
         prepared.manifest.builds[0].parts[0].path = binary;
         prepared.manifest.new_install_improv_wait_time = 0;
+        prepared.manifest.new_install_prompt_erase = false;
         const manifest = URL.createObjectURL(new Blob([JSON.stringify(prepared.manifest)], { type: 'application/json' }));
         session.urls.push(manifest);
-        stage(session, 'opening', '正在打开已选择的串口（最多等待 15 秒后提示）；尚未写入。');
+        stage(session, 'opening', '正在打开串口并连接开发板…');
         await settledOperation(session, () => session.port.open({ baudRate: 115200, bufferSize: 8192 }), '打开串口超时');
         session.opened = true;
         if (session.controller.signal.aborted) throw new Error('串口操作超时或设备已断开，已阻止迟到安装');
@@ -305,6 +306,8 @@
           options.onFailure?.(session.dialogError, session);
         });
         if (global.BikePowerFlashDialog) session.adapter = global.BikePowerFlashDialog.attach(dialog, {
+          autoStart: true,
+          version,
           message: notify,
           result: (outcome, detail) => { if (active === session) { session.result = outcome; if (detail) session.dialogError = detail; } },
           stage: state => { if (!session.cleaning && !session.controller.signal.aborted) stage(session, state.name, state.text); },
@@ -312,9 +315,9 @@
         session.dialog = dialog;
         options.beforeInstall();
         document.body.appendChild(dialog);
-        stage(session, 'dialog', '串口已打开，安装弹窗正在初始化。请在弹窗确认刷写；尚未确认时不会写入。本页不自动重刷。');
+        stage(session, 'dialog', '串口已打开，正在启动一键刷写；请勿拔线。');
         session.timer = setTimeout(() => {
-          if (active === session) notify('串口会话超过 3 分钟（可能正在查看日志/等待确认）。若进度卡住，请保持页面可见并检查安装弹窗；不强制中断、不自动重试。无法返回时关闭本页再排障。');
+          if (active === session) notify('串口会话超过 3 分钟（可能仍在写入或等待浏览器授权）。若进度卡住，请保持页面可见并检查安装弹窗；不强制中断、不自动重试。无法返回时关闭本页再排障。');
         }, SESSION_NOTICE_MS);
         return { started: true };
       } catch (error) {
@@ -336,7 +339,7 @@
     function recoveryNotice() {
       try {
         const value = JSON.parse(global.sessionStorage.getItem(JOURNAL_KEY));
-        if (value && typeof value.stage === 'string') return '上次串口会话被刷新或关闭中断，不能确认刷写成功。本站不会自动续写；先确认开发板状态，再主动重新选择串口。全量安装会覆盖配置和绑定。';
+        if (value && typeof value.stage === 'string') return '上次串口会话被刷新或关闭中断，不能确认刷写成功。本站不会自动续写；先确认开发板状态，再主动重新点击刷写。全量安装会清除配置和绑定。';
       } catch (_) {}
       return '';
     }

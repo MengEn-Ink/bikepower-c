@@ -842,6 +842,8 @@ Captive Portal 探测路由与未知路径统一返回 `303 See Other`、固定 
 
 所以当前版本的配网退出不重启设备；BLE 在普通配网期间保持在线。v4.0.0 已永久放弃设备内 OTA 与家庭网络配置；普通用户升级统一走 GitHub Pages 部署的 BLE Monitor / 固件刷写页，Pages 临时不可用时使用 EasyHey 备用入口。网页刷写只在电脑浏览器中通过 USB 串口写入 merged bin，不会恢复设备内 OTA。
 
+网页刷写采用一键流程：`prepare_web_flash_site.py` 生成的 manifest 默认 `new_install_prompt_erase: false`，显示名为精简版 `BikePower C 通用版` / `BikePower C M5Stamp 版`；`flash-session.js` 构造安装 manifest 时也强制该字段为 `false`，并给 `flash-dialog.js` 传入 `autoStart: true` 与版本号。用户只需在刷写页点击“一键刷写 vX.Y.Z”（进入刷写页自动预下载并校验固件），在系统串口选择器选中开发板，随后适配层自动跳过 ESP Web Tools 列表页与确认页、隐藏串口日志入口、默认整片清除数据，并按阶段显示标题（正在连接开发板 / 正在清除数据 / 正在刷写固件 / 正在校验并重启）。失败时只在弹窗内显示一次排障说明与“关闭并排障”，不自动重试；成功后弹窗 2 秒自动关闭，页面只显示一张成功卡片（倒计时 3 秒后“连接蓝牙设备”可用，或“稍后”关闭）。页面不再保留多步刷写向导与独立成功弹窗。
+
 deadline、closing、done 与重启请求都在 `s_lock` 下读写；done 回调在锁外执行，
 未接收保持下一秒重试。重启请求使用锁内取清。回调仅在启动前注册。
 

@@ -5,6 +5,7 @@
 ## [未发布] - 2026-12-17
 
 ### 变更摘要
+- 刷写流程收敛为一键操作（2026-12-20）：`prepare_web_flash_site.py` 生成的 manifest 默认 `new_install_prompt_erase: false` 并改用精简显示名 `BikePower C 通用版` / `BikePower C M5Stamp 版`；`flash-session.js` 强制默认整片清除并传入 `autoStart`；`flash-dialog.js` 自动跳过 ESP Web Tools 列表页与确认刷写页、隐藏串口日志入口、按阶段显示标题（正在连接开发板 / 正在清除数据 / 正在刷写固件 / 正在校验并重启），仅失败页保留排障说明与“关闭并排障”，成功页 2 秒自动关闭。刷写页删除 4 步向导与独立成功弹窗/衔接聚光灯，改为折叠“刷写前检查”、进入即自动预下载校验、唯一主按钮“一键刷写 vX.Y.Z”与“将清除设备配置与蓝牙绑定”提示，完成后只显示页内成功卡片（3 秒后“连接蓝牙设备”/“稍后”）；亮暗主题视觉沿用 Pages 暖纸/暖黑令牌。
 - Pages 主题深化与任务导航（2026-12-20）：对照 AI Hero 深化暖纸 / 墨金主题层级，新增 `--band` / `--accent-panel` / `--accent-line` / `--ring` 令牌与按主题取色的焦点环；首页视频后新增“你现在想做什么？”五入口任务导航（刷写 / 实时监控 / 设备比对 / 手机配网 / 完整手册），BLE 任务先走连接门再直达目标工具；平台条与任务区改为整幅分段带，功能卡片、视频章节与平台卡片收平为 1px 细线 + 12px 圆角平面表面，功能区标题放大并平衡换行；新增四栏站点地图页脚与“跟随系统主题”；离线手册正文、代码与章节折线分隔同步润色；设备配网页中性表面与品牌色对齐 Pages 暖纸 / 暖黑，保留系统字体与语义色。验证：92 项 Node、21 个浏览器入口、BLE 静态门禁、离线手册与手机演示来源同步、docs 门禁通过。
 - 配图与文档编号整理（2026-12-19）：重绘 `architecture`、`main-loop-flow`、`button-led-state`、`hardware-pinout`、`rf-wifi-flow` 五张 SVG 为暖纸、墨黑、琥珀金主题；`docs/dev` 编号收敛为 `01–09`，离线手机手册改为 `docs/user/04-mobile-guide.html`，同步 README、PROGRESS、AGENTS、文档索引、脚本与测试引用。
 - README 视觉重做（2026-12-19）：新增亮/暗双主题横幅 `docs/images/readme-banner-light.svg` 与 `readme-banner-dark.svg`，以暖纸、墨黑与琥珀金对齐 Pages 视觉语言；README 重构为信号、能力、硬件、使用、开发、文档地图与运行边界八个章节，补充 CI/版本徽章、主题横幅、高密度事实表与页面入口。

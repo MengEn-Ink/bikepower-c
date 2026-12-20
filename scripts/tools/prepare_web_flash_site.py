@@ -35,6 +35,10 @@ BOARD_LABELS = {
     "generic-c3": "通用 ESP32-C3",
     "m5stamp-c3": "M5Stamp C3",
 }
+BOARD_MANIFEST_NAMES = {
+    "generic-c3": "BikePower C 通用版",
+    "m5stamp-c3": "BikePower C M5Stamp 版",
+}
 FIRMWARE_RE = re.compile(
     r"^(?:bikepower-c-)?(?P<board>generic-c3|m5stamp-c3)-"
     r"v(?P<version>[0-9]+\.[0-9]+\.[0-9]+(?:[-+](?!stable-fix-g)[0-9A-Za-z.-]+)?)"
@@ -250,8 +254,8 @@ def manifest(board, version, firmware_name):
                 "parts": [{"offset": 0, "path": firmware_name}],
             }
         ],
-        "name": f"BikePower C {BOARD_LABELS[board]}",
-        "new_install_prompt_erase": True,
+        "name": BOARD_MANIFEST_NAMES[board],
+        "new_install_prompt_erase": False,
         "new_install_improv_wait_time": 0,
         "version": version,
     }

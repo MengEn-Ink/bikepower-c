@@ -161,7 +161,9 @@ class WebFlashSiteTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256(firmware.read_bytes()).hexdigest(), board_info["sha256"])
             manifest = json.loads((site / board_info["manifest"]).read_text())
             self.assertEqual(manifest["new_install_improv_wait_time"], 0)
-            self.assertTrue(manifest["new_install_prompt_erase"])
+            self.assertFalse(manifest["new_install_prompt_erase"])
+            expected_name = "BikePower C 通用版" if board == "generic-c3" else "BikePower C M5Stamp 版"
+            self.assertEqual(manifest["name"], expected_name)
             self.assertEqual(manifest["builds"][0]["chipFamily"], "ESP32-C3")
             self.assertEqual(manifest["builds"][0]["parts"][0]["offset"], 0)
             self.assertEqual(manifest["builds"][0]["parts"][0]["path"], firmware.name)

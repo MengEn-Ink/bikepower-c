@@ -7,7 +7,7 @@ const { chromium } = require('./web-flash/node_modules/playwright');
 const root = path.join(__dirname, '..');
 const bytes = Buffer.from('fixture, never firmware');
 const item = { manifest: 'firmware/manifest.json', download: 'firmware/bike.bin', size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
-const manifest = { name: 'BikePower', version: '4.3.3', new_install_prompt_erase: true, builds: [{ chipFamily: 'ESP32-C3', parts: [{ offset: 0, path: 'bike.bin' }] }] };
+const manifest = { name: 'BikePower C 通用版', version: '4.3.3', new_install_prompt_erase: false, builds: [{ chipFamily: 'ESP32-C3', parts: [{ offset: 0, path: 'bike.bin' }] }] };
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.BP_BROWSER_CHANNEL ? { channel: process.env.BP_BROWSER_CHANNEL } : {}) });
   try {
@@ -109,22 +109,31 @@ const manifest = { name: 'BikePower', version: '4.3.3', new_install_prompt_erase
         firmwareReleases = [{ tag: 'v4.3.3', version: '4.3.3', latest: true, boards: { 'generic-c3': item } }];
         webInstallerReady = true; selectFirmwareRelease(null); switchMode('flash');
       }, item);
-      await page.locator('#firmware-preparation [data-prep-download]').click();
       await page.waitForFunction(() => selectedPreparationStatus().name === 'ready');
-      await page.locator('#flash-activate').click();
+      assert.equal(await page.locator('#firmware-preparation').evaluate(el => el.classList.contains('hidden')), true, 'ready firmware status collapses');
+      const cta = page.locator('#flash-activate');
+      assert.equal(await cta.textContent(), '一键刷写 v4.3.3');
+      assert.equal(await cta.isEnabled(), true);
+      assert.match(await page.locator('#flash-destructive').textContent(), /清除设备配置与蓝牙绑定/);
+      await page.evaluate(() => {
+        const proto = customElements.get('ewt-install-dialog').prototype;
+        proto._confirmInstall = function () {
+          this._installConfirmed = true;
+          this._installState = { state: 'writing', chipFamily: 'ESP32-C3', details: { percentage: 10 } };
+          this.requestUpdate();
+        };
+      });
+      await cta.click();
       let dialog = page.locator('ewt-install-dialog');
-      await dialog.getByText('安装 BikePower 固件', { exact: true }).waitFor();
-      await dialog.locator('ew-icon-button').click();
-      await page.waitForFunction(() => !flashSession.isBusy());
-      assert.equal(await page.locator('#ob-success').count(), 0, 'close without install must never show success');
-      assert.match(await page.locator('#flash-message').textContent(), /未确认刷写成功/);
-      await page.locator('#flash-activate').click();
-      dialog = page.locator('ewt-install-dialog');
-      await dialog.getByText('安装 BikePower 固件', { exact: true }).click();
-      await dialog.getByText('下一步', { exact: true }).click();
-      assert.equal(await dialog.locator('ew-checkbox').count(), 0);
-      // Inject fixture terminal state into the REAL upstream renderer, not into the adapter.
-      // This tests rendered terminal/close semantics; it does NOT prove a hardware write.
+      await dialog.waitFor({ state: 'attached' });
+      await dialog.locator('div[slot="headline"]').filter({ hasText: /^正在刷写固件$/ }).waitFor();
+      assert.equal(await dialog.locator('ew-checkbox').count(), 0, 'erase prompt is skipped and defaults to clear');
+      assert.equal(await dialog.locator('ew-list-item').filter({ hasText: '串口日志' }).count(), 0, 'serial logs entry is removed');
+      assert.equal(await dialog.locator('ew-text-button').filter({ hasText: /确认刷写|返回/ }).count(), 0, 'confirm page is advanced automatically');
+      assert.equal(await page.evaluate(() => serialCounts.picks), 1, 'one port picker for the whole flow');
+      assert.equal(await page.evaluate(() => serialCounts.writes), 0, 'no hardware write');
+      assert.match(await page.locator('#flash-message').textContent(), /正在刷写固件/);
+      // Inject fixture terminal states into the REAL upstream renderer (not the adapter); no hardware write.
       await dialog.evaluate(async host => {
         host._installConfirmed = true;
         host._installState = { state: 'writing', chipFamily: 'ESP32-C3', details: { percentage: 100 } };
@@ -142,13 +151,23 @@ const manifest = { name: 'BikePower', version: '4.3.3', new_install_prompt_erase
       await dialog.evaluate(async host => { host._client = null; host.requestUpdate(); await host.updateComplete; });
       await page.waitForFunction(() => !flashSession.isBusy());
       assert.equal(await dialog.count(), 0, 'successful terminal auto-closes real dialog');
-      assert.match(await page.locator('#flash-message').textContent(), /刷写完成.*串口已释放/);
-      assert.equal(await page.locator('#ob-success').count(), 1);
+      assert.equal(await page.locator('#ob-success').count(), 0, 'legacy success modal is gone');
+      assert.equal(await page.locator('#fg-root').count(), 0, 'legacy flash guide modal is gone');
+      const success = page.locator('#flash-success');
+      await success.waitFor({ state: 'visible' });
+      assert.match(await page.locator('#flash-success-text').textContent(), /v4\.3\.3.*已写入并校验通过.*3 秒后开始蓝牙广播/);
+      assert.equal(await page.locator('#flash-connect-ble').isDisabled(), true, 'bluetooth CTA waits for device boot');
+      await page.waitForFunction(() => {
+        const btn = document.getElementById('flash-connect-ble');
+        return btn && !btn.disabled && btn.textContent === '连接蓝牙设备';
+      }, { timeout: 5000 });
+      assert.equal(await page.locator('#flash-message').isVisible(), false, 'status line folds into success card');
+      await page.locator('#flash-success-later').click();
+      assert.equal(await success.isVisible(), false);
+      assert.equal(await page.locator('#flash-activate').isVisible(), true, 'dismissing success restores flash ready state');
       assert.equal(await page.evaluate(() => serialCounts.writes), 0, 'no hardware and no serial writes');
-      await page.waitForFunction(() => !document.getElementById('ob-success'), { timeout: 9000 });
-      assert.match(await page.locator('#ho-title').textContent(), /蓝牙连接/);
       assert.deepEqual(errors, []);
-      console.log(`PASS ${theme}: persisted pause, visible recovery/cancel/denied, user activation, duplicate picker guard, close!=success, 100%/wrapping!=finished, real renderer auto-close/release/handoff; no hardware write`);
+      console.log(`PASS ${theme}: persisted pause, visible recovery/cancel/denied, user activation, duplicate picker guard, one-click auto flow skips logs/erase/confirm, 100%/wrapping!=finished, real renderer auto-close, single inline success card; no hardware write`);
       await page.close();
     }
   } finally { await browser.close(); }

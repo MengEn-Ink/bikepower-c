@@ -48,7 +48,7 @@ test('verified immutable blobs; no installation before explicit upstream confirm
   assert.equal(dialog.port, h.port);
   const m = JSON.parse(await h.blobs.get(dialog.manifestPath).text());
   assert.equal(m.new_install_improv_wait_time, 0);
-  assert.equal(m.new_install_prompt_erase, true);
+  assert.equal(m.new_install_prompt_erase, false, 'one-click flow always clears device data');
   assert.deepEqual(Buffer.from(await h.blobs.get(m.builds[0].parts[0].path).arrayBuffer()), bytes);
   assert.equal(h.session.isBusy(), true);
   await h.close();
@@ -431,7 +431,7 @@ test('manual-only gate blocks all device access and downloads until explicit pre
   h.options.preparation=cache; h.options.requirePrepared=true;
   await h.session.start(item,'4.2.1');
   assert.equal(requests,0); assert.equal(h.counts().picks,0);
-  assert.equal(h.session.isBusy(),false); assert.match(h.messages.at(-1),/先点击/);
+  assert.equal(h.session.isBusy(),false); assert.match(h.messages.at(-1),/请稍候/);
   await cache.prefetch(item,'4.2.1',true);
   await h.session.start(item,'4.2.1'); assert.equal(requests,2);assert.equal(h.counts().picks,1);
   await h.close();

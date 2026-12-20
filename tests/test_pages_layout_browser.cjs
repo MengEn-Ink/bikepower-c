@@ -228,7 +228,7 @@ async function routeSite(page) {
     await shortPage.locator('#mode-home').waitFor({ state: 'visible' });
     assert.equal(await shortPage.locator('#ide-status').isVisible(), false, '首页不显示状态栏');
     await shortPage.locator('.nav-link[data-mode="flash"]').click();
-    assert.ok(await shortPage.evaluate(() => document.getElementById('firmware-preparation').getBoundingClientRect().top < innerHeight), '短屏刷写页准备固件在首屏内');
+    assert.ok(await shortPage.evaluate(() => { const el = document.getElementById('flash-precheck'); const rect = el.getBoundingClientRect(); return rect.height > 0 && rect.top < innerHeight; }), '短屏刷写页刷写前检查与准备区在首屏内');
     await shortPage.close();
     console.log('PASS layout: 1366x768 首页无状态栏、刷写主操作首屏可见');
   } finally { await browser.close(); }

@@ -193,7 +193,12 @@ def main():
         ("selectFirmwareRelease", "支持切换到历史版本回滚"),
         ('id="fw-rollback-ack"', "回滚历史版本前必须显式确认"),
         ('class="swap-page"', "刷写页采用 Swap 单卡模式"),
-        ('data-swap-tab="flash"', "刷写页提供刷写 / 回滚 / 向导切换"),
+        ('data-swap-tab="flash"', "刷写页提供刷写 / 回滚切换"),
+        ('id="flash-precheck"', "刷写前检查收敛为页内折叠帮助"),
+        ('id="flash-success"', "刷写成功合并为页内单张卡片"),
+        ('id="flash-destructive"', "一键刷写按钮旁明确清除配置与绑定提示"),
+        ('data-prep-retry', "自动下载失败时提供页内重试"),
+        ("一键刷写", "刷写主按钮统一为一键刷写"),
         ("web-flash-serial-port.jpg", "刷写页附串口选择真实截图"),
         ('id="ide-dock"', "提供 IDE 式底部常驻面板"),
         ('data-pane="gatt"', "GATT 服务列表作为常驻面板"),
@@ -265,8 +270,13 @@ def main():
     check("开发板仅支持一个下游连接" not in html,
           "手册不再误写为仅支持单一下游连接", failures)
     operation_demos = (ROOT / "tools" / "web" / "operation-demos.js").read_text(encoding="utf-8")
-    check("连接串口并刷写" not in html and "连接串口并刷写" not in operation_demos,
-          "手册与演示统一使用开始刷写（选择串口）话术", failures)
+    check("连接串口并刷写" not in html and "开始刷写（选择串口）" not in html
+          and "开始刷写（选择串口）" not in operation_demos and "下载并准备固件" not in html,
+          "手册与演示统一使用一键刷写话术，不再保留手动下载与旧开始按钮", failures)
+    check("一键刷写" in operation_demos and "清除配置与绑定" in operation_demos,
+          "首页安装演示同步一键刷写与清除数据说明", failures)
+    check('data-swap-tab="guide"' not in html and 'id="fg-root"' not in html,
+          "移除多步刷写向导入口与旧向导容器", failures)
     # 暗色表面色只允许出现在 :root 令牌里，组件/弹窗必须走变量，否则亮色主题会漏出暗块
     for dark_hex in ("#100f0e", "#171614", "#1e1c19"):
         check(html.count(dark_hex) == 1,
@@ -308,9 +318,10 @@ def main():
         ("ONBOARDING_VERSION", "集中定义引导版本，便于以后只对新版本展示新步骤"),
         ("function startOnboardingTour", "帮助菜单与手册可重新开始分步导览"),
         ("function endOnboardingTour", "导览支持完成 / 跳过并持久化状态"),
-        ("function openFlashGuide", "提供六步刷写向导"),
-        ("function showFlashSuccess", "刷写成功后弹出倒计时自动关闭的成功窗"),
-        ("function obStartHandoff", "成功窗后衔接蓝牙连接引导"),
+        ("function openFlashPrecheck", "刷写前检查可从帮助菜单直达"),
+        ("function autoPrepareSelectedFirmware", "进入刷写页自动预下载并校验固件"),
+        ("function showFlashSuccess", "刷写成功后只显示页内成功卡片"),
+        ("function resetFlashSuccess", "重新选择版本或再次刷写会重置成功卡片"),
         ("function showObError", "错误恢复给出针对性中文建议而非裸错误码"),
         ("function resetOnboarding", "帮助菜单可重置引导状态（清除 localStorage）"),
         ("id=\"help-btn\"", "顶栏新增帮助入口"),
@@ -356,18 +367,11 @@ def main():
         ("USB-SERIAL CH340", "Windows CH340 板显示对应芯片名"),
         ("支持数据传输的 USB 线", "两种系统都提示使用能传数据的 USB 线"),
         ("拔插", "Windows 用拔插前后对比识别新 COM 口"),
-        ("FG_PHASES", "刷写阶段集中定义中英文对照"),
-        ("CONNECTING", "阶段英文：连接芯片"),
-        ("ERASING", "阶段英文：擦除"),
-        ("INSTALLING", "阶段英文：写入"),
-        ("WRAPPING UP", "阶段英文：校验"),
-        ("ob-count", "成功窗具备 5 秒自动关闭倒计时条"),
-        ("设备正在重启", "成功窗提示设备重启中、等待 LED 慢闪"),
+        ("设备正在重启", "成功卡片提示设备重启中、等待蓝牙广播"),
         ("window.BikePowerFlash.createSession", "串口生命周期使用独立会话边界"),
         ("./flash-session.js", "加载下载校验与会话互斥模块"),
-        ("安装结果以弹窗上方状态为准", "初始化失败不冒充正在写入"),
+        ("bikepower-stage-heading", "弹窗阶段标题按主题渲染"),
         ("beforeunload", "活动串口会话提示误关页面风险"),
-        ("已等待启动", "启动等待不冒充真实 BLE 广播验收"),
         ("串口列表里看不到开发板", "错误恢复：看不到串口的针对性建议"),
         ("你选的口不是开发板", "错误恢复：选错串口的针对性建议"),
         ("串口被别的程序占用", "错误恢复：串口占用建议"),
@@ -412,12 +416,23 @@ def main():
           "删除笼统的串口选择旧文案，改为已核验的精确文案", failures)
     check(not re.search(r"USB设备", html),
           "不出现笼统的“USB设备xxx”串口表述", failures)
-    # 六步导览与六步刷写向导结构齐全
-    check(html.count("target:") >= 11, "6 步界面导览与刷写向导锚点均已定义", failures)
+    # 导览锚点保留；刷写流程收敛为一键
+    check(html.count("target:") >= 7 and all(f'data-tour="{key}"' in html for key in ("pill","nav","rail","stage","panel","help")), "导览与刷写锚点均已定义", failures)
     check(("01 · 主连接" in html and "06 · 随时回来" in html),
           "导览覆盖连接胶囊到帮助入口共 6 步", failures)
-    check(("插入数据线" in html and "完成并连接蓝牙" in html),
-          "刷写向导从插线走到连接蓝牙共 6 步", failures)
+    check(("刷写前检查" in html and "一键刷写" in html),
+          "刷写前检查替代多步向导，一键刷写入主流程", failures)
+    check("安装结果以弹窗上方状态为准" not in html and "打开刷写向导" not in html,
+          "删除旧重复说明框与旧向导入口", failures)
+    dialog_js = (ROOT / "tools" / "web" / "flash-dialog.js").read_text(encoding="utf-8")
+    session_js = (ROOT / "tools" / "web" / "flash-session.js").read_text(encoding="utf-8")
+    check(all(token in dialog_js for token in ("autoStart", "hideLogs", "setHeading", "bikepower-stage-heading", "刷写失败"))
+          and all(token in dialog_js for token in ("正在连接开发板", "正在清除数据", "正在刷写固件", "正在校验并重启")),
+          "弹窗适配层支持自动跳过、隐藏串口日志、阶段标题与失败排障", failures)
+    check("autoStart: true" in session_js and "prepared.manifest.new_install_prompt_erase = false;" in session_js,
+          "会话强制一键自动推进并默认清除设备数据", failures)
+    check('"new_install_prompt_erase": False' in site_builder and "BikePower C 通用版" in site_builder,
+          "manifest 默认不弹擦除确认且使用精简设备标题", failures)
 
     check("ThreadingHTTPServer" in server and "tools/web" in server,
           "本地服务脚本从 tools/web 提供页面", failures)

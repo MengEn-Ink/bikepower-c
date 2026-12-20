@@ -772,3 +772,30 @@ body.ble-locked .nav-ble{display:none!important}
   .home-footer-col a,.home-footer-col button{min-height:44px}
   .footer-theme{min-height:44px}
 }
+
+/* ===== 一键刷写：折叠检查、内联进度与单一成功卡片 ===== */
+.flash-precheck{margin:14px 0 0;padding:0 14px;border:0;border-radius:14px;background:var(--panel-2);box-shadow:var(--surface-hairline)}
+.flash-precheck summary{min-height:42px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--strong);font-size:13px;font-weight:600;list-style:none}
+.flash-precheck summary::-webkit-details-marker{display:none}
+.flash-precheck summary::before{content:"+";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;background:var(--panel);color:var(--accent);font:700 12px/1 var(--mono);box-shadow:var(--surface-hairline)}
+.flash-precheck[open] summary::before{content:"−"}
+.flash-precheck-list{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:6px}
+.flash-precheck-list li{padding:9px 11px;border-radius:10px;background:var(--panel);box-shadow:var(--surface-hairline);font-size:12.5px;line-height:1.6;color:var(--muted)}
+.flash-precheck-list b{display:block;color:var(--strong);font-weight:600}
+.flash-precheck .hint{margin:0 0 12px;font-size:12px;line-height:1.65;color:var(--muted)}
+.flash-precheck code{font:11.5px var(--mono);color:var(--strong)}
+.firmware-prep{margin:14px 0 0;padding:12px 14px}
+.firmware-prep[data-stage="failed"],.firmware-prep[data-stage="cancelled"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 28%,transparent)}
+.firmware-prep .hint{font-size:12.5px;color:var(--muted)}
+.firmware-prep .prep-meta{margin-top:2px}
+.firmware-prep .prep-actions{margin-top:8px}
+.firmware-prep .prep-actions .link-btn{min-height:32px;padding:0}
+.flash-destructive{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.flash-success{margin-top:16px;padding:18px;border:0;border-radius:16px;background:var(--panel-2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 34%,transparent)}
+.flash-success h2{margin:0;font-size:20px;line-height:1.3;letter-spacing:0;color:var(--strong)}
+.flash-success p{margin:8px 0 0;font-size:13px;line-height:1.65;color:var(--muted)}
+.flash-success-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.flash-success .btn{min-height:40px}
+.flash-success .hint{margin-top:12px;font-size:12px}
+#flash-message[data-stage="complete"]{color:var(--green)}
+#flash-message[data-stage="failed"]{color:var(--red)}

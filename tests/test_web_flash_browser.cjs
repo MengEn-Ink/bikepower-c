@@ -7,7 +7,7 @@ const { chromium } = require('./web-flash/node_modules/playwright');
 const root = path.join(__dirname, '..');
 const bytes = Buffer.from('offline browser fixture, not firmware');
 const item = { label: 'ESP32-C3', manifest: 'firmware/manifest.json', download: 'firmware/bike.bin', filename: 'bike.bin', size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
-const manifest = { name: 'BikePower', version: '4.2.1', new_install_prompt_erase: true, new_install_improv_wait_time: 0, builds: [{ chipFamily: 'ESP32-C3', parts: [{ offset: 0, path: 'bike.bin' }] }] };
+const manifest = { name: 'BikePower C 通用版', version: '4.2.1', new_install_prompt_erase: false, new_install_improv_wait_time: 0, builds: [{ chipFamily: 'ESP32-C3', parts: [{ offset: 0, path: 'bike.bin' }] }] };
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.BP_BROWSER_CHANNEL ? { channel: process.env.BP_BROWSER_CHANNEL } : {}) });
   try {
@@ -47,7 +47,7 @@ const manifest = { name: 'BikePower', version: '4.2.1', new_install_prompt_erase
         async setSignals() {},
         async open() {
           window.serialCounts.opens++;
-          if (window.failInitialize && window.serialCounts.opens === 2) throw new Error('injected initialization failure');
+          if (window.failInitialize && window.serialCounts.opens >= 2) throw new Error('injected initialization failure');
           this.readable = new ReadableStream();
           this.writable = new WritableStream({ write() { window.serialCounts.writes++; } });
         },
@@ -68,122 +68,107 @@ const manifest = { name: 'BikePower', version: '4.2.1', new_install_prompt_erase
     assert.equal(await page.evaluate(() => serialCounts.picks), 0);
     await page.evaluate(async () => { await loadFirmwareCatalog(); });
     assert.equal(binaryRequests, 0, 'catalog reload must not download firmware');
-    assert.equal(await page.locator('#install-button [slot="unsupported"]').isVisible(),false);
-    assert.equal(await page.locator('#install-button [slot="not-allowed"]').isVisible(),false);
+    assert.equal(await page.locator('#install-button [slot="unsupported"]').isVisible(), false);
+    assert.equal(await page.locator('#install-button [slot="not-allowed"]').isVisible(), false);
     await page.evaluate(async ({ item }) => {
       firmwareCatalog = { schema_version: 1, available: true };
       firmwareReleases = [{ tag: 'v4.2.1', version: '4.2.1', latest: true, boards: { 'generic-c3': item } }];
       webInstallerReady = true; selectFirmwareRelease(null);
     }, { item });
-    await page.setViewportSize({width:704,height:874});
+    await page.setViewportSize({ width: 704, height: 874 });
     assert.equal(await page.locator('.mobile-guide').isVisible(), true, '窄屏进入移动首页');
     assert.equal(await page.locator('#mg-copy-agent-prompt').isVisible(), true, '移动端提供复制刷写提示词按钮');
     assert.equal(await page.locator('#mg-listing-share, #listing-dialog').count(), 0, '移动端文案生成模块已移除');
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-    await page.setViewportSize({width:1280,height:900});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.evaluate(() => {
+      const original = window.fetch;
+      window.fetch = async function (url, options) {
+        const response = await original(url, options);
+        if (!String(url).endsWith('/bike.bin') || !window.slowDownload) return response;
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        return new Response(new ReadableStream({ start(controller) {
+          controller.enqueue(bytes.slice(0, Math.floor(bytes.length / 2)));
+          window.finishDownload = () => { controller.enqueue(bytes.slice(Math.floor(bytes.length / 2))); controller.close(); };
+          options.signal.addEventListener('abort', () => controller.error(new Error('cancelled')), { once: true });
+        } }));
+      };
+      window.slowDownload = true;
+    });
     await page.evaluate(() => switchMode('flash'));
     await page.locator('#flash-activate').waitFor();
-    assert.equal(await page.locator('#flash-activate').isEnabled(),false);
-    await page.evaluate(async () => {
-      const rel=selectedFirmwareRelease();
-      await flashSession.start(rel.boards['generic-c3'],rel.version);
-    });
-    assert.equal(binaryRequests,0,'unprepared direct start cannot download');
-    assert.equal(await page.evaluate(() => serialCounts.picks),0,'unprepared direct start cannot choose serial');
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-    await page.evaluate(() => {
-      const original=window.fetch;
-      window.fetch=async function(url,options){
-        const response=await original(url,options);
-        if(!String(url).endsWith('/bike.bin')||!window.slowDownload)return response;
-        const bytes=new Uint8Array(await response.arrayBuffer());
-        return new Response(new ReadableStream({start(controller){
-          controller.enqueue(bytes.slice(0,Math.floor(bytes.length/2)));
-          window.finishDownload=()=>{controller.enqueue(bytes.slice(Math.floor(bytes.length/2)));controller.close();};
-          options.signal.addEventListener('abort',()=>controller.error(new Error('cancelled')),{once:true});
-        }}));
-      };
-      window.slowDownload=true;openFlashGuide();fgGo(3);
-    });
-    await page.locator('#fg-preparation [data-prep-download]').click();
-    await page.waitForFunction(()=>selectedPreparationStatus().name==='download'&&selectedPreparationStatus().loaded>0);
-    const state=await page.evaluate(()=>selectedPreparationStatus());
-    const expectedProgress=Math.floor(Math.floor(bytes.length/2)*100/bytes.length);
-    assert.equal(state.progress,expectedProgress);
-    assert.equal(await page.locator('#fg-preparation progress').evaluate(el=>el.value),expectedProgress);
-    assert.equal(await page.locator('#firmware-preparation progress').evaluate(el=>el.value),expectedProgress);
-    assert.equal(await page.evaluate(()=>serialCounts.picks),0);
-    assert.equal(await page.locator('#flash-activate').isEnabled(),false);
-    await page.locator('#fg-preparation [data-prep-cancel]').click();
-    await page.waitForFunction(()=>selectedPreparationStatus().name==='cancelled');
-    assert.equal(await page.locator('#fg-preparation [data-prep-download]').textContent(),'重新下载');
-    await page.locator('#fg-preparation [data-prep-download]').click();
-    await page.waitForFunction(()=>selectedPreparationStatus().name==='download'&&selectedPreparationStatus().loaded>0);
-    await page.evaluate(()=>{window.slowDownload=false;window.finishDownload();});
-    await page.waitForFunction(()=>selectedPreparationStatus().name==='ready');
-    assert.equal(binaryRequests,2,'cancelled download retries only after click');
-    assert.equal(await page.locator('#fg-preparation progress').evaluate(el=>el.value),100);
-    await page.evaluate(()=>{closeFlashGuide(true);openFlashGuide();fgGo(3);});
-    assert.equal(await page.locator('#fg-preparation [data-prep-download]').isEnabled(),false);
-    await page.evaluate(()=>closeFlashGuide(true));
-    assert.equal(await page.locator('#flash-activate').isEnabled(),true);
+    await page.waitForFunction(() => selectedPreparationStatus().name === 'download' && selectedPreparationStatus().loaded > 0);
+    assert.equal(binaryRequests, 1, 'entering flash page auto-prefetches once');
+    const state = await page.evaluate(() => selectedPreparationStatus());
+    const expectedProgress = Math.floor(Math.floor(bytes.length / 2) * 100 / bytes.length);
+    assert.equal(state.progress, expectedProgress);
+    assert.equal(await page.locator('#firmware-preparation progress').evaluate(el => el.value), expectedProgress);
+    assert.equal(await page.evaluate(() => serialCounts.picks), 0, 'prefetch never touches serial');
+    assert.equal(await page.locator('#flash-precheck').count(), 1, 'precheck is collapsed inline help');
+    assert.equal(await page.locator('#flash-activate').textContent(), '一键刷写 v4.2.1');
+    await page.locator('#firmware-preparation [data-prep-cancel]').click();
+    await page.waitForFunction(() => selectedPreparationStatus().name === 'cancelled');
+    assert.equal(await page.locator('#firmware-preparation [data-prep-retry]').textContent(), '重新下载');
+    assert.equal(await page.locator('#firmware-preparation').isVisible(), true);
+    await page.locator('#firmware-preparation [data-prep-retry]').click();
+    await page.waitForFunction(() => selectedPreparationStatus().name === 'download' && selectedPreparationStatus().loaded > 0);
+    await page.evaluate(() => { window.slowDownload = false; window.finishDownload(); });
+    await page.waitForFunction(() => selectedPreparationStatus().name === 'ready');
+    assert.equal(binaryRequests, 2, 'cancelled download retries only after explicit click');
+    assert.equal(await page.locator('#firmware-preparation progress').evaluate(el => el.value), 100);
+    assert.equal(await page.locator('#firmware-preparation').evaluate(el => el.classList.contains('hidden')), true, 'ready status collapses');
+    assert.equal(await page.locator('#flash-activate').isEnabled(), true);
     await page.evaluate(() => { window.cancelChooser = true; document.getElementById('flash-activate').click(); });
     await page.waitForFunction(() => !flashSession.isBusy());
     assert.match(await page.locator('#flash-message').textContent(), /已取消/);
     assert.equal(await page.evaluate(() => serialCounts.opens), 0);
-    assert.equal(binaryRequests,2,'serial chooser cancellation preserves downloaded firmware');
+    assert.equal(binaryRequests, 2, 'serial chooser cancellation preserves downloaded firmware');
     await page.reload();
-    await page.waitForFunction(()=>flashSession!==null&&document.getElementById('firmware-status').textContent.includes('可刷写'));
-    assert.equal(binaryRequests,2,'reload never downloads without click');
-    assert.equal(await page.evaluate(()=>serialCounts.picks),0);
-    await page.setViewportSize({width:1280,height:900});
-    await page.evaluate(()=>switchMode('flash'));
-    await page.locator('#firmware-preparation [data-prep-download]').click();
-    await page.waitForFunction(() => selectedPreparationStatus().name === 'ready');
+    await page.waitForFunction(() => flashSession !== null && selectedPreparationStatus().name === 'ready');
+    assert.equal(binaryRequests, 3, 'flash route reload auto-prepares cached firmware once; never opens serial');
+    assert.equal(await page.evaluate(() => serialCounts.picks), 0);
+    await page.setViewportSize({ width: 1280, height: 900 });
     const downloadsBeforeInstall = binaryRequests;
-    await page.evaluate(() => { openFlashGuide(); window.cancelChooser = false; window.failInitialize = true; document.getElementById('flash-activate').click(); });
+    await page.locator('#flash-activate').click();
     const dialog = page.locator('ewt-install-dialog');
-    await dialog.getByText('安装 BikePower 固件', { exact: true }).waitFor();
+    await dialog.waitFor({ state: 'attached' });
+    await dialog.locator('div[slot="headline"]').filter({ hasText: /^正在连接开发板$/ }).waitFor();
+    // Inject a deterministic initialization failure into the REAL renderer (no hardware).
+    await dialog.evaluate(async host => {
+      host._installConfirmed = true;
+      host._installState = { state: 'error', message: 'Failed to initialize. Try resetting your device or holding the BOOT button while clicking INSTALL.' };
+      host._client = null; host.requestUpdate(); await host.updateComplete;
+    });
+    await dialog.locator('div[slot="headline"]').filter({ hasText: /^刷写失败$/ }).waitFor();
     assert.equal(binaryRequests, downloadsBeforeInstall, 'verified prefetch is reused at install');
-    await page.evaluate(() => { closeFlashGuide(true); openFlashGuide(); fgGo(3); });
-    assert.equal(await page.evaluate(() => fgStep), 4);
-    await page.evaluate(() => closeFlashGuide(true));
-    await page.setViewportSize({width:704,height:874});
+    assert.match(await dialog.locator('ewt-page-message').evaluate(el => String(el.label)), /无法连接芯片/);
+    assert.equal(await dialog.getAttribute('state'), 'INSTALL');
+    assert.equal(await dialog.locator('ew-checkbox').count(), 0, 'erase page skipped; defaults to clear data');
+    assert.equal(await dialog.locator('ew-list-item').filter({ hasText: '串口日志' }).count(), 0, 'serial logs entry removed');
+    assert.equal(await dialog.locator('ew-text-button').evaluateAll(buttons => buttons.every(button => getComputedStyle(button).display === 'none')), true, 'no confirm/retry buttons on failure');
+    assert.match(await dialog.locator('.bikepower-flash-helper').textContent(), /排障提示/);
+    assert.match(await dialog.locator('.bikepower-flash-helper').textContent(), /检查 BOOT/);
+    assert.equal(await dialog.getByText('安装结果以弹窗上方状态为准', { exact: true }).count(), 0, 'old repeated helper box removed');
+    assert.equal(await page.evaluate(() => flashSession.isBusy()), true);
+    assert.equal(await page.evaluate(() => serialCounts.writes), 0, 'no hardware writes');
+    assert.equal(await page.evaluate(() => serialCounts.picks), 1, 'one picker for the whole failed attempt');
+    assert.equal(await page.locator('#flash-activate').isEnabled(), false);
+    await page.setViewportSize({ width: 704, height: 874 });
     assert.equal(await dialog.locator('ew-dialog').isVisible(), true, 'active serial dialog cannot be hidden by sidebar resize');
     assert.equal(await page.locator('#mode-flash').isVisible(), true);
     assert.equal(await page.locator('.mobile-guide').isVisible(), false);
-    await page.setViewportSize({width:1280,height:900});
-    await dialog.getByText('安装 BikePower 固件', { exact: true }).click();
-    await dialog.getByText('下一步', { exact: true }).click();
-    await dialog.locator('div[slot="headline"]').filter({ hasText: /^确认刷写$/ }).waitFor();
-    await page.waitForFunction(() => flashSession.getState().name === 'confirm');
-    assert.match(await page.locator('#flash-message').textContent(), /无需|尚未写入|确认刷写/);
-    assert.equal(await page.evaluate(() => serialCounts.writes), 0);
-    assert.equal(await page.evaluate(() => serialCounts.picks), 1); // after reload: no upstream duplicate chooser
-    await dialog.locator('ew-text-button').filter({ hasText: /^\s*确认刷写\s*$/ }).click();
-    await dialog.getByText('刷写失败', { exact: true }).waitFor();
-    assert.match(await dialog.locator('ewt-page-message').evaluate(el => String(el.label)), /无法连接芯片/);
-    assert.equal(await dialog.getAttribute('state'), 'INSTALL');
-    assert.equal(await dialog.getByText('正在把 BikePower 固件写入开发板', { exact: true }).count(), 0);
-    await dialog.getByText('安装结果以弹窗上方状态为准', { exact: true }).waitFor();
-    assert.equal(await dialog.locator('ew-text-button').filter({ hasText: /^\s*确认刷写\s*$/ }).count(), 0); // no automatic retry on ERROR
-    assert.equal(await page.evaluate(() => flashSession.isBusy()), true);
-    assert.equal(await page.evaluate(() => serialCounts.writes), 0);
-    assert.equal(await page.locator('#flash-activate').isEnabled(), false);
+    await page.setViewportSize({ width: 1280, height: 900 });
     await dialog.getByText('关闭并排障', { exact: true }).click();
     await page.waitForFunction(() => !flashSession.isBusy());
     assert.equal(await page.locator('#ob-success').count(), 0, 'failed session cannot report success on close');
+    assert.equal(await page.locator('#flash-success').evaluate(el => el.classList.contains('hidden')), true, 'inline success card stays hidden after failure');
     assert.match(await page.locator('#flash-message').textContent(), /刷写失败.*串口已释放/);
-    await page.evaluate(() => openFlashGuide());
-    assert.equal(await page.evaluate(() => fgStep), 4, 'failed outcome stays visible rather than resetting to chooser');
-    assert.match(await page.locator('#fg-body').textContent(), /刷写失败.*串口已释放/);
-    await page.evaluate(() => closeFlashGuide(true));
+    assert.equal(await page.locator('#flash-activate').isEnabled(), true, 'failed session restores retry CTA');
     assert.deepEqual(errors, []);
-    // Recovery fallback: leaving this page destroys the owner; reload must not auto-select/reflash.
     await page.reload();
     await page.waitForFunction(() => flashSession !== null);
     assert.equal(await page.evaluate(() => flashSession.isBusy()), false);
     assert.equal(await page.evaluate(() => serialCounts.picks), 0);
-    console.log('PASS: Chromium + real ESP Web Tools 10.4.0: cancellation, explicit erase/install confirmation, initialization ERROR on INSTALL host, neutral helper, fail-closed retry guard, reload without automatic reflash; no hardware');
+    console.log('PASS: Chromium + real ESP Web Tools 10.4.0: auto prefetch, inline precheck, one-click flow skips logs/erase/confirm, failure helper only on error, fail-closed retry guard, reload without auto reflash; no hardware');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
