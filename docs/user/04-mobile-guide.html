@@ -1095,10 +1095,10 @@ button.st-item:hover{color:var(--strong);background:var(--panel)}
 
 /* ==================== 新手引导层：帮助菜单 / 欢迎卡环境检测 / 聚光灯 / 刷写向导 ==================== */
 .help-wrap{position:relative}
-.help-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px;border:0;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.help-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:0;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
 .help-btn:hover,.help-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--strong)}
-.help-q{display:inline-grid;place-items:center;width:18px;height:18px;color:var(--accent);font-family:var(--mono);font-weight:700}
-.help-caret{color:var(--faint);font-size:10px}
+.help-q{display:block;flex:0 0 auto;width:16px;height:16px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.help-caret{display:block;flex:0 0 auto;width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4.5px solid currentColor;color:var(--faint);transform:translateY(1px)}
 .help-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:300px;background:var(--panel);border:0;box-shadow:0 20px 50px rgba(0,0,0,calc(.6*var(--shadow-k)));text-align:left}
 .help-item{display:block;width:100%;text-align:left;padding:8px 16px;border:0;border-bottom:1px solid var(--line-soft);background:none;color:inherit;cursor:pointer}
 .help-item:hover{background:var(--panel-2)}
