@@ -10,7 +10,7 @@
 
 - 固件：v4.5.3 候选已编译通过；C + ESP-IDF v5.5.7 + NimBLE，ESP32-C3；真实桥接、模拟骑行/跑步、WiFi 配网门户、BLE 配置与遥测均已实现。
 - 最新修复：配置空白重复扫描、跑步里程逐拍截断、功率/踏频极值及设备分析解码不一致；Pages 长曲线光标改为有界查询。领域 6273/0，控制 mailbox、Badcase、页面审计/门户输入/恢复浏览器回归与 ESP-IDF 构建通过（应用 1,206,224 字节）；测试口径与待验项见[性能与边界复核](docs/dev/08-performance-boundaries.md)。
-- ESP-IDF 升级（2026-12-20）：框架由 v5.5.4 同线升至 v5.5.7。干净默认配置的通用板与 M5Stamp 变体均编译通过（应用 1,273,392 字节；5.5.4 干净通用板对照 1,206,368 字节）；host 6273/0、docs 门禁 53 PASS/2 WARN/0 FAIL、Badcase 0、配置一致性 276/0、GitHub 契约通过；2 项 BLE 契约/mailbox 回归因 Windows 不支持 `-fsanitize=address,undefined` 待 Linux/macOS 复跑。新增的 NimBLE 绑定/安全默认与收紧后的 GATT 缓存上限已记录到 CHANGELOG，真机配对/回连/绑定替换、启动耗时与双板烧录待复验。
+- ESP-IDF 升级（2026-12-20）：框架由 v5.5.4 同线升至 v5.5.7。干净默认配置的通用板与 M5Stamp 变体均编译通过（应用 1,273,392 字节；5.5.4 干净通用板对照 1,206,368 字节）；host 6273/0、docs 门禁 53 PASS/2 WARN/0 FAIL、Badcase 0、配置一致性 276/0、GitHub 契约通过；`test_ble_standard_contract.py` 与 `test_control_delivery.py` 用 zig cc（ASan/UBSan）在本机 Windows 复跑通过，全量门禁 60 PASS/2 WARN/0 FAIL，推送后 GitHub Actions CI 结论 success。新增的 NimBLE 绑定/安全默认与收紧后的 GATT 缓存上限已记录到 CHANGELOG，真机配对/回连/绑定替换、启动耗时与双板烧录待复验。
 - 刷写流程（2026-12-20）：网页刷写收敛为一键操作——进入刷写页自动预下载校验，主按钮“一键刷写 vX.Y.Z”（默认整片清除配置与绑定），ESP Web Tools 弹窗跳过列表/擦除/确认页并隐藏串口日志，仅显示阶段进度；成功合并为页内单张卡片，失败保留弹窗排障说明。相关文档与测试已同步。
 - 门户与 Pages：设备门户为前端三件套 `main/web/`（`scripts/inline_static.py` 编译时内联）；Pages 以 `tools/web/` 为唯一站点来源，`docs/user/04-mobile-guide.html` 由 `python3 scripts/tools/sync_user_docs.py` 生成；视频演示、固件刷写、BLE 工具与手机手册已上线。2026-12-20 完成 AI Hero 主题深化：新增 `--band` / `--accent-panel` / `--accent-line` / `--ring` 令牌与主题焦点环、首页五入口任务导航、整幅分段带、平面卡片、四栏站点地图页脚；门户中性表面与品牌色对齐 Pages 暖纸 / 暖黑。
 - 升级方式：当前固件升级走电脑端网页烧录，手机端不支持烧录。
