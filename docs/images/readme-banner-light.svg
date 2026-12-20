@@ -24,7 +24,7 @@
   </g>
   <g transform="translate(820 72)" font-family="'JetBrains Mono',Menlo,Consolas,monospace">
     <text x="0" y="0" font-size="11" font-weight="700" letter-spacing="1.8" fill="#625d54">LIVE SIGNAL / 1 HZ</text>
-    <text x="0" y="82" font-family="'DM Sans','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-2" fill="#171512">250<tspan font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="26" font-weight="700" fill="#7a5400"> W</tspan></text>
+    <text x="0" y="82" font-family="'DM Sans','PingFang SC','Noto Sans SC',Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-2" fill="#171512">300<tspan font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="26" font-weight="700" fill="#7a5400"> W</tspan></text>
     <path d="M0 112H368" fill="none" stroke="#171512" stroke-opacity=".12"/>
     <path d="M0 168L44 168L68 134L94 186L126 154L160 154L188 108L224 176L260 142L298 142L332 124L368 124" fill="none" stroke="#7a5400" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="188" cy="108" r="5" fill="#7a5400"/>
