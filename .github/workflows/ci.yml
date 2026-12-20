@@ -79,6 +79,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: BLE contract and mailbox regression
+        run: |
+          python3 tests/test_ble_standard_contract.py
+          python3 tests/test_control_delivery.py
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
