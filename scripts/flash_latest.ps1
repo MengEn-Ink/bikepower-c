@@ -9,7 +9,7 @@
 #   .\scripts\flash_latest.ps1 -NoBuild               # 跳过编译，直接烧录
 #   .\scripts\flash_latest.ps1 -Erase                 # 烧录前擦除整片 flash
 #   .\scripts\flash_latest.ps1 -Monitor               # 烧录后进入串口监视器
-#   .\scripts\flash_latest.ps1 -IdfPath "C:\Espressif\frameworks\esp-idf-v5.5.4"
+#   .\scripts\flash_latest.ps1 -IdfPath "C:\Espressif\frameworks\esp-idf-v5.5.7"
 #
 # 首次从旧分区切到当前 4MB factory 布局时使用 -Erase。
 
@@ -79,7 +79,7 @@ try {
 
     $IdfPath = Find-EspIdf -UserSpecified $IdfPath
     if ($null -eq $IdfPath) {
-        Die "找不到 ESP-IDF，请通过 -IdfPath 指定，或设置 IDF_PATH 环境变量。常见位置: C:\Espressif\frameworks\esp-idf-v5.5.4"
+        Die "找不到 ESP-IDF，请通过 -IdfPath 指定，或设置 IDF_PATH 环境变量。常见位置: C:\Espressif\frameworks\esp-idf-v5.5.7"
     }
 
     Activate-IdfEnv -IdfPath $IdfPath

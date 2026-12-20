@@ -1,6 +1,6 @@
 # 固件防提取 / 防反编译方案
 
-> 面向 BikePower C（ESP32-C3 + ESP-IDF v5.5.4）。
+> 面向 BikePower C（ESP32-C3 + ESP-IDF v5.5.7）。
 > 本文整理固件保护的完整方案，并标注当前实现状态。
 > 状态图例：✅ 已实现 ｜ ⬜ 未实现（可选）｜ ⚠️ 不可逆 / 需评估
 
@@ -47,14 +47,14 @@
 
 - 编译层加固**只抬高门槛，挡不住有 esptool 的人**：任意人接串口都能 `read_flash` 把固件 dump 出来并反汇编。
 - 字符串常量（如配网页 HTML、日志文本）在 `.bin` 中仍可见。
-- 当前 `CONFIG_ESP_COREDUMP_STACK_SIZE=1024`；官方 v5.5.4 指南建议独立栈大于 1300 字节。它是待验证的崩溃取证可靠性风险，不代表已复现崩溃；调整到 1536/2048 前须量化常驻内存并在隔离镜像中触发 panic、验证完整 dump 与符号化，不能直接改生产配置冒称已验收。
+- 当前 `CONFIG_ESP_COREDUMP_STACK_SIZE=1024`；官方 v5.5.x 指南建议独立栈大于 1300 字节。它是待验证的崩溃取证可靠性风险，不代表已复现崩溃；调整到 1536/2048 前须量化常驻内存并在隔离镜像中触发 panic、验证完整 dump 与符号化，不能直接改生产配置冒称已验收。
 - 要真正做到"读出来是密文"，必须上硬件层 Flash 加密（方案 A/B）。
 
 ---
 
 ## 四、方案 A：Flash 加密（⬜ 未实现，⚠️ 不可逆）
 
-防提取的核心。ESP32-C3 使用 XTS-AES-128，采用 256 位总密钥并保存在受保护 eFuse 中；不能误称 AES-256-XTS。见 [IDF v5.5.4 Flash 加密说明](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32c3/security/flash-encryption.html)。
+防提取的核心。ESP32-C3 使用 XTS-AES-128，采用 256 位总密钥并保存在受保护 eFuse 中；不能误称 AES-256-XTS。见 [IDF v5.5.7 Flash 加密说明](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32c3/security/flash-encryption.html)。
 
 ```
 CONFIG_SECURE_FLASH_ENC_ENABLED=y
@@ -69,7 +69,7 @@ CONFIG_SECURE_FLASH_ENCRYPTION_MODE_RELEASE=y
 ### 对本项目的冲突点（需改造）
 
 1. **不可逆配置**：eFuse 与下载通道限制需要单独设计。Flash 加密限制明文更新；拒绝未签名固件由 Secure Boot 实现，不能混为同一功能。
-2. **coredump 路径需改造**：加密分区不能用原串口原始 Flash 读取流程直接分析，但不是必然失效。官方支持设备侧解密读取后交给分析工具；需验证授权、分区和完整排障链路，见 [Core Dump 指南](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32c3/api-guides/core_dump.html)。
+2. **coredump 路径需改造**：加密分区不能用原串口原始 Flash 读取流程直接分析，但不是必然失效。官方支持设备侧解密读取后交给分析工具；需验证授权、分区和完整排障链路，见 [Core Dump 指南](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32c3/api-guides/core_dump.html)。
 3. **网页刷写冲突**：本项目设备内 OTA 已移除；当前通用 merged-bin 网页刷写不能直接套用加密量产流程。密钥与镜像分发需另行设计。
 4. **量产流程需验证**：按设备密钥生成方式、下载模式与是否启用 Secure Boot 选择流程；本项目不自动烧 eFuse、关闭调试口或改变现有升级通道。
 

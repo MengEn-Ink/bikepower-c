@@ -69,7 +69,7 @@
   <rect x="56" y="488" width="6" height="72" rx="3" fill="#f5c451"/>
   <g font-family="'DM Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',Arial,sans-serif">
     <text x="82" y="514" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" font-weight="700" letter-spacing="1.4" fill="#f5c451">03 / PLATFORM</text>
-    <text x="82" y="542" font-size="16" font-weight="600" fill="#f6f1e7">ESP-IDF v5.5.4 · FreeRTOS · NimBLE · NVS · WiFi · GPIO</text>
+    <text x="82" y="542" font-size="16" font-weight="600" fill="#f6f1e7">ESP-IDF v5.5.7 · FreeRTOS · NimBLE · NVS · WiFi · GPIO</text>
     <text x="884" y="542" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#a49e92">ESP32-C3 / GENERIC + M5STAMP</text>
   </g>
   <text x="56" y="586" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="10" fill="#746e64">边界原则：射频只经 radio_ctrl，配置只经事务，BLE 回调不做持久化。</text>

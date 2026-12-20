@@ -9,7 +9,7 @@
 #   .\scripts\build_all.ps1 -DryRun            # 预览，不编译不写文件
 #   .\scripts\build_all.ps1 -SkipChecks        # 跳过构建前测试门禁
 #   .\scripts\build_all.ps1 -SkipHostTest      # 跳过 host 单测
-#   .\scripts\build_all.ps1 -IdfPath "C:\Espressif\frameworks\esp-idf-v5.5.4"
+#   .\scripts\build_all.ps1 -IdfPath "C:\Espressif\frameworks\esp-idf-v5.5.7"
 #
 # 产物输出到 build\release\ 目录。
 
@@ -334,8 +334,8 @@ if ($null -eq $IdfPath) {
     Write-Fail "找不到 ESP-IDF 环境"
     Write-Host "  请通过 -IdfPath 指定 ESP-IDF 安装目录，或设置 IDF_PATH 环境变量。" -ForegroundColor Yellow
     Write-Host "  常见安装位置:" -ForegroundColor Yellow
-    Write-Host "    - C:\Espressif\frameworks\esp-idf-v5.5.4" -ForegroundColor Yellow
-    Write-Host "    - %USERPROFILE%\esp\esp-idf-v5.5.4" -ForegroundColor Yellow
+    Write-Host "    - C:\Espressif\frameworks\esp-idf-v5.5.7" -ForegroundColor Yellow
+    Write-Host "    - %USERPROFILE%\esp\esp-idf-v5.5.7" -ForegroundColor Yellow
     exit 1
 }
 

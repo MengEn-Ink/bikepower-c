@@ -54,7 +54,7 @@ function Get-IdfCandidatesFromDir {
     if (-not (Test-Path $ParentDir)) { return @() }
     $dirs = Get-ChildItem -Path $ParentDir -Directory -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match "^esp-idf" -and (Test-Path (Join-Path $_.FullName "tools\idf.py")) }
-    # 按目录名降序（esp-idf-v5.5.4 > esp-idf-v5.5.1 > esp-idf）
+    # 按目录名降序（esp-idf-v5.5.7 > esp-idf-v5.5.4 > esp-idf）
     return ($dirs | Sort-Object Name -Descending | ForEach-Object { $_.FullName })
 }
 

@@ -1,6 +1,6 @@
 /**
  * BikePower 应用状态机
- * 运行环境：ESP-IDF v5.5.4
+ * 运行环境：ESP-IDF v5.5.7
  */
 #pragma once
 

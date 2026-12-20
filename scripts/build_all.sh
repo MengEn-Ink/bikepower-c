@@ -17,7 +17,7 @@ PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 RELEASE_DIR="$PROJECT_DIR/build/release"
 DEVICE_ACCEPTANCE_DIR="${DEVICE_ACCEPTANCE_DIR:-$PROJECT_DIR/tests/reports}"
 # 优先使用环境变量 IDF_PATH，默认 macOS 路径
-IDF_PATH="${IDF_PATH:-$HOME/esp/esp-idf-v5.5.4}"
+IDF_PATH="${IDF_PATH:-$HOME/esp/esp-idf-v5.5.7}"
 
 usage() {
     cat <<'EOF'
@@ -163,7 +163,7 @@ fi
 # 激活 ESP-IDF 环境
 if [ ! -f "$IDF_PATH/export.sh" ]; then
     echo "错误：找不到ESP-IDF环境，$IDF_PATH/export.sh 不存在"
-    echo "请设置IDF_PATH环境变量指向ESP-IDF v5.5.x安装目录，或安装到默认路径 $HOME/esp/esp-idf-v5.5.4"
+    echo "请设置IDF_PATH环境变量指向ESP-IDF v5.5.x安装目录，或安装到默认路径 $HOME/esp/esp-idf-v5.5.7"
     exit 1
 fi
 echo "激活ESP-IDF环境: $IDF_PATH"

@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/MengEn-Ink/bikepower-c/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/MengEn-Ink/bikepower-c/ci.yml?branch=main&amp;style=flat-square&amp;labelColor=171512&amp;color=f5c451"></a>
   <img alt="ESP32-C3" src="https://img.shields.io/badge/ESP32--C3-BLE%205.0-f5c451?style=flat-square&amp;labelColor=171512">
-  <img alt="C11" src="https://img.shields.io/badge/C11-ESP--IDF%205.5.4-f5c451?style=flat-square&amp;labelColor=171512">
+  <img alt="C11" src="https://img.shields.io/badge/C11-ESP--IDF%205.5.7-f5c451?style=flat-square&amp;labelColor=171512">
   <img alt="Source" src="https://img.shields.io/badge/source-v4.5.3-f5c451?style=flat-square&amp;labelColor=171512">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-f5c451?style=flat-square&amp;labelColor=171512"></a>
 </p>
@@ -34,7 +34,7 @@ BikePower C 面向的从来不只是“能连上”。它更关心三件事：�
 
 | 维度 | BikePower C |
 |---|---|
-| 形态 | ESP32-C3 单板，C11 + ESP-IDF v5.5.4 + NimBLE |
+| 形态 | ESP32-C3 单板，C11 + ESP-IDF v5.5.7 + NimBLE |
 | 协议 | BLE 5.0 · CPS · HRS · CSC · FTMS · DIS |
 | 链路 | 2 个下游客户端 + 1 个上游 CPS 功率计 |
 | 骑行 | 固定功率、配速机器人、FTMS ERG、真实功率计桥接 |
@@ -104,7 +104,7 @@ BOOT 按钮 ──长按确认── SoftAP ── 手机配置页 ── NVS
 
 ## 06 · 开发与验证
 
-准备 ESP-IDF v5.5.4 后：
+准备 ESP-IDF v5.5.7 后：
 
 ```bash
 idf.py build
@@ -162,5 +162,5 @@ python3 scripts/tools/serve_ble_monitor.py
 物理按钮、LED 灯效、真实功率计物理断电恢复和第三方 App 兼容性仍需按设备实际验证；自动化通过不等于全部硬件验收通过。精确构建、验收和发行状态以 [PROGRESS](PROGRESS.md) 与对应镜像证据为准。
 
 <p align="center">
-  <sub>BikePower C · C11 / ESP-IDF v5.5.4 / NimBLE · 为每一次踩踏，留下一条可验证的信号。</sub>
+  <sub>BikePower C · C11 / ESP-IDF v5.5.7 / NimBLE · 为每一次踩踏，留下一条可验证的信号。</sub>
 </p>

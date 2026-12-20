@@ -20,7 +20,7 @@
     <rect x="72" y="94" width="58" height="3" fill="#7a5400"/>
     <text x="72" y="184" font-size="76" font-weight="800" letter-spacing="-3" fill="#171512">BikePower<tspan fill="#7a5400"> C</tspan></text>
     <text x="75" y="232" font-size="27" font-weight="600" fill="#3d3933">把骑行数据，变成可控的信号。</text>
-    <text x="75" y="310" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="11" font-weight="600" letter-spacing="1.2" fill="#746e64">C11 · ESP-IDF v5.5.4 · NIMBLE</text>
+    <text x="75" y="310" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="11" font-weight="600" letter-spacing="1.2" fill="#746e64">C11 · ESP-IDF v5.5.7 · NIMBLE</text>
   </g>
   <g transform="translate(820 72)" font-family="'JetBrains Mono',Menlo,Consolas,monospace">
     <text x="0" y="0" font-size="11" font-weight="700" letter-spacing="1.8" fill="#625d54">LIVE SIGNAL / 1 HZ</text>

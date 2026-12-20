@@ -1,5 +1,5 @@
 # BikePower C / ESP-IDF + NimBLE
-# 目标基线：ESP-IDF v5.5.4（本地工具链），目标芯片 ESP32-C3
+# 目标基线：ESP-IDF v5.5.7（本地工具链），目标芯片 ESP32-C3
 cmake_minimum_required(VERSION 3.16)
 
 # 强制 PROJECT_VER 从 bikepower_config.h 提取，确保 esp_app_desc.version

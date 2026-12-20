@@ -124,7 +124,7 @@ detect_idf_path() {
     fi
     if [ -n "$home_dir" ]; then
         candidates+=(
-            "$home_dir/esp/esp-idf-v5.5.4"
+            "$home_dir/esp/esp-idf-v5.5.7"
         )
     fi
     candidates+=(
@@ -248,7 +248,7 @@ prepare_board_defaults() {
     rm -f "$PROJECT_DIR/sdkconfig.flash.board" "$PROJECT_DIR/sdkconfig"
 }
 
-IDF_DETECTED="$(detect_idf_path)" || die "找不到 ESP-IDF，请设置 IDF_PATH，或准备 $HOME/esp/esp-idf-v5.5.4、$PROJECT_DIR/../esp32-power/esp-idf、$HOME/esp/esp-idf，或先激活 idf.py"
+IDF_DETECTED="$(detect_idf_path)" || die "找不到 ESP-IDF，请设置 IDF_PATH，或准备 $HOME/esp/esp-idf-v5.5.7、$PROJECT_DIR/../esp32-power/esp-idf、$HOME/esp/esp-idf，或先激活 idf.py"
 activate_idf "$IDF_DETECTED"
 
 if [ -z "$PORT" ]; then

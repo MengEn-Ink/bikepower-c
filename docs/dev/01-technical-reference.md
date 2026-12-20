@@ -5,7 +5,7 @@
 阅读顺序建议配合 [架构](../images/architecture.svg)、[主循环](../images/main-loop-flow.svg)、[按钮状态](../images/button-led-state.svg) 和 [WiFi 共存](../images/rf-wifi-flow.svg) 一起看。
 
 当前固件版本为 `v4.5.3`（候选，待发布），发行状态以 PROGRESS 为准。
-运行环境为 `ESP-IDF v5.5.4 + NimBLE + FreeRTOS`，目标芯片为 `ESP32-C3`。
+运行环境为 `ESP-IDF v5.5.7 + NimBLE + FreeRTOS`，目标芯片为 `ESP32-C3`。
 
 当前源码另提供独立只读遥测服务 `7a5a1000`：每秒统一发布内存、CPU 窗口、连接参数和发送计数，四组记录均不超过 20 字节。主任务采样，RSSI 由 NimBLE host 缓存；GATT 不同步查询 HCI。CPU 使用 FreeRTOS esp_timer 运行统计，Pages 状态页与常驻指标/窗口共用既有连接。布局、百分比口径和实物边界以 `main/ble_telemetry_service.c` 与 `tools/web/device-telemetry.js` 为准。
 
@@ -13,7 +13,7 @@
 
 `config_store_deserialize()` 先在 2048 字节缓冲内校验完整对象，深度最多8，拒绝重复键、转义键名、非法数值 token、整数溢出、尾部垃圾与缩窄溢出；查找仅作用于直接成员。名称值仍支持既有 Unicode/代理对解码，未知字段必须语法有效。已知整数业务越界仍按原迁移/夹紧规则处理，失败保持调用者配置，schema15、NVS与BLE布局不变。这不是任意通用 JSON 或 Unicode 键解析器。
 
-NimBLE私有头与在途指示字段集中在 `nimble_adapter`，仅adapter拥有私有include；调用需在host上下文，保持应用锁→host锁次序，不返回私有指针。生产仍为IDF5.5.4；5.5.6仅隔离候选。构建JS压缩采用固定rJSmin1.2.5纯Python函数并保留Apache2许可证，内联门户106831字节，110KiB预算未扩大；语法/浏览器检查仍独立。自动改进和未验边界见实施记录。
+NimBLE私有头与在途指示字段集中在 `nimble_adapter`，仅adapter拥有私有include；调用需在host上下文，保持应用锁→host锁次序，不返回私有指针。生产已升级为IDF5.5.7（自5.5.4同线补丁升级，升级复核见CHANGELOG）。构建JS压缩采用固定rJSmin1.2.5纯Python函数并保留Apache2许可证，内联门户106831字节，110KiB预算未扩大；语法/浏览器检查仍独立。自动改进和未验边界见实施记录。
 
 ## BLE持久绑定安全策略（4.3.3）
 

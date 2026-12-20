@@ -14,7 +14,7 @@
 #   .\scripts\dev.ps1 clean              # 清理构建目录
 #   .\scripts\dev.ps1 reconfigure        # 重新生成 CMake 配置
 #   .\scripts\dev.ps1 erase              # 擦除整片 flash
-#   .\scripts\dev.ps1 -IdfPath "C:\Espressif\frameworks\esp-idf-v5.5.4" build
+#   .\scripts\dev.ps1 -IdfPath "C:\Espressif\frameworks\esp-idf-v5.5.7" build
 #
 # 设计原则:
 #   - 不硬编码 ESP-IDF 路径，自动探测（见 idf_common.psm1）

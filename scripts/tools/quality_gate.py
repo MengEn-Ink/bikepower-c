@@ -10,7 +10,7 @@
 
 环境要求：
 - 已 source esp-idf/export.sh；或脚本自动按优先级探测路径激活。
-- IDF 探测优先级：$IDF_PATH 环境变量 → $HOME/esp/esp-idf-v5.5.4（macOS 默认）→ ../esp32-power/esp-idf（相邻项目布局）。
+- IDF 探测优先级：$IDF_PATH 环境变量 → $HOME/esp/esp-idf-v5.5.7（macOS 默认）→ ../esp32-power/esp-idf（相邻项目布局）。
 - 仅支持 ESP-IDF v5.5.x 版本。
 """
 
@@ -32,10 +32,10 @@ IDF_CANDIDATE_PATHS = [
     # 优先使用环境变量
     os.environ.get("IDF_PATH"),
     # Windows 默认安装路径
-    os.path.expandvars(r"%USERPROFILE%\esp\esp-idf-v5.5.4") if IS_WINDOWS else None,
-    r"C:\Espressif\frameworks\esp-idf-v5.5.4" if IS_WINDOWS else None,
+    os.path.expandvars(r"%USERPROFILE%\esp\esp-idf-v5.5.7") if IS_WINDOWS else None,
+    r"C:\Espressif\frameworks\esp-idf-v5.5.7" if IS_WINDOWS else None,
     # macOS 默认安装路径
-    os.path.expanduser("~/esp/esp-idf-v5.5.4") if not IS_WINDOWS else None,
+    os.path.expanduser("~/esp/esp-idf-v5.5.7") if not IS_WINDOWS else None,
     # 相邻项目布局（bikepower-c 和 esp32-power 在同一父目录）
     os.path.abspath(os.path.join(PROJECT, "..", "esp32-power", "esp-idf")),
 ]

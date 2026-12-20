@@ -1,6 +1,6 @@
 /**
  * 射频控制器：WiFi/BLE 共存配网（方案 C：不停 BLE 不重启）
- * 运行环境：ESP-IDF v5.5.4，目标芯片 ESP32-C3
+ * 运行环境：ESP-IDF v5.5.7，目标芯片 ESP32-C3
  *
  * ESP32-C3 coex 模块按时间片仲裁 WiFi/BLE 射频（sdkconfig 已启用 SW_COEXIST）。
  * v3.1.3 起采用方案 C：配网期间 BLE 保持在线继续通知，配置变更实时生效，无需重启设备。

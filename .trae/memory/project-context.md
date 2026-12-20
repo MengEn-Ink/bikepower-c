@@ -12,7 +12,7 @@ AI 助手在执行任务前必须先回顾此文档，严格按照历史要求�
 
 - BikePower 从 MicroPython（仓库 esp32-power）**完全重写**为 C + ESP-IDF + NimBLE。
 - 用户授权"全程你来设计开发"，分阶段（0-6）推进，每阶段编译 → 烧录 → 真机验证后提交推送。
-- 项目根目录以当前 Git 工作区为准，不在规则中绑定单台机器路径；ESP-IDF v5.5.4，当前固件 v4.5.3（源码版本），发行状态以 PROGRESS.md 为准。
+- 项目根目录以当前 Git 工作区为准，不在规则中绑定单台机器路径；ESP-IDF v5.5.7，当前固件 v4.5.3（源码版本），发行状态以 PROGRESS.md 为准。
 - MicroPython 专有约束（mpremote/gc/_thread/const/.mpy/部署 .py）**不适用**本项目。
 
 ---
@@ -67,7 +67,7 @@ AI 助手在执行任务前必须先回顾此文档，严格按照历史要求�
 
 | 决策 | 结论 | 日期 |
 |------|------|------|
-| 重写技术栈 | C + ESP-IDF v5.5.4 + NimBLE peripheral | 2026-06-13 |
+| 重写技术栈 | C + ESP-IDF v5.5.7 + NimBLE peripheral | 2026-06-13 |
 | 领域层独立组件 | components/bikepower_domain 可 host 单测（test/test_domain，断言数随用例增长） | 2026-06-12 |
 | BLE 五服务 | CPS+HRS+CSC+FTMS+DIS，FTMS 控制点 ERG（RequestControl/StartResume/SetTargetPower） | 2026-06-12 |
 | 按钮中断驱动 | ISR 仅 `xSemaphoreGiveFromISR`，去抖/计时在 button_task | 2026-06-12 |
@@ -115,6 +115,8 @@ AI 助手在执行任务前必须先回顾此文档，严格按照历史要求�
 - [WARNING] [2026-06-12] macOS 无 `timeout` 命令，串口抓取改用纯 Python 脚本。
 - [CRITICAL] [2026-06-12] heredoc（`python - <<'PY'`）在工具执行环境被注入污染导致 SyntaxError，必须写成脚本文件再运行。
 - [INFO] [2026-10-22] ESP-IDF 路径按 `IDF_PATH` → 当前平台标准目录 → 相邻项目目录 → 历史 Linux 目录探测；文档和命令不得假设单一用户目录。
+- [INFO] [2026-12-20] ESP-IDF 基线为 v5.5.7（本地 `D:\work\workspace\esp32-power\esp-idf-v5.5.7`，riscv32-esp-elf `esp-14.4.0_20261030`）；干净默认配置新增 NimBLE `SMP_HARDENED_REPAIRING`/`STORE_OVERFLOW_RR`/`DEFER_CONN_EVENTS_UNTIL_CONNECT` 等默认，GATT 缓存上限收紧为 SVCS/INCL_SVCS=8、CHRS/DSCS=58（当前最多 7 服务/约 46 特征），PHY 校准默认改 full；真机配对/回连/绑定替换与启动耗时待复验。
+- [WARNING] [2026-12-20] Windows 本地跑全量 `quality_gate.py`：host 单测需 make/gcc（可用 w64devkit 便携包，`cc.exe` 复制 gcc 即可）；`test_ble_standard_contract.py` 与 `test_control_delivery.py` 依赖 `cc -fsanitize=address,undefined`，mingw 不支持，需 Linux/macOS 复跑。Git Bash 下 `idf_tools.py` 拒绝 `MSYSTEM`，idf.py 构建请用 PowerShell 激活 IDF 环境后执行。
 
 ### 跑步模式 / 配置 schema
 - [INFO] [2026-07-07] 跑步模式可用性的最低闭环是速度/配速，不是坡度或 FTMS 控制；新增跑步能力先保持 RSC 路径简单，FTMS Treadmill Data / Control Point 只在目标 App 明确需要时再做。

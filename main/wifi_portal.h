@@ -1,6 +1,6 @@
 /**
  * WiFi 配网门户：HTTP 配置面板（esp_http_server）
- * 运行环境：ESP-IDF v5.5.4，目标芯片 ESP32-C3
+ * 运行环境：ESP-IDF v5.5.7，目标芯片 ESP32-C3
  *
  * SoftAP 启动由 radio_ctrl 统一管理；本模块只负责 HTTP 路由和页面。
  * 调用前必须已由 radio_ctrl 启动 SoftAP（v3.1.3 起为共存模式，BLE 仍在线）。
