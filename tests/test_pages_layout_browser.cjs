@@ -107,9 +107,9 @@ async function routeSite(page) {
         });
         assert.equal(surfaces.stripRadius, 0, '平台区使用整幅分段带');
         assert.ok(surfaces.stripBorderBottom >= 1, '平台分段带保留细分隔线');
-        assert.equal(surfaces.featureShadow, 'none', '功能卡片采用平面细线表面');
-        assert.ok(surfaces.featureBorder >= 1, '功能卡片保留 1px 边框');
-        assert.ok(surfaces.featureRadius <= 12, '功能卡片圆角收敛到 12px 内');
+        assert.notEqual(surfaces.featureShadow, 'none', '功能卡片使用柔和阴影而非 1px 描边');
+        assert.equal(surfaces.featureBorder, 0, '功能卡片移除 1px 描边');
+        assert.equal(surfaces.featureRadius, 16, '功能卡片圆角统一为 16px');
         assert.notEqual(surfaces.gridGap, '1px', '功能卡片不再依赖 1px 实线网格');
         assert.equal(await page.locator('#mode-home .home-tasks .task-row').count(), 5, '任务导航提供五个入口');
         assert.equal(await page.locator('#mode-home .home-footer .home-footer-col').count(), 4, '页脚提供四栏站点地图');

@@ -259,7 +259,14 @@ def main():
     check(".home-band{background:var(--band)" in experience_css, "首页使用整幅分段带节奏", failures)
     check(".task-row{" in experience_css and ".task-go{" in experience_css, "任务导航行与操作按钮有独立样式", failures)
     check(".home-footer-inner{display:grid" in experience_css, "页脚站点地图使用网格布局", failures)
-    check(".feature-grid article{border:1px solid var(--line)" in experience_css, "功能卡片采用 1px 细线平面表面", failures)
+    check(".feature-grid article{border:0;border-radius:16px;background:var(--panel);box-shadow:var(--surface-shadow-soft)}" in experience_css,
+          "功能卡片采用无描边柔和表面而非 1px 描边", failures)
+    check("--r-sm:8px" in html and "--r-md:12px" in html and "--r-lg:16px" in html and "--r-xl:20px" in html,
+          "圆角收敛为统一令牌阶梯", failures)
+    check("font-variant-numeric:tabular-nums lining-nums" in html and "font-variant-numeric:tabular-nums lining-nums" in experience_css,
+          "页面统一启用等宽数字", failures)
+    check("stroke-width:1.5" in html and "stroke-width:1.7" not in experience_css,
+          "UI 线性图标统一 1.5px 线宽", failures)
     # ---------- 网站文案与事实口径 ----------
     check("67 秒" not in html and "67秒" not in html and "67 SEC" not in html,
           "网站文案不再突出演示时长", failures)

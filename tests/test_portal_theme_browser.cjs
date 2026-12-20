@@ -63,7 +63,7 @@ const root = path.resolve(__dirname, '..');
         if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#themeToggle').click();
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${theme} 横向溢出`);
         assert.equal(await page.locator('#liveStatus').evaluate(node => getComputedStyle(node).color),
-          theme === 'dark' ? 'rgb(130, 216, 219)' : 'rgb(0, 106, 117)', '压缩后的状态类保留语义颜色');
+          theme === 'dark' ? 'rgb(130, 216, 219)' : 'rgb(47, 111, 120)', '压缩后的状态类保留语义颜色');
         assert.equal(await page.locator('.source-segment button b').first().evaluate(node => getComputedStyle(node).display),
           'block', '压缩后的后代伪类选择器保留分行');
         const contrastErrors = await page.evaluate(() => {
