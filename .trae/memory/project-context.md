@@ -115,7 +115,7 @@ AI 助手在执行任务前必须先回顾此文档，严格按照历史要求�
 - [WARNING] [2026-06-12] macOS 无 `timeout` 命令，串口抓取改用纯 Python 脚本。
 - [CRITICAL] [2026-06-12] heredoc（`python - <<'PY'`）在工具执行环境被注入污染导致 SyntaxError，必须写成脚本文件再运行。
 - [INFO] [2026-10-22] ESP-IDF 路径按 `IDF_PATH` → 当前平台标准目录 → 相邻项目目录 → 历史 Linux 目录探测；文档和命令不得假设单一用户目录。
-- [INFO] [2026-12-20] ESP-IDF 基线为 v5.5.7（本地 `D:\work\workspace\esp32-power\esp-idf-v5.5.7`，riscv32-esp-elf `esp-14.4.0_20261030`）；干净默认配置新增 NimBLE `SMP_HARDENED_REPAIRING`/`STORE_OVERFLOW_RR`/`DEFER_CONN_EVENTS_UNTIL_CONNECT` 等默认，GATT 缓存上限收紧为 SVCS/INCL_SVCS=8、CHRS/DSCS=58（当前最多 7 服务/约 46 特征），PHY 校准默认改 full；真机配对/回连/绑定替换与启动耗时待复验。
+- [INFO] [2026-12-20] ESP-IDF 基线为 v5.5.7（本地 `D:\work\workspace\esp32-power\esp-idf-v5.5.7`，riscv32-esp-elf `esp-14.4.0_20261030`）；干净默认配置新增 NimBLE `SMP_HARDENED_REPAIRING`/`STORE_OVERFLOW_RR`/`DEFER_CONN_EVENTS_UNTIL_CONNECT` 等默认，GATT 缓存上限收紧为 SVCS/INCL_SVCS=8、CHRS/DSCS=58（当前最多 7 服务/约 46 特征），PHY 校准默认改 full；2026-12-21 凌晨已在 COM205 通用板完成真机复验（备份 `build/device-audit/flash-before-idf557.bin` 后刷 5.5.7）：启动无 panic、复位到广播中位约 1.17s，selftest/config E2E/120s soak 均通过；未覆盖绑定满 4 轮换替换、SoftAP 物理长按共存、M5Stamp 实物板。
 - [WARNING] [2026-12-20] Windows 本地跑全量 `quality_gate.py`：host 单测用 w64devkit 的 make+gcc；`test_ble_standard_contract.py` 与 `test_control_delivery.py` 需要支持 `-fsanitize=address,undefined` 的 `cc`，mingw 不支持，改用 ziglang 的 `zig cc` 加转发 `cc.exe` 包装（`zig cc -o` 不自动补 `.exe`，包装需补；本机在 `D:\work\zigbin\cc.exe` + `D:\work\zigpy`）即可跑通全量门禁（60 PASS/2 WARN/0 FAIL）；CI 的 `quick-harness` 已在 ubuntu 自动跑这两项。Git Bash 下 `idf_tools.py` 拒绝 `MSYSTEM`，且 `wsl.exe` 被命令安全规则拦截，idf.py 构建请用 PowerShell 激活 IDF 环境后执行。
 
 ### 跑步模式 / 配置 schema
