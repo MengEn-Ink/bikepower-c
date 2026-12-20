@@ -1178,7 +1178,7 @@ button.st-item:hover{color:var(--strong);background:var(--panel)}
 .ob-tag.below{top:auto;bottom:-22px}
 @keyframes obHatch{0%{opacity:1}100%{opacity:0}}
 @keyframes obRing{0%,100%{box-shadow:0 0 0 3px rgba(245,196,81,.14)}50%{box-shadow:0 0 0 8px rgba(245,196,81,.24)}}
-.ob-pop{position:fixed;z-index:90;width:min(380px,86vw);background:var(--panel);border:0;box-shadow:0 24px 60px rgba(0,0,0,calc(.6*var(--shadow-k)));outline:none;animation:obRise .22s cubic-bezier(.2,.7,.2,.1) both}
+.ob-pop{position:fixed;z-index:90;width:min(380px,86vw);background:var(--panel);border:0;border-radius:16px;box-shadow:var(--surface-shadow);outline:none;overflow:hidden;animation:obRise .22s cubic-bezier(.2,.7,.2,.1) both}
 .ob-pop:focus{outline:1px solid var(--accent);outline-offset:2px}
 @keyframes obRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .ob-pop.kicker-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0}
@@ -1199,15 +1199,15 @@ button.st-item:hover{color:var(--strong);background:var(--panel)}
 .tour-points .tp:last-child{border-bottom:0}
 .tour-points dt{font-weight:700;color:var(--strong)}
 .tour-points dd{margin:0;color:var(--muted)}
-.tour-foot{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-top:12px;border-top:1px solid var(--line-soft)}
-.tour-dots{display:flex;gap:4px}
-.tour-dots i{display:block;height:3px;width:10px;background:var(--line-soft)}
+.tour-foot{display:flex;align-items:center;gap:8px;padding:12px 14px;margin-top:12px;border-top:1px solid var(--line-soft);flex-wrap:nowrap}
+.tour-dots{display:flex;gap:3px;flex:0 0 auto}
+.tour-dots i{display:block;height:3px;width:8px;background:var(--line-soft)}
 .tour-dots i.done{background:var(--faint)}
-.tour-dots i.cur{width:20px;background:var(--accent)}
-.tour-never{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+.tour-dots i.cur{width:16px;background:var(--accent)}
+.tour-never{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;flex:0 0 auto}
 .tour-never input{accent-color:var(--accent)}
-.tour-nav{margin-left:auto;display:flex;gap:6px}
-.tour-nav .btn{height:32px;padding:0 12px;font-size:13px;border-radius:0}
+.tour-nav{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
+.tour-nav .btn{height:36px;min-height:36px;padding:0 10px;font-size:13px;border-radius:8px;white-space:nowrap}
 .tour-nav .btn.primary{font-weight:700}
 
 /* 手动下载：原生进度条只使用实际收到的字节；校验阶段保持不确定状态。 */
@@ -1676,7 +1676,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
         </button>
         <div class="help-menu hidden" id="help-menu" role="menu" aria-label="帮助与新手引导">
           <button class="help-item" type="button" role="menuitem" data-theme-follow onclick="closeHelpMenu();followSystemTheme()"><b>主题跟随系统</b><span id="help-theme-state">当前：<em>暗色</em> · 跟随系统</span></button>
-          <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();startOnboardingTour()"><b>重新开始新手引导</b><span>6 步界面导览 · 可随时退出</span></button>
+          <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();startOnboardingTour()"><b>重新开始新手引导</b><span>按当前界面逐步导览 · 可随时退出</span></button>
           <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();openFlashPrecheck()"><b>刷写前检查</b><span>插线 → 一键刷写 → 连接蓝牙</span></button>
           <button class="help-item" type="button" role="menuitem" onclick="closeHelpMenu();openGate({force:true})"><b>连接蓝牙设备</b><span>已授权设备与选择新设备</span></button>
           <a class="help-item" href="https://github.com/MengEn-Ink/bikepower-c" target="_blank" rel="noopener noreferrer" role="menuitem" onclick="closeHelpMenu()"><b>GitHub 仓库</b><span>MengEn-Ink/bikepower-c</span></a>
@@ -1955,7 +1955,7 @@ body.ide-wide .hero-value{font-size:clamp(56px,min(8vw,11vh),150px)}
             <div class="swap-board-row"><label for="firmware-board" id="firmware-board-wrap">板型</label><select id="firmware-board" onchange="renderSelectedFirmware()"><option value="generic-c3" selected>通用 ESP32-C3</option></select></div>
           </div>
           <div class="swap-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
-          <div class="swap-panel swap-to" id="fw-pick" data-kind="latest">
+          <div class="swap-panel swap-to" id="fw-pick" data-kind="latest" data-tour="flash-target">
             <div class="swap-panel-head"><span>目标固件</span><span class="swap-panel-meta" id="fw-pick-k">即将写入 · 最新版本</span></div>
             <div class="swap-row">
               <span class="swap-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.4-8 8-4.6-.6-8-3.5-8-8V7z"/><path d="M9 12l2 2 4-4"/></svg></span>
@@ -6882,30 +6882,35 @@ function initIdeShell(){
   applyIdeLayout();renderIdeStatus();
 }
 
-/* ==================== 新手引导：欢迎卡环境检测 / 6 步聚光灯导览 / 刷写向导 / 刷写后衔接蓝牙 ==================== */
+/* ==================== 新手引导：欢迎卡环境检测 / 自适应聚光灯导览 / 刷写前检查 / 刷写后衔接蓝牙 ==================== */
 // 版本号写进 localStorage key：以后引导升级只给新版本用户再展示新步骤。
 const ONBOARDING_VERSION="1";
 const ONBOARDING_KEY="bikepower.onboarding.v1";
 const OB_STATUS_ZH={new:"未开始",in_progress:"进行中",completed:"已完成",skipped:"已跳过"};
 const OB_TOUR=[
-  {target:"pill",mode:null,kicker:"01 · 主连接",tag:"header › #link-capsule",title:"右上角是蓝牙连接胶囊",
-   body:"整个工具台只有一条主连接：蓝牙。点这里连接开发板，之后切换任何页面都保持连接。",
-   points:[["绿点","已连接，点开可看厂商 / 型号 / 固件"],["红点","已断开，点一下即可重连"],["黄点","连接中，或正在镜像其他标签页"]],place:"bottom-end"},
-  {target:"nav",mode:null,kicker:"02 · 工具导航",tag:"nav.mode-select",title:"顶部是 7 个工具，按任务切换",
-   body:"第一次使用按这个顺序走就够了：",
-   points:[["固件刷写","只有这一页用 USB 串口"],["实时监控","确认功率 / 踏频 / 心率在更新"],["设备比对","把参考设备复制成模板写入开发板"],["健康检查","出问题时一键导出诊断报告"]],place:"bottom"},
-  {target:"rail",mode:"connect",kicker:"03 · 左侧资源栏",tag:"aside.monitor-rail",title:"左侧是当前设备与操作入口",
-   body:"每个工具页的左栏放“对谁操作”：设备身份、连接状态、扫描 / 已授权设备 / 模板库。按 Ctrl+B 可收起。",
-   points:[["扫描并连接设备","首次使用，会打开浏览器的蓝牙选择窗口"],["已授权设备","授权过的设备一键直连，不再弹窗"]],place:"right"},
-  {target:"stage",mode:"connect",kicker:"04 · 主工作区",tag:"main.signal-stage",title:"中间是实时数据",
-   body:"连接后，功率、踏频、心率沿同一条时间轴滚动。没有连接时这里只显示“会出现什么”，不会用演示值冒充设备数据。",
-   points:[["大号读数","最新一条功率通知（W）"],["曲线","30 秒 / 2 分 / 10 分 / 全程，可导出 CSV"]],place:"left"},
-  {target:"panel",mode:"connect",kicker:"05 · 底部常驻工具窗",tag:"section#ide-dock",title:"底部 4 个窗口，任何页面都在",
-   body:"按 Ctrl+J 展开 / 收起。",
-   points:[["GATT 服务","设备提供的全部服务与特征，附中文解释"],["开发板 NVS 配置","直接读写开发板保存的参数"],["模板库","复制下来的设备身份，存在本浏览器"],["事件日志","连接、写入、报错都记在这里"]],place:"top",openDock:"gatt"},
-  {target:"help",mode:null,kicker:"06 · 随时回来",tag:"button#help-btn",title:"忘了怎么用？从“帮助”重新开始",
-   body:"帮助菜单里可以重新开始新手引导、打开刷写前检查、显示欢迎卡。使用手册首页也有同样的入口。",points:[],place:"bottom-end"},
+  {target:"pill",mode:null,kicker:"主连接",tag:"header › #link-capsule",title:"右上角是蓝牙连接胶囊",
+   body:"整个工具台只有一条蓝牙主连接。点这里打开连接门：未授权时选择开发板，授权后可一键直连；切到其他页面也保持连接。",
+   points:[["未连接","金色按钮：点开选设备；连接后显示设备名与固件"],["已连接","绿点表示在线；点开可看厂商 / 型号 / 固件或断开"],["异常态","琥珀 = 连接中或镜像标签页；红点 = 已断开"]],place:"bottom-end"},
+  {target:"nav",mode:null,kicker:"工具导航",tag:"nav.mode-select",title:"顶部按任务切换：刷写、监控、诊断与手册",
+   body:"未连接蓝牙时只显示首页、固件刷写与使用手册；连接后实时监控和诊断菜单才会出现。",
+   points:[["固件刷写","只有这一页使用 USB 串口，一键写入全量固件"],["实时监控","连接后确认功率 / 踏频 / 心率持续更新"],["诊断","连接后展开：设备比对 / 设备状态 / 通知检查器 / 健康检查"],["使用手册","16 章说明、操作演示与故障排查，随时可查"]],place:"bottom"},
+  {target:"flash-target",mode:"flash",kicker:"一键刷写",tag:"#fw-pick",title:"刷写固件：选好目标，点一次“一键刷写”",
+   body:"在目标固件面板选择板型与版本，页面自动预下载并校验；点击“一键刷写”后在浏览器弹窗里选择开发板串口即可。",
+   points:[["选择版本","默认写入最新版；回滚旧版必须勾选风险确认"],["一键完成","自动清除配置与蓝牙绑定、写入并校验，无需逐页确认"],["完成后","设备重启约 3 秒，页面显示成功卡片并引导连接蓝牙"]],place:"right"},
+  {target:"rail",mode:"connect",requiresBle:true,kicker:"左侧设备栏",tag:"aside.monitor-rail",title:"左侧是当前设备与操作入口",
+   body:"连接后，左栏集中展示设备身份、连接状态和操作按钮；按 Ctrl+B 可收起侧栏。",
+   points:[["设备身份","厂商 / 型号 / 固件来自设备 DIS 真实信息"],["扫描并连接 / 已授权设备","首次会打开浏览器蓝牙选择窗口；授权过的可一键直连"],["打开模板库","把参考设备身份复制成模板，供设备比对写入"]],place:"right"},
+  {target:"stage",mode:"connect",requiresBle:true,kicker:"实时数据",tag:"main.signal-stage",title:"中间是实时数据与信号证据",
+   body:"只有真实 BLE 通知才会计数、绘图和计算证据；没有连接时只说明会出现什么，不会用演示值冒充设备数据。",
+   points:[["大号读数","最新一条功率通知（W），同时显示踏频与心率"],["曲线","功率 / 踏频 / 心率；30 秒 / 2 分 / 10 分 / 全程，可暂停、导出 CSV"],["右侧证据","显示连接健康分、通知间隔与各服务数据新鲜度"]],place:"left"},
+  {target:"panel",mode:"connect",requiresBle:true,kicker:"底部工具窗",tag:"section#ide-dock",title:"底部 4 个工具窗，按 Ctrl+J 展开 / 收起",
+   body:"按 Ctrl+J 展开或收起底部面板；这里已先为你展开 GATT 服务窗口。",
+   points:[["GATT 服务","设备提供的服务与特征，附中文解释和实时解析值"],["开发板 NVS 配置","直接读取与保存开发板参数"],["模板库","复制下来的设备身份，保存在本浏览器"],["事件日志","连接、写入、报错等操作都记在这里"]],place:"top",openDock:"gatt"},
+  {target:"help",mode:null,kicker:"随时回来",tag:"button#help-btn",title:"忘了怎么用？从“帮助”重新开始",
+   body:"帮助菜单可重新开始本导览、打开刷写前检查、打开连接门，也能切换主题、查看快捷键和重置引导状态；使用手册首页也有入口。",points:[],place:"bottom-end"},
 ];
+/* 连接蓝牙后才展示监控相关步骤；未连接时只走连接 / 导航 / 刷写 / 帮助四步 */
+function obTourSteps(){return OB_TOUR.filter(step=>!step.requiresBle||bleUnlocked());}
 const FG_ERRORS={
   noPort:{title:"串口列表里看不到开发板",lead:"浏览器没发现新的 USB 串口，通常是线或占用的问题，按顺序排查：",
     steps:["换一根确定能传数据的 USB 线。只能充电的线插上后电脑完全看不到串口，这是最常见原因。","直接插在电脑接口上，先不要经过扩展坞或显示器上的 USB 口。","关闭 Arduino IDE、串口助手，以及其他打开了本站刷写页的标签页。","Windows：打开“设备管理器 → 端口 (COM 和 LPT)”，拔插时看有没有新增项；CH340 板需要先装驱动。","仍然没有：按住开发板 BOOT 键再插入 USB，强制进入下载模式后重试。"],
@@ -6970,13 +6975,13 @@ function renderGateEnv(){
   if(note)note.textContent="网页蓝牙："+(navigator.bluetooth?"API 可用，连接需主动授权":"当前浏览器不支持")+"；网页刷写："+("serial" in navigator?"Web Serial 可用，推荐桌面 Chrome / Edge":"当前浏览器不支持 Web Serial")+"。手机配置请连接开发板热点，使用 192.168.4.1；手册和演示可直接查看。";
 }
 
-/* ---- 6 步聚光灯导览 ---- */
-let tourIndex=null,tourNever=false,tourRectTimer=null;
+/* ---- 自适应聚光灯导览（随连接状态增减监控步骤） ---- */
+let tourIndex=null,tourNever=false,tourRectTimer=null,tourSteps=[];
 const obMobile=()=>typeof window!=="undefined"&&window.innerWidth<768;
 function obFindTarget(key){
   const list=document.querySelectorAll('[data-tour="'+key+'"]');
-  for(const el of list){if(el.getClientRects().length&&!el.classList.contains("hidden")&&el.offsetParent!==null)return el;}
-  return list[0]||null;
+  for(const el of list){const r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&!el.classList.contains("hidden")&&getComputedStyle(el).visibility!=="hidden")return el;}
+  return null;
 }
 function obEnsureScaffold(){
   let root=document.getElementById("ob-layer");
@@ -7044,40 +7049,52 @@ function obClearSpotlight(){
   $("ob-hole").classList.add("hidden");$("ob-pop").classList.add("hidden");$("ob-blocker").classList.add("hidden");
 }
 function tourCardHtml(step){
-  const dots=OB_TOUR.map((_,k)=>'<i class="'+(k===tourIndex?"cur":k<tourIndex?"done":"")+'"></i>').join("");
+  const total=tourSteps.length;
+  const kicker=String(tourIndex+1).padStart(2,"0")+" · "+step.kicker;
+  const dots=tourSteps.map((_,k)=>'<i class="'+(k===tourIndex?"cur":k<tourIndex?"done":"")+'"></i>').join("");
   const pts=step.points.length?'<dl class="tour-points">'+step.points.map(([k,v])=>'<div class="tp"><dt>'+escapeHtml(k)+'</dt><dd>'+escapeHtml(v)+'</dd></div>').join("")+'</dl>':"";
-  return '<div class="kicker-row"><span class="tour-kicker">'+escapeHtml(step.kicker)+'</span>'
+  return '<div class="kicker-row"><span class="tour-kicker">'+escapeHtml(kicker)+'</span>'
     +'<button type="button" class="tour-skip" onclick="endOnboardingTour(false)">跳过 <span class="mono">Esc</span></button></div>'
     +'<h3 class="tour-title" id="tour-title">'+escapeHtml(step.title)+'</h3>'
     +'<p class="tour-body">'+escapeHtml(step.body)+'</p>'+pts
-    +'<div class="tour-foot"><span class="tour-dots" aria-label="第 '+(tourIndex+1)+' 步，共 '+OB_TOUR.length+' 步">'+dots+'</span>'
+    +'<div class="tour-foot"><span class="tour-dots" aria-label="第 '+(tourIndex+1)+' 步，共 '+total+' 步">'+dots+'</span>'
     +'<label class="tour-never"><input type="checkbox"'+(tourNever?" checked":"")+' onchange="tourNever=this.checked">不再显示</label>'
     +'<span class="tour-nav">'
     +(tourIndex>0?'<button type="button" class="btn ghost" onclick="moveOnboardingTour(-1)">上一步</button>':"")
-    +'<button type="button" class="btn primary" onclick="'+(tourIndex<OB_TOUR.length-1?'moveOnboardingTour(1)':'endOnboardingTour(true)')+'">'+(tourIndex===OB_TOUR.length-1?"完成":"下一步 →")+'</button>'
+    +'<button type="button" class="btn primary" onclick="'+(tourIndex<total-1?'moveOnboardingTour(1)':'endOnboardingTour(true)')+'">'+(tourIndex===total-1?"完成":"下一步 →")+'</button>'
     +'</span></div>';
 }
 function renderTour(){
-  const step=OB_TOUR[tourIndex];if(!step)return;
+  if(!tourSteps.length)tourSteps=obTourSteps();
+  if(tourIndex>=tourSteps.length)tourIndex=tourSteps.length-1;
+  const step=tourSteps[tourIndex];if(!step)return;
   if(step.mode&&currentMode!==step.mode)switchMode(step.mode);
   if(step.openDock&&typeof openDockPane==="function"){try{openDockPane(step.openDock);}catch(e){}}
-  // 切换视图/展开面板后给布局一帧再取景
-  setTimeout(()=>obSpotlight(step.target,{html:tourCardHtml(step),place:step.place,tag:step.tag}),60);
+  // 切换视图/展开面板后等布局稳定；目标在首屏外时先滚动到可见区再取景
+  setTimeout(()=>{
+    const target=obFindTarget(step.target);
+    if(target){
+      const r=target.getBoundingClientRect();
+      if(r.top<8||r.bottom>window.innerHeight-8){try{target.scrollIntoView({block:"center",inline:"nearest"});}catch(e){}}
+    }
+    setTimeout(()=>obSpotlight(step.target,{html:tourCardHtml(step),place:step.place,tag:step.tag}),120);
+  },80);
 }
 function startOnboardingTour(){
   closeHelpMenu();
+  tourSteps=obTourSteps();
   tourIndex=0;tourNever=false;
   obPatch({status:"in_progress",tour:"in_progress"});
   renderTour();
 }
 function moveOnboardingTour(dir){
   if(tourIndex===null)return;
-  tourIndex=Math.max(0,Math.min(OB_TOUR.length-1,tourIndex+dir));
+  tourIndex=Math.max(0,Math.min(tourSteps.length-1,tourIndex+dir));
   renderTour();
 }
 function endOnboardingTour(done){
   if(tourIndex===null)return;
-  tourIndex=null;obClearSpotlight();
+  tourIndex=null;tourSteps=[];obClearSpotlight();
   obPatch({tour:done?"completed":"skipped",status:done?"completed":"skipped",neverShow:tourNever||!!(obStore&&obStore.neverShow)});
   log(done?"导览完成。随时可从右上角“帮助”重新开始。":"已跳过导览。右上角“帮助”可重新开始。",done?"info":"warn");
 }
@@ -7161,7 +7178,7 @@ function onboardingKeydown(e){
   }
   if(tourIndex===null)return;
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();endOnboardingTour(false);return;}
-  if(e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();e.stopPropagation();tourIndex<OB_TOUR.length-1?moveOnboardingTour(1):endOnboardingTour(true);return;}
+  if(e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();e.stopPropagation();tourIndex<tourSteps.length-1?moveOnboardingTour(1):endOnboardingTour(true);return;}
   if(e.key==="ArrowLeft"&&tourIndex>0){e.preventDefault();e.stopPropagation();moveOnboardingTour(-1);}
 }
 

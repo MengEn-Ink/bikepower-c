@@ -360,6 +360,7 @@ def main():
         ('data-tour="rail"', "聚光灯锚点：左侧设备栏"),
         ('data-tour="stage"', "聚光灯锚点：主区实时数据"),
         ('data-tour="panel"', "聚光灯锚点：底部 GATT/NVS/模板库/日志面板"),
+        ('data-tour="flash-target"', "聚光灯锚点：目标固件面板"),
         ('data-tour="help"', "聚光灯锚点：帮助入口"),
         ('data-tour="releases"', "刷写向导锚点：固件版本列表"),
         ('data-tour="flash-start"', "刷写向导锚点：开始刷写按钮"),
@@ -424,9 +425,16 @@ def main():
     check(not re.search(r"USB设备", html),
           "不出现笼统的“USB设备xxx”串口表述", failures)
     # 导览锚点保留；刷写流程收敛为一键
-    check(html.count("target:") >= 7 and all(f'data-tour="{key}"' in html for key in ("pill","nav","rail","stage","panel","help")), "导览与刷写锚点均已定义", failures)
-    check(("01 · 主连接" in html and "06 · 随时回来" in html),
-          "导览覆盖连接胶囊到帮助入口共 6 步", failures)
+    check(html.count("target:") >= 7 and all(f'data-tour="{key}"' in html for key in ("pill","nav","flash-target","rail","stage","panel","help")),
+          "导览与刷写锚点均已定义", failures)
+    check(all(f'kicker:"{label}"' in html for label in ("主连接", "工具导航", "一键刷写", "左侧设备栏", "实时数据", "底部工具窗", "随时回来")),
+          "导览覆盖连接 / 导航 / 刷写 / 监控 / 帮助全部主题", failures)
+    check("requiresBle:true" in html and "function obTourSteps" in html and 'padStart(2,"0")' in html,
+          "导览按蓝牙连接状态自适应增减监控步骤并动态编号", failures)
+    check("顶部是 7 个工具" not in html and "6 步界面导览" not in html and "显示欢迎卡" not in html,
+          "移除过期导览文案（7 个工具 / 固定 6 步 / 显示欢迎卡）", failures)
+    check("按当前界面逐步导览" in html,
+          "帮助菜单说明导览随界面自适应", failures)
     check(("刷写前检查" in html and "一键刷写" in html),
           "刷写前检查替代多步向导，一键刷写入主流程", failures)
     check("安装结果以弹窗上方状态为准" not in html and "打开刷写向导" not in html,
