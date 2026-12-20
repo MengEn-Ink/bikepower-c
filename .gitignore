@@ -57,6 +57,7 @@ final-status.md
 .agents/
 .claude/
 agent/
+.workbuddy/
 skills-lock.json
 
 # 网页草稿与内嵌演示副本
