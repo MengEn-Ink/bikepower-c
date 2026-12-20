@@ -119,15 +119,17 @@ function Build-Board {
         if (Test-Path $oldSdkconfig) {
             $backupPath = Join-Path $ProjectDir "sdkconfig.build_backup"
             Copy-Item $oldSdkconfig $backupPath -Force
+            # 删除旧 sdkconfig，避免其中旧板型选择覆盖本次 SDKCONFIG_DEFAULTS 的板型
+            Remove-Item $oldSdkconfig -Force
         }
 
-        Invoke-IdfCommand -IdfPath $IdfPath -IdfArgs @(
-            "-D", "SDKCONFIG_DEFAULTS=" + $mergedDefaults,
+        $null = Invoke-IdfCommand -IdfPath $IdfPath -IdfArgs @(
+            "-D", ("SDKCONFIG_DEFAULTS=" + $mergedDefaults),
             "-D", "PORTAL_TEST_AUTO_CONFIG=OFF",
             "reconfigure"
         )
-        Invoke-IdfCommand -IdfPath $IdfPath -IdfArgs @(
-            "-D", "SDKCONFIG_DEFAULTS=" + $mergedDefaults,
+        $null = Invoke-IdfCommand -IdfPath $IdfPath -IdfArgs @(
+            "-D", ("SDKCONFIG_DEFAULTS=" + $mergedDefaults),
             "-D", "PORTAL_TEST_AUTO_CONFIG=OFF",
             "build"
         )
@@ -142,7 +144,7 @@ function Build-Board {
             }
         }
 
-        Invoke-EsptoolCommand -IdfPath $IdfPath -ToolArgs @(
+        $null = Invoke-EsptoolCommand -IdfPath $IdfPath -ToolArgs @(
             "--chip", "esp32c3",
             "merge_bin",
             "--flash_mode", "dio",
@@ -240,7 +242,7 @@ function Build-ReleaseArtifacts {
         }
     }
 
-    Set-Content -Path $manifestPath -Value $manifestLines -Encoding ASCII
+    [System.IO.File]::WriteAllLines($manifestPath, [string[]]$manifestLines, (New-Object System.Text.UTF8Encoding($false)))
     Write-Success "manifest.txt 已生成"
 }
 
@@ -264,6 +266,18 @@ function Build-ZipPackage {
     Set-Content -Path $shaPath -Value ($sha + "  " + $zipName) -Encoding ASCII
 
     $size = (Get-Item $zipPath).Length
+    # 与 build_all.sh 对齐：zip 内 manifest 不含总包自身记录，磁盘 manifest 在打包后追加总包及校验文件
+    $manifestPath = Join-Path $ReleaseDir "manifest.txt"
+    if (Test-Path $manifestPath) {
+        $zipShaFile = $zipName + ".sha256"
+        $shaSize = (Get-Item $shaPath).Length
+        $zipShaSum = Get-Sha256 $shaPath
+        $appendLines = @(
+            ($zipName + "  " + $size + "  " + $sha),
+            ($zipShaFile + "  " + $shaSize + "  " + $zipShaSum)
+        )
+        [System.IO.File]::AppendAllLines($manifestPath, [string[]]$appendLines, (New-Object System.Text.UTF8Encoding($false)))
+    }
     Write-Success ("总包已生成: " + $zipName + " (" + $size + " bytes)")
     Write-Host ("  SHA256: " + $sha.Substring(0,16) + "...")
 
@@ -366,7 +380,7 @@ foreach ($target in $Board) {
     $producedBins += $fwName
 }
 
-$deviceAcceptancePy = Join-Path (Join-Path (Join-Path $ScriptDir "tools") "device_acceptance.py")
+$deviceAcceptancePy = Join-Path (Join-Path $ScriptDir "tools") "device_acceptance.py"
 Write-Log "按板型校验并收录真机验收证据"
 foreach ($target in $Board) {
     $boardName = Get-BoardName $target
@@ -389,7 +403,7 @@ foreach ($target in $Board) {
     }
 }
 
-$releaseDocsPy = Join-Path (Join-Path (Join-Path $ScriptDir "tools") "generate_release_docs.py")
+$releaseDocsPy = Join-Path (Join-Path $ScriptDir "tools") "generate_release_docs.py"
 if (Test-Path $releaseDocsPy) {
     Write-Log "生成测试报告与用户文档"
     $testSummary = "构建前门禁已通过：host 单测、常量一致性、BLE 监控与网页刷写站点回归、Agent 刷写 Skill、Badcase、源码事实、Markdown 链接与离线手册同步。真机烧录、BLE 连接、配网和物理按钮/LED 验证需按测试报告补充执行记录。"
@@ -422,7 +436,7 @@ if (Test-Path $evidenceDir) { $zipItems += $evidenceDir }
 
 $zipName = Build-ZipPackage -Version $Version -GitSha $GitSha -ReleaseDir $ReleaseDir -Items $zipItems
 
-$artifactGate = Join-Path (Join-Path (Join-Path $ScriptDir "tools") "check_release_artifacts.py")
+$artifactGate = Join-Path (Join-Path $ScriptDir "tools") "check_release_artifacts.py"
 if ($Board.Count -eq 2 -and (Test-Path $artifactGate)) {
     Write-Log "运行 Release 产物门禁"
     $gateExit = Invoke-PythonScript -ScriptPath $artifactGate -ScriptArgs @(

@@ -251,11 +251,22 @@ function Invoke-SafeCommand {
     $argStr = $ArgsList -join ' '
     Write-Host ("+ " + $Command + " " + $argStr) -ForegroundColor Gray
 
+    # Windows PowerShell 5.1 的 Start-Process 只把 ArgumentList 用空格拼接，不自动加引号；
+    # 含空白或双引号的参数必须按 Windows 命令行规则显式加引号，否则会被拆成多个参数。
+    $quotedArgs = @($ArgsList | ForEach-Object {
+        if ($null -eq $_ -or [string]$_ -eq '') { return '""' }
+        $text = [string]$_
+        if ($text -notmatch '[\s"]') { return $text }
+        $escaped = $text -replace '(\\*)"', '$1$1\"'
+        $escaped = $escaped -replace '(\\+)$', '$1$1'
+        return '"' + $escaped + '"'
+    })
+
     # 使用 Start-Process 同步执行，输出直接继承控制台
     # 避免 ProcessStartInfo + 异步事件的闭包问题和编码问题
     $procParams = @{
         FilePath = $Command
-        ArgumentList = $ArgsList
+        ArgumentList = $quotedArgs
         WorkingDirectory = $WorkingDir
         NoNewWindow = $true
         Wait = $true
